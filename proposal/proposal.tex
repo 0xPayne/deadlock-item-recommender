@@ -1,5 +1,7 @@
 \documentclass[12pt,letterpaper]{article}
+
 \usepackage[top=1in,bottom=1in,left=0.9in,right=0.9in]{geometry}
+\usepackage[hidelinks]{hyperref}
 
 \title{CPSC 371 - Project Proposal\\{\large Deadlock Item Recommender}}
 \author{Team: Clanker Spankers}
@@ -10,18 +12,35 @@
 
 \section*{Introduction}
 
-Deadlock is an early access 6v6 hero shooter MOBA. The objective of the game is to push your team's army known as ``Troopers'' into the enemy team's base and destroy their Patron, which is essentially the heart of their base. The game works on an economy system where your character earns currency, called ``Souls,'' by completing objectives, clearing troopers, and defeating enemy players. In order to make your character stronger, you can purchase items at a shop using the Souls earned in the match. The items are mainly broken into three main categories:
+Deadlock is an early access 6v6 hero shooter MOBA. The objective of the game is to push your team's army known as ``Troopers'' into the enemy team's base and destroy their Patron, which is essentially the heart of their base. The game works on an economy system where your character earns currency, called ``Souls,'' by completing objectives, clearing troopers, and defeating enemy players. In order to make your character stronger, you can purchase items at a shop using the Souls earned in the match. The items fall into three main categories:
 
 \begin{itemize}
-    \item \textbf{Weapon (Gun):} When bought, these items usually give some type of advantage to your character's primary fire weapon, such as increased damage, fire rate, and ammo.
-    \item \textbf{Spirit:} Spirit refers to a character's ability power. In Deadlock, all characters have four abilities, and spirit items affect how much damage those abilities do or give other benefits associated with them.
-    \item \textbf{Vitality:} These items are more broad in what they offer than the other two. They mainly give benefits related to health and defense, but they can also offer more niche pieces of utility and active items specific to what your character needs at that point in the game.
+	\item \textbf{Weapon (Gun):} When bought, these items usually give some type of advantage to your character's primary fire weapon, such as increased damage, fire rate, and ammo.
+	\item \textbf{Spirit:} Spirit refers to a character's ability power. In Deadlock, all characters have four abilities, and spirit items affect how much damage those abilities do or give other benefits associated with them.
+	\item \textbf{Vitality:} These items are more broad in what they offer than the other two. They mainly give benefits related to health and defense, but they can also offer more niche pieces of utility and active items specific to what your character needs at that point in the game.
 \end{itemize}
 
 While aim and general hero shooter knowledge are important to win games, knowing what items to bring into each situation can be the difference between one team winning the game and one losing.
 
-\section{Objective}
+\section*{Objective}
 
-Knowing what to buy and adapt into each situation is an essential skill for any MOBA player, but the steep learning curve takes significant time and experience to master. Our project aims to support new and developing players by providing intelligent item recommendations. The proposed system will evaluate the user's active match state and suggest item builds informed by historical match data. Because each Deadlock character naturally excels in one of the primary item categories, a static, one-size-fits-all build cannot succeed across the roster. Consequently, our program tailors recommendations directly to the specific hero the user is playing.
+Knowing what to buy and how to adapt to each situation is an essential skill for any MOBA player, but the steep learning curve takes significant time and experience to master. We want to help newer players decide what to buy next. When unsure what to buy, a player could share their current match state through screenshots or an in game integration and get suggestions based on past matches. Useful purchases depend on the hero being played, the items already owned, and the situation on both teams. Our system will use this context to help players choose their next purchase.
 
+\subsection*{Approach Idea}
+
+We plan to use two models to recommend the next item a player should buy. The first model will identify common purchases made by players at a similar rank using the same hero in similar game states. We could consider the player’s spendable Souls, each team’s total Soul net worth, the heroes and their current items on both teams, match time, which objectives have been taken, and active team buffs. This model will suggest a few items the player could buy. \\[.25cm]
+The second model will rank those items by how well they might fit the current situation. A major challenge is defining what makes an item purchase good. For example, an expensive item may have a high win rate because players may be more likely to buy it when their team already has a large Soul lead. To account for this, we will compare purchases made in similar game states, considering both the player’s budget and their team’s position before the purchase. We will initially explore match results as a measure of success, and may also consider what happens shortly after the purchase such as kills, assists, teamfights, and objectives. The system would present a few recommendations with scores and brief explanations of why each item may fit the situation.
+
+\subsection*{Data}
+
+We plan to obtain match IDs from the Deadlock API Data Lake, then download available replays and process them using an existing replay parser. We will break down each replay into individual item purchases made by every player, capturing the game state immediately before each purchase and the item bought. We will then join these purchase records with the match outcome to indicate whether the buyer’s team won or lost. We may also explore short-term outcomes within a defined period after each purchase, such as whether the player earned a kill or assist, participated in a winning teamfight, or helped their team take an objective.
+
+\subsection*{Evaluation}
+For each recorded purchase, we will check whether the item the player actually bought appears in our top-x recommendations, compared against baselines such as the most commonly purchased items for that hero. Because players do not always buy the best item, we will also compare outcomes in test data games where a purchase matched our recommendation against those where it did not, among players in similar game states. Since this data is observational, these comparisons cannot prove that following a recommendation causes better outcomes or that an item was the best choice. They can help us assess if our recommendations are associated with better historical outcomes, although other factors could explain those differences.
+\subsection*{Useful Links}
+\begin{itemize}
+	\item Data Lake: \url{https://deadlock-api.com/data-dumps}.
+	\item Potential Replay Parser: \url{https://www.npmjs.com/package/@deademx/deadlock}.
+	\item More on the game of Deadlock: \url{https://deadlock.wiki}.
+\end{itemize}
 \end{document}
