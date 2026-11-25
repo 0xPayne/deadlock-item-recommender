@@ -1,0 +1,24 @@
+{
+  "name": "deadlock-item-recommender",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xPayne/deadlock-item-recommender.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/0xPayne/deadlock-item-recommender/issues"
+  },
+  "homepage": "https://github.com/0xPayne/deadlock-item-recommender#readme",
+  "dependencies": {
+    "@deademx/deadlock": "^5.0.0"
+  }
+}
