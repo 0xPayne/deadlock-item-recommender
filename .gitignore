@@ -4,7 +4,6 @@
 /proposal/build/*.fls
 /proposal/build/*.log
 /proposal/build/*.synctex.gz
-data/
 .venv/
 node_modules/
 __pycache__/
