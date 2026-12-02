@@ -24,3 +24,96 @@ npm ci       # installs the replay parser from package-lock.json
 - JS: `npm install <package>` (commit `package.json` and `package-lock.json`)
 
 After pulling changes that touch the lock files, rerun `uv sync` / `npm ci`.
+
+## Collecting data
+
+1. **Find matches** (one person, commit the CSV):
+
+   ```bash
+   uv run python src/data_retrieval/find_matches.py --start 2026-11-06 --end 2026-12-01 \
+       --max-matches 10000 --min-badge 91 --out match_lists/matches.csv
+   ```
+
+2. **Import your shard** into `data/matches.db` (Josh is shard 0, Evan is shard 1):
+
+   ```bash
+   uv run python src/data_retrieval/import_matches.py --file match_lists/matches.csv --shard 0
+   ```
+
+3. **Process matches**: download each replay, parse it, save the Parquet files, delete the replay:
+
+   ```bash
+   uv run python src/data_retrieval/process_matches.py
+   ```
+
+   Ctrl+C stops it; run it again to continue where it left off.
+
+
+## Output
+
+Each match gets one file in each of `data/parquet/{purchases,damage,events,snapshots}/<match_id>.parquet`.
+All tables have `match_id`, `game_time` (seconds since the game started, pauses not counted)
+and `player_slot` (0-11). Teams are 0 and 1. Column types are in `src/data_retrieval/tables.py`.
+
+### purchases
+
+One row per item bought, with the game state just before it.
+
+```python
+{'match_id': 131980792, 'game_time': 612.6, 'player_slot': 6, 'purchase_index': 7,
+ 'item_id': 1342610602, 'hero_id': 6, 'team': 0, 'won': False, 'game_version': 6858,
+ 'alive': True, 'souls': 838, 'net_worth': 10438, 'level': 16,
+ 'kills': 2, 'deaths': 2, 'assists': 0, 'last_hits': 55, 'denies': 11,
+ 'health': 1997, 'max_health': 2043,
+ 'items': [3862866912, 98582110, 1437614329, 2481177645, 26002154, 2971868509],
+ 'ally_hero_ids': [14, 64, 60, 4, 1], 'enemy_hero_ids': [13, 27, 18, 20, 63, 77],
+ 'ally_items': [2010028405, 7409189, ...], 'enemy_items': [4104549924, 968099481, ...],
+ 'team_net_worth': 65115, 'enemy_net_worth': 58191, 'team_kills': 20, 'enemy_kills': 11,
+ 'team_objectives_alive': 13, 'enemy_objectives_alive': 12}
+```
+
+### damage
+
+Damage from one attacker to one victim in one second, from one ability/item and one
+damage type (`gun`, `spirit`, `melee`, `pure` or `other`). At least one side is a hero.
+
+```python
+{'match_id': 131980792, 'game_time': 604, 'attacker_slot': 0, 'attacker_type': 'hero',
+ 'victim_slot': 3, 'victim_type': 'hero', 'damage_type': 'gun', 'ability_id': 1080948381,
+ 'damage': 24, 'damage_before_resist': 25, 'hits': 8, 'headshot_hits': 1}
+
+{'match_id': 131980792, 'game_time': 601, 'attacker_slot': 7, 'attacker_type': 'hero',
+ 'victim_slot': None, 'victim_type': 'Trooper', 'damage_type': 'gun', 'ability_id': 556186193,
+ 'damage': 146, 'damage_before_resist': 117, 'hits': 7, 'headshot_hits': 7}
+```
+
+### events
+
+Kills, objectives destroyed, mid boss kills, rejuvenator pickups and items sold.
+`team` is the team that gets credit for the event.
+
+```python
+{'match_id': 131980792, 'game_time': 325.7, 'event_type': 'hero_kill', 'team': 0,
+ 'player_slot': 4, 'target_slot': 2, 'assister_slots': [3], 'ability_id': 3156905386,
+ 'souls': 625, 'objective': None}
+
+{'match_id': 131980792, 'game_time': 414.8, 'event_type': 'objective_destroyed', 'team': 1,
+ 'player_slot': 11, 'target_slot': None, 'assister_slots': [], 'ability_id': None,
+ 'souls': 1375, 'objective': 'guardian'}
+
+{'match_id': 131980792, 'game_time': 301.5, 'event_type': 'item_sold', 'team': 0,
+ 'player_slot': 4, 'target_slot': None, 'assister_slots': [], 'ability_id': 968099481,
+ 'souls': None, 'objective': None}
+```
+
+### snapshots
+
+Every player's stats every 10 seconds.
+
+```python
+{'match_id': 131980792, 'game_time': 600.0, 'player_slot': 0, 'team': 1, 'hero_id': 13,
+ 'alive': True, 'souls': 185, 'net_worth': 8985, 'level': 14,
+ 'kills': 1, 'deaths': 4, 'assists': 1, 'last_hits': 58, 'denies': 0,
+ 'hero_damage': 2091, 'objective_damage': 97, 'healing': 0,
+ 'health': 1264, 'max_health': 1264}
+```

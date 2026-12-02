@@ -11,7 +11,7 @@ a match belongs to shard (match_id % num_shards).
        never loses progress.
 
 Example:
-    uv run python -m data_retrieval.import_matches \
+    uv run python src/data_retrieval/import_matches.py \
         --file data/match_ids.csv --shard 0
 
 Statuses:

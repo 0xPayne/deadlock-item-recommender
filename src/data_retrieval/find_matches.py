@@ -8,7 +8,7 @@ How it works:
     3. Write everything to a CSV file.
 
 Example:
-    uv run python -m data_retrieval.find_matches \
+    uv run python src/data_retrieval/find_matches.py \
         --start 2026-11-06 --end 2026-11-25 --max-matches 10000 --min-badge 91
 
 Rank -> Tier conversions: https://api.deadlock-api.com/v1/assets/ranks
