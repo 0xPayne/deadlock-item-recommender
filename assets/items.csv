@@ -1,0 +1,251 @@
+item_id,name,class_name,shopable,slot,tier,cost,is_active
+1248737459,Ammo Scavenger,upgrade_ammo_scavenger,False,spirit,1,800,False
+3776945997,Extra Charge,upgrade_extra_charge,True,spirit,1,800,False
+968099481,Extra Spirit,upgrade_improved_spirit,True,spirit,1,800,False
+2462046703,Golden Goose Egg,upgrade_goose_egg,True,spirit,1,800,True
+1998374645,Mystic Burst,upgrade_magic_burst,True,spirit,1,800,False
+754480263,Mystic Expansion,upgrade_magic_reach,True,spirit,1,800,False
+1439347412,Mystic Regeneration,upgrade_mystic_regeneration,True,spirit,1,800,False
+2922054143,Rusted Barrel,upgrade_withering_whip,True,spirit,1,800,True
+465043967,Spirit Strike,upgrade_acolytes_glove,True,spirit,1,800,False
+2645639421,upgrade_disarm,upgrade_disarm,False,spirit,1,800,True
+3013879715,upgrade_slowing_tech,upgrade_slowing_tech,False,spirit,1,800,False
+1150006784,Arcane Surge,upgrade_arcane_surge,True,spirit,2,1600,False
+2971868509,Bullet Resist Shredder,upgrade_bullet_resist_shredder,True,spirit,2,1600,False
+1976391348,Cold Front,upgrade_cold_front,True,spirit,2,1600,True
+380806748,Compress Cooldown,upgrade_magic_tempo,True,spirit,2,1600,False
+2951612397,Duration Extender,upgrade_arcane_extension,True,spirit,2,1600,False
+7409189,Improved Spirit,upgrade_soaring_spirit,True,spirit,2,1600,False
+1102081447,Mystic Slow,upgrade_magic_slow,True,spirit,2,1600,False
+2081037738,Mystic Vulnerability,upgrade_magic_vulnerability,True,spirit,2,1600,False
+84321454,Quicksilver Reload,upgrade_quick_silver,True,spirit,2,1600,False
+1813726886,Slowing Hex,upgrade_containment,True,spirit,2,1600,True
+1219329868,Spirit Sap,upgrade_spirit_sap,True,spirit,2,1600,True
+1925087134,Suppressor,upgrade_suppressor,True,spirit,2,1600,False
+776145721,upgrade_aoe_tech_shield,upgrade_aoe_tech_shield,False,spirit,2,1600,True
+3572021243,upgrade_charmed_wraps,upgrade_charmed_wraps,False,spirit,2,1600,False
+3789823638,upgrade_duration_extender,upgrade_duration_extender,False,spirit,2,1600,False
+2985482185,upgrade_magic_clarity,upgrade_magic_clarity,False,spirit,2,1600,False
+1641353616,upgrade_quarantine,upgrade_quarantine,False,spirit,2,1600,True
+3144988365,Decay,upgrade_rupture,True,spirit,3,3200,True
+2061878743,Disarming Hex,upgrade_greater_withering_whip,True,spirit,3,3200,True
+1193964439,Greater Expansion,upgrade_tech_range,True,spirit,3,3200,False
+2331566268,Hex-Sealed Knuckles,upgrade_superacolytes_glove,False,spirit,3,3200,False
+1254091416,Knockdown,upgrade_target_stun,True,spirit,3,3200,True
+2947183272,Radiant Regeneration,upgrade_resonant_healing,True,spirit,3,3200,False
+787198704,Rapid Recharge,upgrade_rapid_recharge,True,spirit,3,3200,False
+2329546537,Rebirth,upgrade_personal_rejuvenator,False,spirit,3,3200,False
+619484391,Silence Wave,upgrade_targeted_silence,True,spirit,3,3200,True
+3913864662,Soul Explosion,upgrade_corpse_explosion,False,spirit,3,3200,False
+3190916303,Spirit Snatch,upgrade_spirit_snatch,True,spirit,3,3200,False
+3261353684,Superior Cooldown,upgrade_cooldown_reduction,True,spirit,3,3200,False
+2717651715,Superior Duration,upgrade_imbued_duration_extender,True,spirit,3,3200,False
+1292979587,Surge of Power,upgrade_magic_storm,True,spirit,3,3200,False
+2121044373,Tankbuster,upgrade_magic_shock,True,spirit,3,3200,False
+395944548,Torment Pulse,upgrade_tech_damage_pulse,True,spirit,3,3200,False
+486220748,upgrade_aoe_silence,upgrade_aoe_silence,False,spirit,3,3200,True
+937242723,upgrade_aoe_smoke_bomb,upgrade_aoe_smoke_bomb,False,spirit,3,3200,True
+1052584266,upgrade_arcane_medallion,upgrade_arcane_medallion,False,spirit,3,3200,False
+1288322878,upgrade_bonus_ability_charge_3,upgrade_bonus_ability_charge_3,False,spirit,3,3200,False
+1993213427,upgrade_long_range_slowing_tech,upgrade_long_range_slowing_tech,False,spirit,3,3200,False
+4249800570,upgrade_tech_cleave,upgrade_tech_cleave,False,spirit,3,3200,False
+3812615317,Arctic Blast,upgrade_arctic_blast,True,spirit,4,6400,True
+2519598785,Boundless Spirit,upgrade_boundless_spirit,True,spirit,4,6400,False
+2617435668,Cursed Relic,upgrade_glitch,True,spirit,4,6400,True
+630839635,Echo Shard,upgrade_ability_power_shard,True,spirit,4,6400,True
+3005970438,Escalating Exposure,upgrade_escalating_exposure,True,spirit,4,6400,False
+2533252781,Ethereal Shift,upgrade_self_bubble,True,spirit,4,6400,True
+2142980412,Focus Lens,upgrade_focus_lens,True,spirit,4,6400,True
+493591231,Lightning Scroll,upgrade_ultimate_burst,True,spirit,4,6400,False
+2800629741,Magic Carpet,upgrade_magic_carpet,True,spirit,4,6400,True
+3919289022,Mercurial Magnum,upgrade_ethereal_bullets,True,spirit,4,6400,False
+3577481646,Mystic Reverb,upgrade_mystic_reverb,True,spirit,4,6400,False
+677738769,Refresher,upgrade_ability_refresher,True,spirit,4,6400,True
+2417568017,Scourge,upgrade_discord,True,spirit,4,6400,True
+343572757,Spirit Burn,upgrade_spirit_burn,True,spirit,4,6400,False
+915014646,Transcendent Cooldown,upgrade_transcendent_cooldown,True,spirit,4,6400,False
+1152158042,Vortex Web,upgrade_aoe_root,True,spirit,4,6400,True
+4245766497,upgrade_charge_mastery,upgrade_charge_mastery,False,spirit,4,6400,False
+3064545951,upgrade_full_spectrum,upgrade_full_spectrum,False,spirit,4,6400,False
+1959600032,upgrade_imbued_ability,upgrade_imbued_ability,False,spirit,4,6400,False
+481022061,upgrade_mod_disruptor,upgrade_mod_disruptor,False,spirit,4,6400,True
+2068250483,Frostbite Charm,upgrade_shivas_bracelet,True,spirit,5,9999,False
+3927044172,Haunting Scream,upgrade_haunting_scream,False,spirit,5,9999,True
+4050602737,Mystic Conduit,upgrade_patrons_blessing,True,spirit,5,9999,False
+2054088113,Mystical Piano,upgrade_mystical_piano,True,spirit,5,9999,True
+424779525,Omnicharge Signet,upgrade_omnicharge_pendant,True,spirit,5,9999,False
+1132564516,Prism Blast,upgrade_prism_blast,True,spirit,5,9999,True
+4121584236,Shrink Ray,upgrade_shrink_ray,True,spirit,5,9999,True
+3893702034,Timeless Emblem,upgrade_timeless_emblem,False,spirit,5,9999,False
+1558545403,Unstable Concoction,upgrade_unstable_concoction,True,spirit,5,9999,True
+558396679,Enduring Spirit,upgrade_resilience,False,vitality,1,800,False
+3633614685,Extra Health,upgrade_health,True,vitality,1,800,False
+2829638276,Extra Regen,upgrade_endurance,True,vitality,1,800,False
+4139877411,Extra Stamina,upgrade_improved_stamina,True,vitality,1,800,False
+1672893796,Grit,upgrade_grit,True,vitality,1,800,True
+1710079648,Healing Rite,upgrade_health_stimpak,True,vitality,1,800,True
+1437614329,Melee Lifesteal,upgrade_lifestrike_gauntlets,True,vitality,1,800,False
+138320648,Patron's Healing,upgrade_heal_on_level,False,vitality,1,800,False
+4204808176,Rebuttal,upgrade_melee_rebuttal,True,vitality,1,800,False
+3399065363,Sprint Boots,upgrade_sprint_booster,True,vitality,1,800,False
+790496977,upgrade_double_jump,upgrade_double_jump,False,vitality,1,800,False
+1575167590,upgrade_health_regen_1,upgrade_health_regen_1,False,vitality,1,800,False
+1235347618,Battle Vest,upgrade_regenerating_bullet_shield,True,vitality,2,1600,False
+3713423303,Bullet Armor,upgrade_bullet_armor,False,vitality,2,1600,False
+499683006,Bullet Lifesteal,upgrade_vampire,True,vitality,2,1600,False
+1047818222,Debuff Reducer,upgrade_debuff_reducer,True,vitality,2,1600,False
+3970837787,Enchanter's Emblem,upgrade_magic_shield,True,vitality,2,1600,False
+2447176615,Enduring Speed,upgrade_cardio_calibrator,True,vitality,2,1600,False
+857669956,Guardian Ward,upgrade_guardian_ward,True,vitality,2,1600,True
+2603935618,Healbane,upgrade_healbane,True,vitality,2,1600,False
+2566692615,Healing Booster,upgrade_healing_booster,True,vitality,2,1600,False
+1644605047,Reactive Barrier,upgrade_vex_barrier,True,vitality,2,1600,False
+2059712766,Restorative Locket,upgrade_restorative_locket,True,vitality,2,1600,True
+3361075077,Return Fire,upgrade_return_fire,True,vitality,2,1600,True
+223594321,Spirit Armor,upgrade_tech_armor,False,vitality,2,1600,False
+876563814,Spirit Lifesteal,upgrade_health_stealing_magic,True,vitality,2,1600,False
+112198670,Spirit Shielding,upgrade_spirit_bubble,True,vitality,2,1600,False
+2858617477,Toughness,upgrade_health_2,False,vitality,2,1600,False
+3074274290,Trophy Collector,upgrade_trophy_collector,True,vitality,2,1600,False
+805079544,Weapon Shielding,upgrade_weapon_shielding,True,vitality,2,1600,False
+1298427343,upgrade_bullet_damage_reduction_aura,upgrade_bullet_damage_reduction_aura,False,vitality,2,1600,False
+1962740586,upgrade_camouflage,upgrade_camouflage,False,vitality,2,1600,True
+1825391146,upgrade_high_impact_armor,upgrade_high_impact_armor,False,vitality,2,1600,False
+3038950099,upgrade_regenerative_armor,upgrade_regenerative_armor,False,vitality,2,1600,False
+1711193274,upgrade_slow_immunity,upgrade_slow_immunity,False,vitality,2,1600,True
+1448361452,upgrade_toughness_3,upgrade_toughness_3,False,vitality,2,1600,False
+471704443,upgrade_weapon_power_and_health_drain,upgrade_weapon_power_and_health_drain,False,vitality,2,1600,True
+3140772621,Bullet Resilience,upgrade_improved_bullet_armor,True,vitality,3,3200,False
+1414025773,Counterspell,upgrade_counterspell,True,vitality,3,3200,False
+3731635960,Dispel Magic,upgrade_reduce_debuff_duration,True,vitality,3,3200,True
+3585132399,Fortitude,upgrade_chonky,True,vitality,3,3200,False
+1409190604,Fury Trance,upgrade_fury_trance,True,vitality,3,3200,True
+2956256701,Healing Nova,upgrade_health_nova,True,vitality,3,3200,True
+1200177229,Hexafoil Ward,upgrade_spellshield,False,vitality,3,3200,False
+1252627263,Lifestrike,upgrade_boxing_glove,True,vitality,3,3200,False
+600033864,Majestic Leap,upgrade_rocket_booster,True,vitality,3,3200,True
+3830846077,Majestic Leap - Disabled,upgrade_rocket_boots,False,vitality,3,3200,True
+1378931225,Metal Skin,upgrade_metal_skin,True,vitality,3,3200,True
+1804594021,Rescue Beam,upgrade_rescue_beam,True,vitality,3,3200,True
+2163598980,Spirit Resilience,upgrade_tech_purge,True,vitality,3,3200,False
+334300056,Stamina Mastery,upgrade_superior_stamina,True,vitality,3,3200,False
+865958998,Veil Walker,upgrade_veil_walker,True,vitality,3,3200,False
+3270001687,Warp Stone,upgrade_warp_stone,True,vitality,3,3200,True
+2560018361,upgrade_cloaking_device,upgrade_cloaking_device,False,vitality,3,3200,False
+3321728133,upgrade_health_regen_aura,upgrade_health_regen_aura,False,vitality,3,3200,False
+3361811174,Cheat Death,upgrade_cheat_death,True,vitality,4,6400,False
+2407781327,Colossus,upgrade_colossus,True,vitality,4,6400,True
+1662311306,Divine Barrier,upgrade_divine_barrier,True,vitality,4,6400,True
+2820116164,Diviner's Kevlar,upgrade_diviners_kevlar,True,vitality,4,6400,False
+1427630806,Healing Tempo,upgrade_healbuff,True,vitality,4,6400,False
+951866250,Indomitable,upgrade_auto_cleanse,True,vitality,4,6400,False
+1797283378,Infuser,upgrade_infuser,True,vitality,4,6400,True
+2037039379,Inhibitor,upgrade_inhibitor,True,vitality,4,6400,False
+1250307611,Juggernaut,upgrade_juggernaut,True,vitality,4,6400,False
+865846625,Leech,upgrade_damage_recycler,True,vitality,4,6400,False
+1371725689,Phantom Strike,upgrade_phantom_strike,True,vitality,4,6400,True
+3491236900,Plated Armor,upgrade_deflecting_armor,True,vitality,4,6400,False
+1282141666,Siphon Bullets,upgrade_siphon_bullets,True,vitality,4,6400,False
+4003032160,Soul Rebirth,upgrade_rebirth,False,vitality,4,6400,False
+1955841979,Spellbreaker,upgrade_spellbreaker,True,vitality,4,6400,False
+3357231760,Unstoppable,upgrade_unstoppable,True,vitality,4,6400,True
+1055679805,Vampiric Burst,upgrade_surging_power,True,vitality,4,6400,True
+3028234315,Witchmail,upgrade_absorbing_armor,True,vitality,4,6400,False
+1319649491,upgrade_active_bullet_shield,upgrade_active_bullet_shield,False,vitality,4,6400,True
+271801138,upgrade_aerial_assault,upgrade_aerial_assault,False,vitality,4,6400,True
+2039312305,upgrade_frenzy,upgrade_frenzy,False,vitality,4,6400,False
+385745034,upgrade_stasis_bomb,upgrade_stasis_bomb,False,vitality,4,6400,True
+564937160,Aerial Supremacy,upgrade_aerial_supremacy,False,vitality,5,9999,False
+4238249888,Ancient Shield,upgrade_ancient_shield,False,vitality,5,9999,False
+3729138568,Celestial Blessing,upgrade_celestial_guidance,True,vitality,5,9999,True
+3523480953,Cloak of Opportunity,upgrade_cloak_of_opportunity,True,vitality,5,9999,False
+1825399334,Electric Slippers,upgrade_electric_slippers,True,vitality,5,9999,False
+230297145,Eternal Gift,upgrade_eternal_gift,True,vitality,5,9999,False
+3949773228,Nullification Burst,upgrade_nullification_aura,True,vitality,5,9999,True
+1736094134,Seraphim Wings,upgrade_icarus_wings,True,vitality,5,9999,False
+3456645009,Shadow Step,upgrade_shadow_step,False,vitality,5,9999,True
+2319629810,Shadow Strike,upgrade_shadow_strike,True,vitality,5,9999,False
+1342610602,Close Quarters,upgrade_close_range,True,weapon,1,800,False
+1548066885,Extended Magazine,upgrade_clip_size,True,weapon,1,800,False
+2010028405,Headshot Booster,upgrade_headshot_booster,True,weapon,1,800,False
+3077079169,High-Velocity Rounds,upgrade_high_velocity_mag,True,weapon,1,800,False
+1009965641,Monster Rounds,upgrade_non_player_bonus,True,weapon,1,800,False
+668299740,Rapid Rounds,upgrade_rapid_rounds,True,weapon,1,800,False
+3862866912,Restorative Shot,upgrade_medic_bullets,True,weapon,1,800,False
+1889400890,upgrade_small_attack_speed,upgrade_small_attack_speed,False,weapon,1,800,False
+1544322593,upgrade_stabilizer,upgrade_stabilizer,False,weapon,1,800,False
+381961617,Active Reload,upgrade_active_reload,True,weapon,2,1600,False
+3403085434,Fleetfoot,upgrade_fleetfoot_boots,True,weapon,2,1600,True
+2407033488,Intensifying Magazine,upgrade_intensifying_clip,True,weapon,2,1600,False
+3977876567,Kinetic Dash,upgrade_kinetic_sash,True,weapon,2,1600,False
+3331811235,Long Range,upgrade_long_range,True,weapon,2,1600,False
+26002154,Melee Charge,upgrade_melee_charge,True,weapon,2,1600,False
+395867183,Mystic Shot,upgrade_crackshot,True,weapon,2,1600,False
+2064029594,Opening Rounds,upgrade_pristine_emblem,True,weapon,2,1600,False
+1763073141,Recharging Rush,upgrade_rechargingbullets,True,weapon,2,1600,False
+393974127,Slowing Bullets,upgrade_slowing_bullets,True,weapon,2,1600,False
+1144549437,Spirit Shredder,upgrade_tech_defense_shredders,True,weapon,2,1600,False
+3647584222,Split Shot,upgrade_split_shot,True,weapon,2,1600,True
+98582110,Stalker,upgrade_weapon_backstabber,True,weapon,2,1600,False
+4104549924,Swift Striker,upgrade_blitz_bullets,True,weapon,2,1600,False
+2356412290,Titanic Magazine,upgrade_titan_round,True,weapon,2,1600,False
+1770441818,Weakening Headshot,upgrade_headshot_booster2,True,weapon,2,1600,False
+2717142638,upgrade_arcane_eater,upgrade_arcane_eater,False,weapon,2,1600,False
+1109351073,upgrade_attack_speed_1,upgrade_attack_speed_1,False,weapon,2,1600,False
+253917113,upgrade_burst_fire_actuator,upgrade_burst_fire_actuator,False,weapon,2,1600,False
+4284855775,upgrade_clip_size_2,upgrade_clip_size_2,False,weapon,2,1600,False
+3535785353,upgrade_clip_size_fixed,upgrade_clip_size_fixed,False,weapon,2,1600,False
+3662153307,upgrade_fire_rate_aura,upgrade_fire_rate_aura,False,weapon,2,1600,False
+2574520834,upgrade_predator_precision,upgrade_predator_precision,False,weapon,2,1600,False
+1503218332,upgrade_proc_disarm,upgrade_proc_disarm,False,weapon,2,1600,False
+3276909180,upgrade_reload_speed,upgrade_reload_speed,False,weapon,2,1600,False
+389243496,upgrade_weapon_eater,upgrade_weapon_eater,False,weapon,2,1600,False
+1932939246,Alchemical Fire,upgrade_thermal_detonator,True,weapon,3,3200,True
+3294954488,Ballistic Enchantment,upgrade_bulletshredimbue,True,weapon,3,3200,False
+1414319208,Berserker,upgrade_berserker,True,weapon,3,3200,False
+989206714,Blood Tribute,upgrade_blood_tribute,True,weapon,3,3200,True
+2739107182,Burst Fire,upgrade_burst_fire,True,weapon,3,3200,False
+709540378,Cultist Sacrifice,upgrade_non_player_bonus_sacrifice,True,weapon,3,3200,True
+2463960640,Escalating Resilience,upgrade_reinforcing_casings,True,weapon,3,3200,False
+690458959,Express Shot,upgrade_express_shot,True,weapon,3,3200,False
+4053935515,Headhunter,upgrade_headhunter,True,weapon,3,3200,False
+2108215830,Heroic Aura,upgrade_dps_aura,True,weapon,3,3200,True
+2678489038,Hollow Point,upgrade_hollow_point_rounds,True,weapon,3,3200,False
+2481177645,Hunter's Aura,upgrade_bullet_armor_reduction_aura,True,weapon,3,3200,False
+2095565695,Point Blank,upgrade_close_quarter_combat,True,weapon,3,3200,False
+1798666702,Shadow Weave,upgrade_cloaking_device_active,True,weapon,3,3200,True
+2152872419,Sharpshooter,upgrade_sharpshooter,True,weapon,3,3200,False
+4075861416,Spirit Rend,upgrade_spellslinger_headshots,True,weapon,3,3200,False
+811521119,Tesla Bullets,upgrade_chain_lightning,True,weapon,3,3200,False
+3696726732,Toxic Bullets,upgrade_toxic_bullets,True,weapon,3,3200,False
+3791587546,Weighted Shots,upgrade_weighted_shots,True,weapon,3,3200,False
+3791295884,upgrade_attack_speed_2,upgrade_attack_speed_2,False,weapon,3,3200,False
+3449296332,upgrade_clip_size_3,upgrade_clip_size_3,False,weapon,3,3200,False
+2861048274,upgrade_clip_size_fixed_t3,upgrade_clip_size_fixed_t3,False,weapon,3,3200,False
+4190165534,upgrade_drum_magazine,upgrade_drum_magazine,False,weapon,3,3200,False
+1100809516,upgrade_nearby_enemy_boost,upgrade_nearby_enemy_boost,False,weapon,3,3200,False
+184951197,upgrade_proc_tech_damage,upgrade_proc_tech_damage,False,weapon,3,3200,False
+315518818,upgrade_weapon_instant_reload,upgrade_weapon_instant_reload,False,weapon,3,3200,False
+607292868,upgrade_weapon_overdrive_clip,upgrade_weapon_overdrive_clip,False,weapon,3,3200,True
+673001892,Armor Piercer,upgrade_aprounds,True,weapon,4,6400,False
+710436191,Capacitor,upgrade_capacitor,True,weapon,4,6400,True
+194116661,Conjure Missiles,upgrade_magic_missile,False,weapon,4,6400,False
+3884003354,Crippling Headshot,upgrade_banshee_slugs,True,weapon,4,6400,False
+800008313,Crushing Fists,upgrade_crushing_fists,True,weapon,4,6400,False
+3346798998,Endless Magazine,upgrade_infinitemagazine,False,weapon,4,6400,True
+339443430,Frenzy,upgrade_fervor,True,weapon,4,6400,False
+365620721,Glass Cannon,upgrade_glass_cannon,True,weapon,4,6400,False
+1497973293,Glass Cannon v2,upgrade_glass_cannon2,False,weapon,4,6400,False
+1396247347,Lucky Shot,upgrade_critshot,True,weapon,4,6400,False
+2480592370,Ricochet,upgrade_ricochet,True,weapon,4,6400,False
+1113837674,Silencer,upgrade_proc_silence,True,weapon,4,6400,False
+3133167885,Silencer,upgrade_silencer,False,weapon,4,6400,True
+2221211450,Spellslinger,upgrade_enchanted_holsters,True,weapon,4,6400,False
+2226497419,Spiritual Overflow,upgrade_tech_overflow,True,weapon,4,6400,False
+1326137213,upgrade_belt_fed_magazine,upgrade_belt_fed_magazine,False,weapon,4,6400,False
+3316018900,upgrade_galvanic_storm,upgrade_galvanic_storm,False,weapon,4,6400,False
+775925321,upgrade_weapon_detention_ammo,upgrade_weapon_detention_ammo,False,weapon,4,6400,False
+4149380528,Apex Combat,upgrade_apex_combat,False,weapon,5,9999,False
+3568217437,Haunting Shot,upgrade_eldritch_shot,True,weapon,5,9999,False
+3269957497,Infinite Rounds,upgrade_infinite_rounds,True,weapon,5,9999,False
+64550694,Runed Gauntlets,upgrade_runed_gauntlets,True,weapon,5,9999,False

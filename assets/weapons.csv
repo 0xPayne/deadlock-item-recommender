@@ -1,0 +1,96 @@
+ability_id,name,class_name,hero_id
+556186193,Incendiary Remarks,citadel_weapon_inferno_set,1
+2695625322,Cold Calculus,citadel_weapon_gigawatt_set,2
+3510968490,Wallflower's Revenge,citadel_weapon_hornet_set,3
+1558668879,Johann's Gift,citadel_weapon_ghost_set,4
+3609948706,Case Closed,citadel_weapon_bull_set,6
+1427059555,The Rake,citadel_weapon_wraith_set,7
+1975078202,Services Rendered,citadel_weapon_engineer_set,8
+2390964381,Trade Secret,citadel_weapon_chrono_set,10
+602440127,The Vonnegun,citadel_weapon_sumo_set,11
+3576988085,Expedition's End,citadel_weapon_kelvin_set,12
+2679155647,Censure & Penance,citadel_weapon_haze_set,13
+2082220949,Doc's Orders,citadel_weapon_astro_set,14
+3764085067,Humble Pie,citadel_weapon_bebop_set,15
+3108987282,Sweetest Lie,citadel_weapon_nano_set,16
+2402901451,The Mourning Comes,citadel_weapon_archer_set,17
+1895060499,Yellow Canary,citadel_weapon_digger_set,18
+3121968594,Busted Flush,citadel_weapon_shiv_set,19
+225271804,Busted Flush,citadel_weapon_shiv_alt,19
+1961353863,Protector's Hand,citadel_weapon_tengu_set,20
+1115497205,citadel_weapon_kali_set,citadel_weapon_kali_set,21
+816395058,Freedom's Cost,citadel_weapon_warden_set,25
+440716503,Sister's Lament,citadel_weapon_yamato_set,27
+2725537392,Sister's Lament,citadel_weapon_yamato_alt,27
+2896288811,Tale of The Tape,citadel_weapon_lash_set,31
+3413773852,Deep Sea Interpreter,citadel_weapon_viscous_set,35
+3819944797,Deep Sea Interpreter,citadel_weapon_viscous_set_2,35
+3318975115,citadel_weapon_gunslinger2_set,citadel_weapon_gunslinger2_set,38
+2772141905,citadel_weapon_yakuza_set,citadel_weapon_yakuza_set,39
+495487721,The Butcher's Hand,citadel_weapon_wrecker_set,48
+2470199706,citadel_weapon_rutger_set,citadel_weapon_rutger_set,49
+3383556212,The Black Sheep,citadel_weapon_synth_set,50
+2914777625,citadel_weapon_thumper_set,citadel_weapon_thumper_set,51
+2942562744,Promises Kept,citadel_weapon_mirage_set,52
+2080724972,Riptide,citadel_weapon_slork_set,53
+3155417712,citadel_weapon_cadence_set,citadel_weapon_cadence_set,54
+2605652378,citadel_weapon_bomber_set,citadel_weapon_bomber_set,56
+215719738,citadel_weapon_shieldguy_set,citadel_weapon_shieldguy_set,57
+988091080,The Rattler,citadel_weapon_viper_set,58
+2207852489,citadel_weapon_vandal_set,citadel_weapon_vandal_set,59
+2014234803,The Prestige,citadel_weapon_magician_set,60
+2390247986,Civil Servant,citadel_weapon_trapper_set,61
+3294175151,Umbrella Gun,citadel_weapon_operative_set,62
+2502155040,New Money,citadel_weapon_vampirebat_set,63
+160782216,Crimson Grasp,citadel_weapon_drifter_set,64
+2029849853,51:20,citadel_weapon_priest_set,65
+2079380905,Memento Mori,citadel_weapon_frank_set2,66
+4260448939,Chapter's End,citadel_weapon_bookworm_set2,67
+1590129566,citadel_weapon_boho_set,citadel_weapon_boho_set,68
+3409956698,Service With A Smile,citadel_weapon_doorman_set,69
+2330506722,citadel_weapon_skyrunner_alt,citadel_weapon_skyrunner_alt,70
+3977811669,citadel_weapon_skyrunner_set,citadel_weapon_skyrunner_set,70
+1761919638,citadel_weapon_swan_set,citadel_weapon_swan_set,71
+3395613043,Biquette,citadel_weapon_punkgoat_set,72
+122168569,citadel_weapon_druid_set,citadel_weapon_druid_set,73
+581038282,citadel_weapon_graf_set,citadel_weapon_graf_set,74
+3877402249,citadel_weapon_fortuna_set,citadel_weapon_fortuna_set,75
+2834635521,The Teacher,citadel_weapon_necro_set,76
+1769657144,Pride of Ixia,citadel_weapon_fencer_set,77
+1366425122,Chimera Peace Bringer,ability_deadpack_primary_weapon_charge,78
+1961336982,Gun Damage,ability_familiar_primary_weapon_bubblegun,79
+3922245490,Hair of the Dog,citadel_weapon_werewolf_rifle,80
+3744272782,Carny Life,citadel_weapon_unicorn_set,81
+1866303329,Opera Gun,citadel_weapon_opera_set,82
+3435805738,Sovereign's Decree,citadel_weapon_ratking_set,84
+963532193,Alekhine's Gun,citadel_weapon_chessmaster_shotgun,85
+2482363834,Creative Solutions,citadel_weapon_artist_set,86
+4180982524,Code Blue,citadel_weapon_nurse_set,87
+2919934227,Bunko-Night Special,citadel_weapon_baba_set,88
+2344748155,Alekhine's Gun,citadel_weapon_chessmaster_set,
+353851685,Chapter's End,citadel_weapon_bookworm_set,
+2201766712,Drifter Alt Weapon,citadel_weapon_drifter_alt,
+519002049,Ira Domini,citadel_weapon_priest_crossbow,
+3995444919,Lycan Claws,citadel_weapon_werewolf_claws,
+2831262884,Move King,ability_chessmaster_knightbuff_trigger,
+3284310919,Move Piece,ability_chessmaster_movechesspiece,
+57866690,New Money,citadel_weapon_vampirebat_set2,
+1470169038,Pride of Ixia,citadel_weapon_fencer_alt,
+4144812912,Service With A Smile,citadel_weapon_doorman_alt,
+3386449071,Sweetest Lie,citadel_weapon_nano_alt,
+1273162367,Yellow Canary,citadel_weapon_digger_set2,
+932332550,ability_familiar_alt_weapon,ability_familiar_alt_weapon,
+3033433915,citadel_weapon_architect_set,citadel_weapon_architect_set,
+1789967856,citadel_weapon_artist_projectile,citadel_weapon_artist_projectile,
+2976789773,citadel_weapon_bosstier2_set,citadel_weapon_bosstier2_set,
+3317486525,citadel_weapon_bosstier3_set,citadel_weapon_bosstier3_set,
+1150061901,citadel_weapon_genericperson_set,citadel_weapon_genericperson_set,
+2790538565,citadel_weapon_gunslinger_set,citadel_weapon_gunslinger_set,
+3018958015,citadel_weapon_nurse_healing_needles,citadel_weapon_nurse_healing_needles,
+1983361803,weapon_alternative_rmb+lmb_activate,weapon_alternative_rmb+lmb_activate,
+2826225210,weapon_alternative_rmb_activate,weapon_alternative_rmb_activate,
+10546756,weapon_upgrade_t1,weapon_upgrade_t1,
+1620942471,weapon_upgrade_t2,weapon_upgrade_t2,
+506109244,weapon_upgrade_t3,weapon_upgrade_t3,
+361904051,weapon_upgrade_t4,weapon_upgrade_t4,
+349524508,weapon_upgrade_t5,weapon_upgrade_t5,

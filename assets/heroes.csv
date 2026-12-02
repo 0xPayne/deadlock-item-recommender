@@ -1,0 +1,66 @@
+hero_id,name,class_name,hero_type,playable
+1,Infernus,hero_inferno,mystic,True
+2,Seven,hero_gigawatt,mystic,True
+3,Vindicta,hero_hornet,marksman,True
+4,Lady Geist,hero_ghost,mystic,True
+6,Abrams,hero_atlas,brawler,True
+7,Wraith,hero_wraith,marksman,True
+8,McGinnis,hero_forge,mystic,True
+10,Paradox,hero_chrono,marksman,True
+11,Dynamo,hero_dynamo,healer,True
+12,Kelvin,hero_kelvin,healer,True
+13,Haze,hero_haze,assassin,True
+14,Holliday,hero_astro,marksman,True
+15,Bebop,hero_bebop,brawler,True
+16,Calico,hero_nano,assassin,True
+17,Grey Talon,hero_orion,mystic,True
+18,Mo & Krill,hero_krill,brawler,True
+19,Shiv,hero_shiv,brawler,True
+20,Ivy,hero_tengu,healer,True
+21,Kali,hero_kali,,False
+25,Warden,hero_warden,brawler,True
+27,Yamato,hero_yamato,assassin,True
+31,Lash,hero_lash,assassin,True
+35,Viscous,hero_viscous,brawler,True
+38,Gunslinger,hero_gunslinger,,False
+39,The Boss,hero_yakuza,,False
+48,Wrecker,hero_wrecker,,False
+49,Rutger,hero_rutger,,False
+50,Pocket,hero_synth,assassin,True
+51,Thumper,hero_thumper,,False
+52,Mirage,hero_mirage,assassin,True
+53,Fathom,hero_slork,,False
+54,Cadence,hero_cadence,,False
+56,Bomber,hero_bomber,,False
+57,Shield Guy,hero_shieldguy,,False
+58,Vyper,hero_viper,assassin,True
+59,Vandal,hero_vandal,,False
+60,Sinclair,hero_magician,mystic,True
+61,Trapper,hero_trapper,,False
+62,Raven,hero_operative,,False
+63,Mina,hero_vampirebat,mystic,True
+64,Drifter,hero_drifter,assassin,True
+65,Venator,hero_priest,marksman,True
+66,Victor,hero_frank,brawler,True
+67,Paige,hero_bookworm,healer,True
+68,Boho,hero_boho,,False
+69,The Doorman,hero_doorman,mystic,True
+70,Skyrunner,hero_skyrunner,,False
+71,Swan,hero_swan,,False
+72,Billy,hero_punkgoat,brawler,True
+73,Druid,hero_druid,,False
+74,Graf,hero_graf,,False
+75,Fortuna,hero_fortuna,,False
+76,Graves,hero_necro,mystic,True
+77,Apollo,hero_fencer,assassin,True
+78,Deadman Danny,hero_deadpack,marksman,True
+79,Rem,hero_familiar,healer,True
+80,Silver,hero_werewolf,brawler,True
+81,Celeste,hero_unicorn,mystic,True
+82,Opera,hero_opera,,False
+83,hero_testhero,hero_testhero,assassin,False
+84,Rat King,hero_ratking,brawler,True
+85,Solomon,hero_chessmaster,mystic,True
+86,Violet,hero_artist,mystic,True
+87,Nurse Harrow,hero_nurse,healer,True
+88,Baba,hero_baba,mystic,True

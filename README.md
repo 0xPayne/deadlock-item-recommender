@@ -49,6 +49,21 @@ After pulling changes that touch the lock files, rerun `uv sync` / `npm ci`.
    Ctrl+C stops it; run it again to continue where it left off.
 
 
+## Assets
+
+Id to name lookups, so we don't need the API:
+
+- `assets/heroes.csv`: `hero_id` → name
+- `assets/items.csv`: shop items, `item_id` → name, slot, tier, cost
+- `assets/abilities.csv`: hero abilities, `ability_id` → name, hero
+- `assets/weapons.csv`: hero guns, `ability_id` → name, hero
+
+`ability_id` in damage and events can be an item, an ability or a weapon. Refresh after a game patch:
+
+```bash
+uv run python src/data_retrieval/download_assets.py
+```
+
 ## Output
 
 Each match gets one file in each of `data/parquet/{purchases,damage,events,snapshots}/<match_id>.parquet`.
