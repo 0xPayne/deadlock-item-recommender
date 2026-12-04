@@ -55,6 +55,10 @@ export class PurchaseCollector {
             health: buyer.health,
             max_health: buyer.max_health,
             items: buyer.items,
+            ability_1: buyer.ability_1, // points in each ability, 0-4
+            ability_2: buyer.ability_2,
+            ability_3: buyer.ability_3,
+            ability_4: buyer.ability_4,
 
             // Everyone else
             ally_hero_ids: allies.map((p) => p.hero_id),

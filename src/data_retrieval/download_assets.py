@@ -4,7 +4,7 @@ so we can turn the ids in our Parquet files into names without calling the API.
     assets/heroes.csv      hero_id -> name
     assets/items.csv       item_id -> name, slot, tier, cost
                            (item_id in purchases, ability_id in damage/events)
-    assets/abilities.csv   ability_id -> name, hero
+    assets/abilities.csv   ability_id -> name, hero, slot (1-4)
                            (ability_id in damage and events)
     assets/weapons.csv     ability_id -> name, hero
                            (ability_id in damage)
@@ -64,28 +64,56 @@ def item_rows(items):
     return sorted(rows, key=lambda row: (row["slot"], row["tier"], row["name"]))
 
 
-def ability_rows(items, item_type):
-    """Hero abilities (item_type "ability") or guns (item_type "weapon")."""
+def ability_slots(heroes):
+    """ability class name -> (hero_id, slot), where slot 1-4 is the ability's
+    place in the hero's ability bar. The API calls them signature1-4."""
+    slots = {}
+    for hero in heroes:
+        # Unreleased heroes reuse other heroes' abilities, so skip them
+        if not hero.get("player_selectable") or hero.get("disabled"):
+            continue
+        hero_items = hero.get("items") or {}
+        for slot in range(1, 5):
+            class_name = hero_items.get(f"signature{slot}")
+            if class_name:
+                slots[class_name] = (hero["id"], slot)
+    return slots
+
+
+def ability_rows(items, item_type, slots=None):
+    """Hero abilities (item_type "ability") or guns (item_type "weapon").
+    If slots is given, adds each ability's slot (1-4, matching ability_1 to
+    ability_4 in purchases), empty for abilities that aren't on the bar."""
     rows = []
     for item in items:
         if item["type"] != item_type:
             continue
         heroes = item.get("heroes") or []
-        rows.append({
+        # The hero it belongs to (empty if every hero has it, e.g. Mantle)
+        hero_id = heroes[0] if len(heroes) == 1 else None
+        row = {
             "ability_id": item["id"],
             "name": item["name"],
             "class_name": item["class_name"],
-            # The hero it belongs to (empty if every hero has it, e.g. Mantle)
-            "hero_id": heroes[0] if len(heroes) == 1 else None,
-        })
-    # Sort by hero, with the shared ones (no hero) at the end
+            "hero_id": hero_id,
+        }
+        if slots is not None:
+            # An ability on a hero's bar belongs to that hero, even when
+            # the API lists more than one hero for it
+            bar_hero, slot = slots.get(item["class_name"], (hero_id, None))
+            row["hero_id"] = bar_hero
+            row["slot"] = slot
+        rows.append(row)
+    # Sort by hero then slot, with the shared ones (no hero) at the end
     return sorted(rows, key=lambda row: (row["hero_id"] is None,
-                                         row["hero_id"] or 0, row["name"] or ""))
+                                         row["hero_id"] or 0,
+                                         row.get("slot") or 9,
+                                         row["name"] or ""))
 
 
 def write_csv(rows, path):
     with open(path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     print(f"Saved {len(rows)} rows to {path}")
@@ -98,7 +126,8 @@ def main():
 
     write_csv(hero_rows(heroes), ASSETS_DIR / "heroes.csv")
     write_csv(item_rows(items), ASSETS_DIR / "items.csv")
-    write_csv(ability_rows(items, "ability"), ASSETS_DIR / "abilities.csv")
+    write_csv(ability_rows(items, "ability", ability_slots(heroes)),
+              ASSETS_DIR / "abilities.csv")
     write_csv(ability_rows(items, "weapon"), ASSETS_DIR / "weapons.csv")
 
 

@@ -42,6 +42,10 @@ SCHEMAS = {
         "health": NUMBER,
         "max_health": NUMBER,
         "items": pl.List(ID),
+        "ability_1": pl.Int8,  # points in each ability: 0 locked, 1 unlocked,
+        "ability_2": pl.Int8,  # 2-4 upgrades. Order matches `slot` in
+        "ability_3": pl.Int8,  # assets/abilities.csv
+        "ability_4": pl.Int8,
         "ally_hero_ids": pl.List(ID),
         "enemy_hero_ids": pl.List(ID),
         "ally_items": pl.List(ID),

@@ -1,438 +1,438 @@
-ability_id,name,class_name,hero_id
-1593133799,Afterburn,ability_afterburn,1
-1142270357,Concussive Combustion,ability_fire_bomb,1
-3516947824,Flame Dash,ability_flame_dash,1
-491391007,Napalm,ability_incendiary_projectile,1
-1065103387,Lightning Ball,citadel_ability_lightning_ball,2
-2372182196,Melee,citadel_ability_melee_gigawatt,2
-539192269,Power Surge,ability_power_surge,2
-1074714947,Static Charge,citadel_ability_static_charge,2
-2061574352,Storm Cloud,citadel_ability_storm_cloud,2
-775377419,Assassinate,citadel_ability_hornet_snipe,3
-2048438176,Crow Familiar,citadel_ability_hornet_sting,3
-1796564033,Flight,citadel_ability_hornet_leap,3
-1619999260,Melee,citadel_ability_melee_hornet,3
-537527508,Stake,citadel_ability_hornet_chain,3
-715325746,Essence Bomb,ability_blood_bomb,4
-218284420,Life Drain,ability_life_drain,4
-3230530872,Malice,ability_blood_shards,4
-2500675101,Melee,ability_melee_ghost,4
-1307289689,Soul Exchange,ability_health_swap,4
-715762406,Infernal Resilience,citadel_ability_passive_beefy,6
-3415298717,Melee,citadel_ability_melee_bull,6
-509856396,Seismic Impact,citadel_ability_bull_leap,6
-2824119765,Shoulder Charge,citadel_ability_bull_charge,6
-4072270083,Siphon Life,citadel_ability_bull_heal,6
-1999680326,Card Trick,citadel_ability_card_toss,7
-1192327851,Melee,citadel_ability_melee_wraith,7
-4147641675,Project Mind,citadel_ability_projectmind,7
-2981692841,Telekinesis,citadel_ability_psychic_lift,7
-3503044146,Heavy Barrage,citadel_ability_rocket_barrage,8
-2142734020,Medicinal Specter,citadel_ability_mobile_resupply,8
-2660222379,Melee,citadel_ability_melee_engineer,8
-3133377790,Mini Turret,citadel_ability_shieldedsentry,8
-1725685134,Spectral Wall,citadel_ability_fissure_wall,8
-1128670012,Kinetic Carbine,citadel_ability_chrono_kinetic_carbine,10
-3672737523,Melee,citadel_ability_melee_chrono,10
-2917891787,Paradoxical Swap,citadel_ability_chrono_swap,10
-1366719170,Time Wall,citadel_ability_chrono_time_wall,10
-3760705623,Kinetic Pulse,citadel_ability_stomp,11
-855695370,Melee,citadel_ability_melee_sumo,11
-2031714424,Quantum Entanglement,citadel_ability_void_sphere,11
-492030745,Rejuvenating Aurora,citadel_ability_nikuman,11
-249410288,Singularity,citadel_ability_self_vacuum,11
-2351041382,Arctic Beam,ability_icebeam,12
-18921423,Frost Grenade,ability_ice_grenade,12
-3826390464,Frozen Shelter,ability_ice_dome,12
-1963397252,Ice Path,ability_icepath,12
-3403409980,Melee,ability_melee_kelvin,12
-731943444,Bullet Dance,ability_bullet_flurry,13
-1080948381,Fixation,ability_stacking_damage,13
-3104292528,Melee,ability_melee_haze,13
-2948410412,Sleep Dagger,ability_sleep_dagger,13
-2414191464,Smoke Bomb,ability_smoke_bomb,13
-2240607294,Bounce Pad,ability_bounce_pad,14
-4179229681,Crackshot,ability_crackshot,14
-519260576,Melee,ability_melee_astro,14
-1235098866,Powder Keg,ability_explosive_barrel,14
-3190606822,Spirit Lasso,ability_gravity_lasso,14
-3089858203,Exploding Uppercut,citadel_ability_uppercut,15
-1928108461,Grapple Arm,citadel_ability_hook,15
-3832675871,Hyper Beam,citadel_ability_bebop_laser_beam,15
-2373292985,Melee,citadel_ability_melee_bebop,15
-2521902222,Sticky Bomb,citadel_ability_sticky_bomb,15
-1009029159,Ava,ability_nano_catform,16
-4131517918,Gloom Bombs,ability_nano_clustergrenade,16
-1426567660,Leaping Slash,ability_nano_dash,16
-3861289372,Melee,ability_melee_nano,16
-2054144742,Return to Shadows,ability_nano_shadow_pulse,16
-548943648,Charged Shot,ability_charged_shot,17
-3242902780,Guided Owl,ability_guided_arrow,17
-4220996204,Melee,ability_melee_archer,17
-3452399392,Rain of Arrows,ability_power_jump,17
-512733154,Spirit Snare,ability_immobilize_trap,17
-2406758797,Burrow,ability_burrow,18
-1917840730,Combo,ability_ult_combo,18
-1400683724,Melee,ability_melee_digger,18
-1914797280,Sand Blast,ability_throw_sand,18
-1454278799,Scorn,ability_intimidate,18
-1537272748,Bloodletting,citadel_ability_shiv_defer_damage,19
-1835738020,Killing Blow,citadel_ability_shiv_killing_blow,19
-11664367,Melee,citadel_ability_melee_shiv,19
-2460791803,Serrated Knives,citadel_ability_shiv_dagger,19
-1458044103,Slice and Dice,citadel_ability_shiv_dash,19
-1247583368,Air Drop,citadel_ability_tengu_airlift,20
-4111222521,Entangling Thorns,citadel_ability_tengu_urn,20
-1531378655,Kudzu Connection,citadel_ability_tangotether,20
-2840115251,Melee,citadel_ability_melee_tengu,20
-3642273386,Stone Form,citadel_ability_tengu_stone_form,20
-2950623773,Melee,citadel_ability_melee_kali,21
-21628267,ability_kali_dust_storm,ability_kali_dust_storm,21
-488392205,ability_kali_trappers_bolo,ability_kali_trappers_bolo,21
-3219375905,citadel_ability_kali_disruptive_charge,citadel_ability_kali_disruptive_charge,21
-4260284622,citadel_ability_kali_spinning_blade,citadel_ability_kali_spinning_blade,21
-2656490109,Alchemical Flask,ability_warden_crowd_control,25
-1656913918,Binding Word,ability_warden_lock_down,25
-2702908623,Last Stand,ability_warden_riot_protocol,25
-3433765565,Melee,citadel_ability_melee_warden,25
-2751689917,Willpower,ability_warden_high_alert,25
-2366960452,Crimson Slash,citadel_ability_healing_slash,27
-2566573207,Flying Slash,citadel_ability_flying_strike,27
-3334760137,Melee,ability_melee_yamato,27
-3255651252,Power Slash,citadel_ability_power_slash,27
-3319782965,Shadow Transformation,citadel_ability_infinity_slash,27
-397010810,Death Slam,citadel_ability_lash_ultimate,31
-519124136,Flog,ability_lash_flog,31
-2670099061,Grapple,citadel_ability_lash,31
-3561817145,Ground Strike,citadel_ability_lash_down_strike,31
-3283820257,Melee,ability_melee_lash,31
-4206531918,Goo Ball,viscous_goo_bowling_ball,35
-3914911135,Melee,ability_melee_viscous,35
-1020817390,Puddle Punch,viscous_telepunch,35
-3247040238,Splatter,viscous_goo_grenade,35
-3788152387,The Cube,viscous_restorative_goo,35
-2839987102,Infernal Brand,gunslinger_demonMark,38
-3299584775,citadel_ability_melee_gunslinger,citadel_ability_melee_gunslinger,38
-289749826,gunslinger_knockbackblast,gunslinger_knockbackblast,38
-3571834135,citadel_ability_melee_yakuza,citadel_ability_melee_yakuza,39
-2984400727,yakuza_kobun,yakuza_kobun,39
-1584495732,yakuza_protection_racket,yakuza_protection_racket,39
-3908497730,yakuza_setting_sun,yakuza_setting_sun,39
-3577477084,yakuza_shakedown_target,yakuza_shakedown_target,39
-3422822440,Bio Blast,ability_scrap_blast,48
-208809857,Consume,ability_wrecker_salvage,48
-2697859853,Melee,ability_melee_wrecker,48
-3426178920,Overload,citadel_ability_wrecker_garbage_suck,48
-2153275594,Wrecking Ball,citadel_ability_wrecker_bouldergrenade,48
-1613872264,rutger_cheat_death,rutger_cheat_death,49
-639385332,rutger_force_field,rutger_force_field,49
-363299194,rutger_pulse,rutger_pulse,49
-4182904284,rutger_rocket,rutger_rocket,49
-2954330093,Affliction,synth_affliction,50
-938149308,Barrage,synth_barrage,50
-3747867012,Enchanter's Satchel,synth_pulse,50
-1976701714,Flying Cloak,synth_plasma_flux,50
-1208692244,citadel_ability_melee_thumper,citadel_ability_melee_thumper,51
-348689004,thumper_ability_1,thumper_ability_1,51
-2086284285,thumper_ability_2,thumper_ability_2,51
-2489807574,thumper_ability_3,thumper_ability_3,51
-2563620507,thumper_ability_4,thumper_ability_4,51
-2221949202,Djinn's Mark,mirage_sand_phantom,52
-1336069669,Dust Devil,mirage_tornado,52
-3733594387,Fire Scarabs,mirage_fire_beetles,52
-511524160,Melee,ability_melee_mirage,52
-2604653402,Traveler,mirage_teleport,52
-1157620447,cadence_ability_anthem,cadence_ability_anthem,54
-599532073,cadence_ability_crescendo,cadence_ability_crescendo,54
-957095276,cadence_ability_lullaby,cadence_ability_lullaby,54
-421275722,cadence_ability_silencecontraptions,cadence_ability_silencecontraptions,54
-852374872,citadel_ability_melee_cadence,citadel_ability_melee_cadence,54
-3875361929,ability_bomber_ability02,ability_bomber_ability02,56
-4081662205,ability_bomber_ability03,ability_bomber_ability03,56
-3232290270,ability_bomber_ult,ability_bomber_ult,56
-3338528319,ability_charged_bomb,ability_charged_bomb,56
-1759542823,ability_melee_bomber,ability_melee_bomber,56
-17949280,ability_melee_shieldguy,ability_melee_shieldguy,57
-2935955509,ability_shieldguy_ability01,ability_shieldguy_ability01,57
-2322200384,ability_shieldguy_ability02,ability_shieldguy_ability02,57
-1105433407,ability_shieldguy_ability03,ability_shieldguy_ability03,57
-2824729668,ability_shieldguy_ult,ability_shieldguy_ult,57
-3428732129,Lethal Venom,ability_viper_venom,58
-1015591692,Melee,ability_melee_viper,58
-1594727071,Petrifying Bola,ability_viper_petrifybola,58
-645773760,Screwjab Dagger,ability_viper_debuffdagger,58
-1469918191,Slither,ability_viper_snakedash,58
-371372145,ability_haunt,ability_haunt,59
-2067539397,ability_melee_vandal,ability_melee_vandal,59
-2833514487,ability_vandal_pillar,ability_vandal_pillar,59
-916959628,citadel_ability_vandal_overflow,citadel_ability_vandal_overflow,59
-1288133032,citadel_ability_vandal_surge,citadel_ability_vandal_surge,59
-191022746,Audience Participation,ability_magician_copyult,60
-3610020756,Melee,ability_melee_magician,60
-2142213586,Rabbit Hex,ability_magician_animalhexarea,60
-12456023,Spectral Assistant,ability_magician_cloneturret,60
-3156905386,Vexing Bolt,ability_magician_magicbolt,60
-2675680636,Bottled Phantasmicide,ability_trapper_poisonjar,61
-2876116869,Crawling Plague,ability_trapper_spiderwave,61
-3322902852,Pest Barrier,ability_trapper_spidershield,61
-3360792911,Silktrap,ability_trapper_webwall,61
-4050229048,ability_melee_trapper,ability_melee_trapper,61
-1773588524,Blindside,operative_blindside,62
-1101238302,Revelation,operative_revelation,62
-4210991587,Umbrella Maneuver,operative_umbrella_maneuver,62
-1233782561,Love Bites,ability_vampirebat_lovebites,63
-1372322902,Melee,ability_melee_vampirebat,63
-3379486147,Nox Nostra,ability_vampirebat_batswarm,63
-193508101,Rake,ability_vampirebat_steallife,63
-2398133749,Sanguine Retreat,ability_vampirebat_batblink,63
-1033019133,Bloodscent,ability_drifter_hunger,64
-1168182161,Eternal Night,drifter_darkness,64
-1184405291,Melee,ability_melee_drifter,64
-3120550633,Rend,drifter_blood_blast,64
-1264175662,Stalker's Mark,drifter_shadow_mark,64
-911307831,Consecrating Grenade,ability_priest_flashbang,65
-1764146857,Gutshot,ability_priest_knockback,65
-11154161,Hex-Lined Snap Trap,ability_priest_beartrap,65
-2918874166,Ira Domini,ability_priest_weaponswap,65
-2559648467,Melee,ability_melee_priest,65
-1472593493,Aura of Suffering,ability_frank_painaura,66
-3727084744,Jumpstart,ability_frank_selfzap,66
-3745177128,Melee,ability_melee_frank,66
-2043074967,Pain Battery,ability_frank_shocktarget2,66
-3493884851,Shocking Reanimation,ability_frank_revive,66
-604448162,Bookwyrm,ability_bookworm_dragonfire,67
-3054993162,Captivating Read,ability_bookworm_aoemagic,67
-3850113264,Melee,ability_melee_bookworm,67
-3553292912,Plot Armor,ability_bookworm_knightbarrier,67
-1841901343,Rallying Charge,ability_bookworm_knightcharge,67
-3793541808,ability_boho_ability02,ability_boho_ability02,68
-2674556961,ability_boho_ability03,ability_boho_ability03,68
-1815345037,ability_boho_ridebroom,ability_boho_ridebroom,68
-1831181190,ability_boho_skipgrenade,ability_boho_skipgrenade,68
-1318429798,ability_melee_boho,ability_melee_boho,68
-103496908,Call Bell,ability_doorman_bomb,69
-109766091,Doorway,ability_doorman_doorway,69
-1703045691,Hotel Guest,ability_doorman_hotel,69
-1719512318,Luggage Cart,ability_doorman_luggage_cart,69
-2903891855,Melee,ability_melee_doorman,69
-228680142,Flakshot,ability_skyrunner_flakshot,70
-201562678,Lifethread,ability_skyrunner_swingline,70
-1274698030,ability_melee_skyrunner,ability_melee_skyrunner,70
-3449758496,ability_skyrunner_magic_beam,ability_skyrunner_magic_beam,70
-1418303954,Acrobat,ability_swan_acrobat,71
-682591488,Jeté,ability_swan_leap,71
-2605250528,ability_melee_swan,ability_melee_swan,71
-2619369142,ability_swan_featherboomerang,ability_swan_featherboomerang,71
-1048488396,ability_swan_ult,ability_swan_ult,71
-1841661392,Bashdown,ability_punkgoat_ult,72
-3296031213,Blasted,ability_punkgoat_blasted,72
-3762861984,Chain Gang,ability_punkgoat_tether,72
-3023323617,Melee,ability_melee_punkgoat,72
-1792773251,Rising Ram,ability_punkgoat_goatflip,72
-3152475531,ability_punkgoat_slide,ability_punkgoat_slide,72
-2082403219,ability_druid_helicopter_seeds,ability_druid_helicopter_seeds,73
-3923533266,ability_druid_leech_seed,ability_druid_leech_seed,73
-2800600819,ability_druid_sprout,ability_druid_sprout,73
-2510227556,ability_druid_ult,ability_druid_ult,73
-3204148430,ability_melee_druid,ability_melee_druid,73
-2627122290,ability_graf_ability01,ability_graf_ability01,74
-4197612718,ability_graf_ability02,ability_graf_ability02,74
-2949458312,ability_graf_ability03,ability_graf_ability03,74
-2561043068,ability_graf_ult,ability_graf_ult,74
-2614530871,ability_melee_graf,ability_melee_graf,74
-309803113,ability_fortuna_ability01,ability_fortuna_ability01,75
-3803152704,ability_fortuna_ability02,ability_fortuna_ability02,75
-620778714,ability_fortuna_ability03,ability_fortuna_ability03,75
-3632058121,ability_fortuna_ult,ability_fortuna_ult,75
-1388731643,ability_melee_fortuna,ability_melee_fortuna,75
-4110547059,Borrowed Decree,ability_necro_gravestone,76
-629925354,Essence Theft,ability_necro_fear,76
-2001589780,Grasping Hands,ability_necro_zombiewall,76
-3214055642,Jar of Dead,ability_necro_hauntingskull,76
-406697186,Melee,ability_melee_necro,76
-725153709,Disengaging Sigil,ability_fencer_throwblade,77
-147493976,Flawless Advance,ability_fencer_lunge,77
-494112189,Itani Lo Sahn,ability_fencer_ultimate,77
-1224118768,Melee,ability_melee_fencer,77
-2006773718,Riposte,ability_fencer_riposte,77
-1904698842,Chimera Mk1,ability_deadpack_rocketeer,78
-1026127931,Close The Deal,ability_deadpack_ultimate,78
-374042410,Jettison Fuel,ability_deadpack_flamethrower,78
-2867233108,Melee,ability_melee_deadpack,78
-2603013853,Strix Salvo,ability_deadpack_chargeblast,78
-892506099,ability_deadpack_zip_line,ability_deadpack_zip_line,78
-536278136,Lil Helpers,ability_familiar_helpinghands,79
-2247993425,Melee,ability_melee_familiar,79
-2396527575,Naptime,ability_familiar_ability01,79
-3692321247,Pillow Toss,ability_familiar_ability02,79
-1568845221,Tag Along,ability_familiar_attach,79
-2717130900,Boot Kick,ability_werewolf_kickflip,80
-3983754897,Entangling Bola,ability_werewolf_netshot,80
-515791019,Lycan Curse,ability_werewolf_transformation,80
-2362587754,Melee,ability_melee_werewolf,80
-1385849824,Slam Fire,ability_werewolf_unloadgun,80
-1950738949,Dazzling Trick,ability_unicorn_prismaticguard,81
-3443575800,Light Eater,ability_unicorn_radiantblast,81
-3021389868,Melee,ability_melee_unicorn,81
-1011349580,Radiant Daggers,ability_unicorn_luminousstrike,81
-2590796390,Shining Wonder,ability_unicorn_dazzlingorb,81
-3326957253,Melee,ability_melee_opera,82
-808611817,ability_opera_ability01,ability_opera_ability01,82
-1777250969,ability_opera_ability02,ability_opera_ability02,82
-3819597066,ability_opera_ability03,ability_opera_ability03,82
-463497510,ability_opera_ult,ability_opera_ult,82
-1262508092,Jump,citadel_ability_jump_ratking,84
-2052857081,Melee,ability_melee_ratking,84
-3681399397,Rat Swarm,ability_ratking_ratnibble,84
-690412829,Royal Pestments,ability_ratking_ratarmor,84
-1627989937,"Rule, Ratannia!",ability_ratking_standard_bearer,84
-3002308408,Scrap Grenade,ability_ratking_scrap_grenade,84
-1389230689,Develop Queen,ability_chessmaster_queen,85
-4180486641,Kingside Knight,ability_chessmaster_knightbuff,85
-2613762411,Melee,ability_melee_chessmaster,85
-2424652896,Rook Battery,ability_chessmaster_forkpiece,85
-4011110259,Setup Bishop,ability_chessmaster_throwbishop,85
-2516700978,Abstract Landscape,ability_artist_bamboogrove,86
-3389503777,Flow State,ability_artist_rollingprojectile,86
-836615329,Living Ink,ability_artist_homingbrush,86
-1633429680,Melee,ability_melee_artist,86
-3612874202,Still Life,ability_artist_tether,86
-683490631,Healing Needles,ability_nurse_healing_needles,87
-267712790,Leech Therapy,ability_nurse_leech_therapy,87
-3427093887,Lurking Terrors,ability_nurse_fear,87
-1312339700,Melee,ability_melee_nurse,87
-3621314027,Wretched Vapors,ability_nurse_adrenaline_rush,87
-2003165630,Baba's Brew,ability_baba_hexing_brew,88
-299875845,Feed The Birds,ability_baba_ultimate_2,88
-3122124161,Granny Long Legs,ability_baba_bench_run,88
-2794662248,Melee,ability_melee_baba,88
-1282689113,Threadsap,ability_baba_bubbling_brew,88
-1443159618,,citadel_ability_sprint,
-3534684567,Ambush,drifter_shadow_mark_teleport,
-2493171901,Astral Walk,ability_wrecker_teleport,
-1777769116,Back Off!,ability_necro_coffin,
-1034605902,Blessed Tac-Vest,ability_priest_antispiritvest,
-2750845124,Borrow Life,ability_necro_killsummon,
-1410779535,Captive Audience,ability_magician_stage,
-2443795083,Choking Incense,ability_priest_silencebomb,
-3720109443,Close Doors,ability_doorman_doorway_close,
-3867044190,Crushing Leap,ability_werewolf_leap,
-2207638101,Dash,citadel_ability_dash,
-3248109871,Demontrigger Blitz,ability_gunslinger_salvo,
-2487769573,Develop Queen,ability_chessmaster_queen_trigger,
-597292183,Digging...,ability_digger_entertunnel,
-2792879300,End the Curse,ability_werewolf_transformation_trigger,
-895140205,Escape Artist,ability_magician_escape,
-2995140627,Flame Imp,ability_gunslinger_spreadingfire,
-852962635,Frozen Shelter,ability_ice_dome_trigger,
-1842576017,Full Auto,citadel_ability_wraith_rapidfire,
-2565763509,Go For The Throat,ability_werewolf_frenzy,
-3113315799,Grand Finale!,ability_magician_bigbolt,
-2260066289,Grit,ability_priest_stackingdefense,
-1991038380,Haunting Spectres,ability_necro_haunt,
-1224888294,Hellfire Salvo,ability_gunslinger_demon_carbine,
-1322882622,Hook Blade,ability_viper_hookdagger,
-2975289954,Hop To Ally,ability_familiar_attach_trigger,
-1466127517,Jump,citadel_ability_jump,
-2573821048,Knocked off Zipline,citadel_ability_zip_line,
-4101890370,Laser,citadel_ability_tier2boss_laser_beam,
-100068731,Magnetic Flux,ability_wrecker_ultimate,
-4109126631,Mantle,citadel_ability_mantle,
-4009459244,Mauling Leap,ability_werewolf_maulingleap,
-384715776,Melee,citadel_ability_melee_genericperson,
-750371308,Melee,ability_melee_inferno,
-1018021554,Melee,ability_baba_bench_melee,
-3706135393,Misdirection,citadel_ability_magewalk,
-755723302,Nekomata Ward,ability_nano_proximity_ritual,
-2554327994,On The Hunt,ability_werewolf_onthehunt,
-664285540,Parry,citadel_ability_melee_parry,
-1440185561,Patron,citadel_ability_tier3boss_aoe_wave,
-10116178,Patron,citadel_ability_tier3boss_drop_bombs,
-1681330920,Patron,citadel_ability_tier3boss_rocket_barrage,
-337723920,Patron Laser,citadel_ability_tier3boss_laser_beam,
-2052252881,Petrify,ability_viper_ult,
-3093645682,Potent Vapors,ability_priest_selfheal,
-3467292895,Pounce,ability_nano_pounce,
-58655583,Pulse Grenade,citadel_ability_chrono_pulse_grenade,
-4081368554,Queen of Shadows,ability_nano_shadow_step,
-994831172,Rabbit Hex,ability_magician_animalcurse,
-1792983333,Rocket Barrage,citadel_ability_tier2boss_rocket_barrage,
-1566272751,Rook Battery,ability_chessmaster_forkpiece_trigger,
-3377867107,Sekhmet's Spirit,ability_perched_predator,
-37090126,Setup Bishop,ability_chessmaster_throwbishop_trigger,
-2610344982,Sleight of Hand,ability_empowerbullet,
-2335418656,Slide,citadel_ability_slide,
-2521299219,Soul Urn,ability_golden_idol,
-653642027,Spectral Assistant,ability_magician_cloneturret_trigger,
-1289909147,Spectral Silk,ability_trapper_fear,
-5742079,Squeezing In...,ability_ratking_entertunnel,
-1939833676,Static Charge,citadel_ability_static_charge_v2,
-3303049331,Sticky Bomb,ability_bebop_stickybomb2,
-1233550373,Stomp,citadel_ability_tier2boss_stomp,
-3117047651,Tail Whack,ability_werewolf_cripplingslash,
-476551004,Teargas Grenade,ability_priest_smokegrenade,
-2524015798,The Great Homunculus!,ability_magician_shadowclone,
-2462670856,Wither & Die,ability_necro_wither,
-4062064977,Wrecking Ball,ability_wrecking_ball,
-3724628144,ability_artist_bamboogrove_trigger,ability_artist_bamboogrove_trigger,
-436205884,ability_artist_rollingprojectile_trigger,ability_artist_rollingprojectile_trigger,
-1169498311,ability_baba_hexing_brew_throw,ability_baba_hexing_brew_throw,
-1069317536,ability_boho_ability04,ability_boho_ability04,
-2000761890,ability_boho_bouncyprojectile,ability_boho_bouncyprojectile,
-759370291,ability_boho_channeltether,ability_boho_channeltether,
-370209602,ability_boho_damageshare,ability_boho_damageshare,
-3962304265,ability_boho_doublehit,ability_boho_doublehit,
-511336372,ability_charged_bomb_throw,ability_charged_bomb_throw,
-2364803451,ability_death_tax,ability_death_tax,
-609857027,ability_druid_plant_branch_wall,ability_druid_plant_branch_wall,
-308607838,ability_druid_plant_healing_tree,ability_druid_plant_healing_tree,
-3679258313,ability_druid_plant_invis_bush,ability_druid_plant_invis_bush,
-3828288251,ability_druid_plant_something,ability_druid_plant_something,
-2463759749,ability_fencer_riposte_target_select,ability_fencer_riposte_target_select,
-2641680935,ability_item_pickup_effects,ability_item_pickup_effects,
-28521455,ability_magician_magicbolt_trigger,ability_magician_magicbolt_trigger,
-1889173382,ability_medic_trooper_heal,ability_medic_trooper_heal,
-677666973,ability_melee_butcher,ability_melee_butcher,
-3975527743,ability_nano_catform_pounce,ability_nano_catform_pounce,
-847436099,ability_nano_catform_trigger,ability_nano_catform_trigger,
-1430464147,ability_nano_pounce_instant,ability_nano_pounce_instant,
-3708354687,ability_necro_killsummon_trigger,ability_necro_killsummon_trigger,
-152191637,ability_necro_nukemap,ability_necro_nukemap,
-2073346996,ability_npc_shield,ability_npc_shield,
-3380228790,ability_perched_predator_trigger,ability_perched_predator_trigger,
-356935139,ability_ratking_standard_bearer_trigger,ability_ratking_standard_bearer_trigger,
-1565699451,ability_rolling_fireball,ability_rolling_fireball,
-425769687,ability_skyrunner_ult,ability_skyrunner_ult,
-1502050181,ability_trapper_fear1,ability_trapper_fear1,
-2173193859,ability_vampirebat_batblink_trigger,ability_vampirebat_batblink_trigger,
-760825750,ability_vampirebat_batcloud,ability_vampirebat_batcloud,
-726306979,ability_viper_slide,ability_viper_slide,
-2074867748,ability_werewolf_hunt,ability_werewolf_hunt,
-1532069386,ability_werewolf_passive,ability_werewolf_passive,
-3200615766,ability_werewolf_trackingbomb,ability_werewolf_trackingbomb,
-4016285240,ability_wrecking_ball_throw,ability_wrecking_ball_throw,
-3356256357,cadence_ability_grandfinale,cadence_ability_grandfinale,
-3534969709,citadel_ability_chain_lightning,citadel_ability_chain_lightning,
-3954890388,citadel_ability_charged_tackle,citadel_ability_charged_tackle,
-4261702459,citadel_ability_climb_rope,citadel_ability_climb_rope,
-1690335039,citadel_ability_fissure_wall_cancel,citadel_ability_fissure_wall_cancel,
-318567870,citadel_ability_fissure_wall_trigger,citadel_ability_fissure_wall_trigger,
-3123925900,citadel_ability_melee_architect,citadel_ability_melee_architect,
-755819616,citadel_ability_melee_butcher,citadel_ability_melee_butcher,
-3491113888,citadel_ability_tangotether_trigger,citadel_ability_tangotether_trigger,
-1083734528,citadel_ability_tier2boss_aoe_wave,citadel_ability_tier2boss_aoe_wave,
-1751980904,citadel_ability_trooper_zip_line,citadel_ability_trooper_zip_line,
-875395762,citadel_ability_zipline_boost,citadel_ability_zipline_boost,
-2219528978,gunslinger_rapid_fire,gunslinger_rapid_fire,
-809682515,gunslinger_rocket_launcher,gunslinger_rocket_launcher,
-948328221,gunslinger_sleep_bomb,gunslinger_sleep_bomb,
-3359246481,gunslinger_tenacity,gunslinger_tenacity,
-616118051,seasonal_ability_eat_halloween_candy,seasonal_ability_eat_halloween_candy,
-15584241,synth_plasma_flux_trigger,synth_plasma_flux_trigger,
-239553513,vanguard_aoe_buff,vanguard_aoe_buff,
-3176860010,yakuza_fealty,yakuza_fealty,
-2250508707,yakuza_gang_activity,yakuza_gang_activity,
-1685078091,yakuza_gang_activity_cancel,yakuza_gang_activity_cancel,
-3108273022,yakuza_shakedown,yakuza_shakedown,
-523691429,yakuza_summon_gangster,yakuza_summon_gangster,
-2340315673,yakuza_teleport_to_gangster,yakuza_teleport_to_gangster,
+ability_id,name,class_name,hero_id,slot
+491391007,Napalm,ability_incendiary_projectile,1,1
+3516947824,Flame Dash,ability_flame_dash,1,2
+1593133799,Afterburn,ability_afterburn,1,3
+1142270357,Concussive Combustion,ability_fire_bomb,1,4
+1065103387,Lightning Ball,citadel_ability_lightning_ball,2,1
+1074714947,Static Charge,citadel_ability_static_charge,2,2
+539192269,Power Surge,ability_power_surge,2,3
+2061574352,Storm Cloud,citadel_ability_storm_cloud,2,4
+2372182196,Melee,citadel_ability_melee_gigawatt,2,
+537527508,Stake,citadel_ability_hornet_chain,3,1
+1796564033,Flight,citadel_ability_hornet_leap,3,2
+2048438176,Crow Familiar,citadel_ability_hornet_sting,3,3
+775377419,Assassinate,citadel_ability_hornet_snipe,3,4
+1619999260,Melee,citadel_ability_melee_hornet,3,
+715325746,Essence Bomb,ability_blood_bomb,4,1
+218284420,Life Drain,ability_life_drain,4,2
+3230530872,Malice,ability_blood_shards,4,3
+1307289689,Soul Exchange,ability_health_swap,4,4
+2500675101,Melee,ability_melee_ghost,4,
+4072270083,Siphon Life,citadel_ability_bull_heal,6,1
+2824119765,Shoulder Charge,citadel_ability_bull_charge,6,2
+715762406,Infernal Resilience,citadel_ability_passive_beefy,6,3
+509856396,Seismic Impact,citadel_ability_bull_leap,6,4
+3415298717,Melee,citadel_ability_melee_bull,6,
+1999680326,Card Trick,citadel_ability_card_toss,7,1
+4147641675,Project Mind,citadel_ability_projectmind,7,2
+1842576017,Full Auto,citadel_ability_wraith_rapidfire,7,3
+2981692841,Telekinesis,citadel_ability_psychic_lift,7,4
+1192327851,Melee,citadel_ability_melee_wraith,7,
+3133377790,Mini Turret,citadel_ability_shieldedsentry,8,1
+2142734020,Medicinal Specter,citadel_ability_mobile_resupply,8,2
+1725685134,Spectral Wall,citadel_ability_fissure_wall,8,3
+3503044146,Heavy Barrage,citadel_ability_rocket_barrage,8,4
+2660222379,Melee,citadel_ability_melee_engineer,8,
+58655583,Pulse Grenade,citadel_ability_chrono_pulse_grenade,10,1
+1366719170,Time Wall,citadel_ability_chrono_time_wall,10,2
+1128670012,Kinetic Carbine,citadel_ability_chrono_kinetic_carbine,10,3
+2917891787,Paradoxical Swap,citadel_ability_chrono_swap,10,4
+3672737523,Melee,citadel_ability_melee_chrono,10,
+3760705623,Kinetic Pulse,citadel_ability_stomp,11,1
+2031714424,Quantum Entanglement,citadel_ability_void_sphere,11,2
+492030745,Rejuvenating Aurora,citadel_ability_nikuman,11,3
+249410288,Singularity,citadel_ability_self_vacuum,11,4
+855695370,Melee,citadel_ability_melee_sumo,11,
+18921423,Frost Grenade,ability_ice_grenade,12,1
+1963397252,Ice Path,ability_icepath,12,2
+2351041382,Arctic Beam,ability_icebeam,12,3
+3826390464,Frozen Shelter,ability_ice_dome,12,4
+3403409980,Melee,ability_melee_kelvin,12,
+2948410412,Sleep Dagger,ability_sleep_dagger,13,1
+2414191464,Smoke Bomb,ability_smoke_bomb,13,2
+1080948381,Fixation,ability_stacking_damage,13,3
+731943444,Bullet Dance,ability_bullet_flurry,13,4
+3104292528,Melee,ability_melee_haze,13,
+1235098866,Powder Keg,ability_explosive_barrel,14,1
+2240607294,Bounce Pad,ability_bounce_pad,14,2
+4179229681,Crackshot,ability_crackshot,14,3
+3190606822,Spirit Lasso,ability_gravity_lasso,14,4
+519260576,Melee,ability_melee_astro,14,
+3089858203,Exploding Uppercut,citadel_ability_uppercut,15,1
+2521902222,Sticky Bomb,citadel_ability_sticky_bomb,15,2
+1928108461,Grapple Arm,citadel_ability_hook,15,3
+3832675871,Hyper Beam,citadel_ability_bebop_laser_beam,15,4
+2373292985,Melee,citadel_ability_melee_bebop,15,
+4131517918,Gloom Bombs,ability_nano_clustergrenade,16,1
+1426567660,Leaping Slash,ability_nano_dash,16,2
+1009029159,Ava,ability_nano_catform,16,3
+2054144742,Return to Shadows,ability_nano_shadow_pulse,16,4
+3861289372,Melee,ability_melee_nano,16,
+548943648,Charged Shot,ability_charged_shot,17,1
+3452399392,Rain of Arrows,ability_power_jump,17,2
+512733154,Spirit Snare,ability_immobilize_trap,17,3
+3242902780,Guided Owl,ability_guided_arrow,17,4
+4220996204,Melee,ability_melee_archer,17,
+1454278799,Scorn,ability_intimidate,18,1
+2406758797,Burrow,ability_burrow,18,2
+1914797280,Sand Blast,ability_throw_sand,18,3
+1917840730,Combo,ability_ult_combo,18,4
+1400683724,Melee,ability_melee_digger,18,
+2460791803,Serrated Knives,citadel_ability_shiv_dagger,19,1
+1458044103,Slice and Dice,citadel_ability_shiv_dash,19,2
+1537272748,Bloodletting,citadel_ability_shiv_defer_damage,19,3
+1835738020,Killing Blow,citadel_ability_shiv_killing_blow,19,4
+11664367,Melee,citadel_ability_melee_shiv,19,
+4111222521,Entangling Thorns,citadel_ability_tengu_urn,20,1
+1531378655,Kudzu Connection,citadel_ability_tangotether,20,2
+3642273386,Stone Form,citadel_ability_tengu_stone_form,20,3
+1247583368,Air Drop,citadel_ability_tengu_airlift,20,4
+2840115251,Melee,citadel_ability_melee_tengu,20,
+2950623773,Melee,citadel_ability_melee_kali,21,
+21628267,ability_kali_dust_storm,ability_kali_dust_storm,21,
+488392205,ability_kali_trappers_bolo,ability_kali_trappers_bolo,21,
+3219375905,citadel_ability_kali_disruptive_charge,citadel_ability_kali_disruptive_charge,21,
+4260284622,citadel_ability_kali_spinning_blade,citadel_ability_kali_spinning_blade,21,
+2656490109,Alchemical Flask,ability_warden_crowd_control,25,1
+2751689917,Willpower,ability_warden_high_alert,25,2
+1656913918,Binding Word,ability_warden_lock_down,25,3
+2702908623,Last Stand,ability_warden_riot_protocol,25,4
+3433765565,Melee,citadel_ability_melee_warden,25,
+3255651252,Power Slash,citadel_ability_power_slash,27,1
+2566573207,Flying Slash,citadel_ability_flying_strike,27,2
+2366960452,Crimson Slash,citadel_ability_healing_slash,27,3
+3319782965,Shadow Transformation,citadel_ability_infinity_slash,27,4
+3334760137,Melee,ability_melee_yamato,27,
+3561817145,Ground Strike,citadel_ability_lash_down_strike,31,1
+2670099061,Grapple,citadel_ability_lash,31,2
+519124136,Flog,ability_lash_flog,31,3
+397010810,Death Slam,citadel_ability_lash_ultimate,31,4
+3283820257,Melee,ability_melee_lash,31,
+3247040238,Splatter,viscous_goo_grenade,35,1
+3788152387,The Cube,viscous_restorative_goo,35,2
+1020817390,Puddle Punch,viscous_telepunch,35,3
+4206531918,Goo Ball,viscous_goo_bowling_ball,35,4
+3914911135,Melee,ability_melee_viscous,35,
+2839987102,Infernal Brand,gunslinger_demonMark,38,
+3299584775,citadel_ability_melee_gunslinger,citadel_ability_melee_gunslinger,38,
+289749826,gunslinger_knockbackblast,gunslinger_knockbackblast,38,
+3571834135,citadel_ability_melee_yakuza,citadel_ability_melee_yakuza,39,
+2984400727,yakuza_kobun,yakuza_kobun,39,
+1584495732,yakuza_protection_racket,yakuza_protection_racket,39,
+3908497730,yakuza_setting_sun,yakuza_setting_sun,39,
+3577477084,yakuza_shakedown_target,yakuza_shakedown_target,39,
+3422822440,Bio Blast,ability_scrap_blast,48,
+208809857,Consume,ability_wrecker_salvage,48,
+2697859853,Melee,ability_melee_wrecker,48,
+3426178920,Overload,citadel_ability_wrecker_garbage_suck,48,
+2153275594,Wrecking Ball,citadel_ability_wrecker_bouldergrenade,48,
+1613872264,rutger_cheat_death,rutger_cheat_death,49,
+639385332,rutger_force_field,rutger_force_field,49,
+363299194,rutger_pulse,rutger_pulse,49,
+4182904284,rutger_rocket,rutger_rocket,49,
+938149308,Barrage,synth_barrage,50,1
+1976701714,Flying Cloak,synth_plasma_flux,50,2
+3747867012,Enchanter's Satchel,synth_pulse,50,3
+2954330093,Affliction,synth_affliction,50,4
+1208692244,citadel_ability_melee_thumper,citadel_ability_melee_thumper,51,
+348689004,thumper_ability_1,thumper_ability_1,51,
+2086284285,thumper_ability_2,thumper_ability_2,51,
+2489807574,thumper_ability_3,thumper_ability_3,51,
+2563620507,thumper_ability_4,thumper_ability_4,51,
+3733594387,Fire Scarabs,mirage_fire_beetles,52,1
+1336069669,Dust Devil,mirage_tornado,52,2
+2221949202,Djinn's Mark,mirage_sand_phantom,52,3
+2604653402,Traveler,mirage_teleport,52,4
+511524160,Melee,ability_melee_mirage,52,
+1157620447,cadence_ability_anthem,cadence_ability_anthem,54,
+599532073,cadence_ability_crescendo,cadence_ability_crescendo,54,
+957095276,cadence_ability_lullaby,cadence_ability_lullaby,54,
+421275722,cadence_ability_silencecontraptions,cadence_ability_silencecontraptions,54,
+852374872,citadel_ability_melee_cadence,citadel_ability_melee_cadence,54,
+3875361929,ability_bomber_ability02,ability_bomber_ability02,56,
+4081662205,ability_bomber_ability03,ability_bomber_ability03,56,
+3232290270,ability_bomber_ult,ability_bomber_ult,56,
+3338528319,ability_charged_bomb,ability_charged_bomb,56,
+1759542823,ability_melee_bomber,ability_melee_bomber,56,
+17949280,ability_melee_shieldguy,ability_melee_shieldguy,57,
+2935955509,ability_shieldguy_ability01,ability_shieldguy_ability01,57,
+2322200384,ability_shieldguy_ability02,ability_shieldguy_ability02,57,
+1105433407,ability_shieldguy_ability03,ability_shieldguy_ability03,57,
+2824729668,ability_shieldguy_ult,ability_shieldguy_ult,57,
+645773760,Screwjab Dagger,ability_viper_debuffdagger,58,1
+3428732129,Lethal Venom,ability_viper_venom,58,2
+1469918191,Slither,ability_viper_snakedash,58,3
+1594727071,Petrifying Bola,ability_viper_petrifybola,58,4
+1015591692,Melee,ability_melee_viper,58,
+371372145,ability_haunt,ability_haunt,59,
+2067539397,ability_melee_vandal,ability_melee_vandal,59,
+2833514487,ability_vandal_pillar,ability_vandal_pillar,59,
+916959628,citadel_ability_vandal_overflow,citadel_ability_vandal_overflow,59,
+1288133032,citadel_ability_vandal_surge,citadel_ability_vandal_surge,59,
+3156905386,Vexing Bolt,ability_magician_magicbolt,60,1
+12456023,Spectral Assistant,ability_magician_cloneturret,60,2
+2142213586,Rabbit Hex,ability_magician_animalhexarea,60,3
+191022746,Audience Participation,ability_magician_copyult,60,4
+3610020756,Melee,ability_melee_magician,60,
+2675680636,Bottled Phantasmicide,ability_trapper_poisonjar,61,
+2876116869,Crawling Plague,ability_trapper_spiderwave,61,
+3322902852,Pest Barrier,ability_trapper_spidershield,61,
+3360792911,Silktrap,ability_trapper_webwall,61,
+4050229048,ability_melee_trapper,ability_melee_trapper,61,
+1773588524,Blindside,operative_blindside,62,
+1101238302,Revelation,operative_revelation,62,
+4210991587,Umbrella Maneuver,operative_umbrella_maneuver,62,
+193508101,Rake,ability_vampirebat_steallife,63,1
+2398133749,Sanguine Retreat,ability_vampirebat_batblink,63,2
+1233782561,Love Bites,ability_vampirebat_lovebites,63,3
+3379486147,Nox Nostra,ability_vampirebat_batswarm,63,4
+1372322902,Melee,ability_melee_vampirebat,63,
+3120550633,Rend,drifter_blood_blast,64,1
+1264175662,Stalker's Mark,drifter_shadow_mark,64,2
+1033019133,Bloodscent,ability_drifter_hunger,64,3
+1168182161,Eternal Night,drifter_darkness,64,4
+1184405291,Melee,ability_melee_drifter,64,
+911307831,Consecrating Grenade,ability_priest_flashbang,65,1
+1764146857,Gutshot,ability_priest_knockback,65,2
+11154161,Hex-Lined Snap Trap,ability_priest_beartrap,65,3
+2918874166,Ira Domini,ability_priest_weaponswap,65,4
+2559648467,Melee,ability_melee_priest,65,
+2043074967,Pain Battery,ability_frank_shocktarget2,66,1
+3727084744,Jumpstart,ability_frank_selfzap,66,2
+1472593493,Aura of Suffering,ability_frank_painaura,66,3
+3493884851,Shocking Reanimation,ability_frank_revive,66,4
+3745177128,Melee,ability_melee_frank,66,
+604448162,Bookwyrm,ability_bookworm_dragonfire,67,1
+3553292912,Plot Armor,ability_bookworm_knightbarrier,67,2
+3054993162,Captivating Read,ability_bookworm_aoemagic,67,3
+1841901343,Rallying Charge,ability_bookworm_knightcharge,67,4
+3850113264,Melee,ability_melee_bookworm,67,
+3793541808,ability_boho_ability02,ability_boho_ability02,68,
+2674556961,ability_boho_ability03,ability_boho_ability03,68,
+1815345037,ability_boho_ridebroom,ability_boho_ridebroom,68,
+1831181190,ability_boho_skipgrenade,ability_boho_skipgrenade,68,
+1318429798,ability_melee_boho,ability_melee_boho,68,
+103496908,Call Bell,ability_doorman_bomb,69,1
+109766091,Doorway,ability_doorman_doorway,69,2
+1719512318,Luggage Cart,ability_doorman_luggage_cart,69,3
+1703045691,Hotel Guest,ability_doorman_hotel,69,4
+2903891855,Melee,ability_melee_doorman,69,
+228680142,Flakshot,ability_skyrunner_flakshot,70,
+201562678,Lifethread,ability_skyrunner_swingline,70,
+1274698030,ability_melee_skyrunner,ability_melee_skyrunner,70,
+3449758496,ability_skyrunner_magic_beam,ability_skyrunner_magic_beam,70,
+1418303954,Acrobat,ability_swan_acrobat,71,
+682591488,Jeté,ability_swan_leap,71,
+2605250528,ability_melee_swan,ability_melee_swan,71,
+2619369142,ability_swan_featherboomerang,ability_swan_featherboomerang,71,
+1048488396,ability_swan_ult,ability_swan_ult,71,
+1841661392,Bashdown,ability_punkgoat_ult,72,1
+1792773251,Rising Ram,ability_punkgoat_goatflip,72,2
+3296031213,Blasted,ability_punkgoat_blasted,72,3
+3762861984,Chain Gang,ability_punkgoat_tether,72,4
+3023323617,Melee,ability_melee_punkgoat,72,
+3152475531,ability_punkgoat_slide,ability_punkgoat_slide,72,
+2082403219,ability_druid_helicopter_seeds,ability_druid_helicopter_seeds,73,
+3923533266,ability_druid_leech_seed,ability_druid_leech_seed,73,
+2800600819,ability_druid_sprout,ability_druid_sprout,73,
+2510227556,ability_druid_ult,ability_druid_ult,73,
+3204148430,ability_melee_druid,ability_melee_druid,73,
+2627122290,ability_graf_ability01,ability_graf_ability01,74,
+4197612718,ability_graf_ability02,ability_graf_ability02,74,
+2949458312,ability_graf_ability03,ability_graf_ability03,74,
+2561043068,ability_graf_ult,ability_graf_ult,74,
+2614530871,ability_melee_graf,ability_melee_graf,74,
+309803113,ability_fortuna_ability01,ability_fortuna_ability01,75,
+3803152704,ability_fortuna_ability02,ability_fortuna_ability02,75,
+620778714,ability_fortuna_ability03,ability_fortuna_ability03,75,
+3632058121,ability_fortuna_ult,ability_fortuna_ult,75,
+1388731643,ability_melee_fortuna,ability_melee_fortuna,75,
+3214055642,Jar of Dead,ability_necro_hauntingskull,76,1
+2001589780,Grasping Hands,ability_necro_zombiewall,76,2
+629925354,Essence Theft,ability_necro_fear,76,3
+4110547059,Borrowed Decree,ability_necro_gravestone,76,4
+406697186,Melee,ability_melee_necro,76,
+725153709,Disengaging Sigil,ability_fencer_throwblade,77,1
+2006773718,Riposte,ability_fencer_riposte,77,2
+147493976,Flawless Advance,ability_fencer_lunge,77,3
+494112189,Itani Lo Sahn,ability_fencer_ultimate,77,4
+1224118768,Melee,ability_melee_fencer,77,
+2603013853,Strix Salvo,ability_deadpack_chargeblast,78,1
+1904698842,Chimera Mk1,ability_deadpack_rocketeer,78,2
+374042410,Jettison Fuel,ability_deadpack_flamethrower,78,3
+1026127931,Close The Deal,ability_deadpack_ultimate,78,4
+2867233108,Melee,ability_melee_deadpack,78,
+892506099,ability_deadpack_zip_line,ability_deadpack_zip_line,78,
+3692321247,Pillow Toss,ability_familiar_ability02,79,1
+1568845221,Tag Along,ability_familiar_attach,79,2
+536278136,Lil Helpers,ability_familiar_helpinghands,79,3
+2396527575,Naptime,ability_familiar_ability01,79,4
+2247993425,Melee,ability_melee_familiar,79,
+1385849824,Slam Fire,ability_werewolf_unloadgun,80,1
+2717130900,Boot Kick,ability_werewolf_kickflip,80,2
+3983754897,Entangling Bola,ability_werewolf_netshot,80,3
+515791019,Lycan Curse,ability_werewolf_transformation,80,4
+2362587754,Melee,ability_melee_werewolf,80,
+3443575800,Light Eater,ability_unicorn_radiantblast,81,1
+1950738949,Dazzling Trick,ability_unicorn_prismaticguard,81,2
+1011349580,Radiant Daggers,ability_unicorn_luminousstrike,81,3
+2590796390,Shining Wonder,ability_unicorn_dazzlingorb,81,4
+3021389868,Melee,ability_melee_unicorn,81,
+3326957253,Melee,ability_melee_opera,82,
+808611817,ability_opera_ability01,ability_opera_ability01,82,
+1777250969,ability_opera_ability02,ability_opera_ability02,82,
+3819597066,ability_opera_ability03,ability_opera_ability03,82,
+463497510,ability_opera_ult,ability_opera_ult,82,
+3002308408,Scrap Grenade,ability_ratking_scrap_grenade,84,1
+3681399397,Rat Swarm,ability_ratking_ratnibble,84,2
+690412829,Royal Pestments,ability_ratking_ratarmor,84,3
+1627989937,"Rule, Ratannia!",ability_ratking_standard_bearer,84,4
+1262508092,Jump,citadel_ability_jump_ratking,84,
+2052857081,Melee,ability_melee_ratking,84,
+4011110259,Setup Bishop,ability_chessmaster_throwbishop,85,1
+4180486641,Kingside Knight,ability_chessmaster_knightbuff,85,2
+2424652896,Rook Battery,ability_chessmaster_forkpiece,85,3
+1389230689,Develop Queen,ability_chessmaster_queen,85,4
+2613762411,Melee,ability_melee_chessmaster,85,
+836615329,Living Ink,ability_artist_homingbrush,86,1
+3389503777,Flow State,ability_artist_rollingprojectile,86,2
+3612874202,Still Life,ability_artist_tether,86,3
+2516700978,Abstract Landscape,ability_artist_bamboogrove,86,4
+1633429680,Melee,ability_melee_artist,86,
+267712790,Leech Therapy,ability_nurse_leech_therapy,87,1
+3621314027,Wretched Vapors,ability_nurse_adrenaline_rush,87,2
+683490631,Healing Needles,ability_nurse_healing_needles,87,3
+3427093887,Lurking Terrors,ability_nurse_fear,87,4
+1312339700,Melee,ability_melee_nurse,87,
+1282689113,Threadsap,ability_baba_bubbling_brew,88,1
+3122124161,Granny Long Legs,ability_baba_bench_run,88,2
+2003165630,Baba's Brew,ability_baba_hexing_brew,88,3
+299875845,Feed The Birds,ability_baba_ultimate_2,88,4
+2794662248,Melee,ability_melee_baba,88,
+1443159618,,citadel_ability_sprint,,
+3534684567,Ambush,drifter_shadow_mark_teleport,,
+2493171901,Astral Walk,ability_wrecker_teleport,,
+1777769116,Back Off!,ability_necro_coffin,,
+1034605902,Blessed Tac-Vest,ability_priest_antispiritvest,,
+2750845124,Borrow Life,ability_necro_killsummon,,
+1410779535,Captive Audience,ability_magician_stage,,
+2443795083,Choking Incense,ability_priest_silencebomb,,
+3720109443,Close Doors,ability_doorman_doorway_close,,
+3867044190,Crushing Leap,ability_werewolf_leap,,
+2207638101,Dash,citadel_ability_dash,,
+3248109871,Demontrigger Blitz,ability_gunslinger_salvo,,
+2487769573,Develop Queen,ability_chessmaster_queen_trigger,,
+597292183,Digging...,ability_digger_entertunnel,,
+2792879300,End the Curse,ability_werewolf_transformation_trigger,,
+895140205,Escape Artist,ability_magician_escape,,
+2995140627,Flame Imp,ability_gunslinger_spreadingfire,,
+852962635,Frozen Shelter,ability_ice_dome_trigger,,
+2565763509,Go For The Throat,ability_werewolf_frenzy,,
+3113315799,Grand Finale!,ability_magician_bigbolt,,
+2260066289,Grit,ability_priest_stackingdefense,,
+1991038380,Haunting Spectres,ability_necro_haunt,,
+1224888294,Hellfire Salvo,ability_gunslinger_demon_carbine,,
+1322882622,Hook Blade,ability_viper_hookdagger,,
+2975289954,Hop To Ally,ability_familiar_attach_trigger,,
+1466127517,Jump,citadel_ability_jump,,
+2573821048,Knocked off Zipline,citadel_ability_zip_line,,
+4101890370,Laser,citadel_ability_tier2boss_laser_beam,,
+100068731,Magnetic Flux,ability_wrecker_ultimate,,
+4109126631,Mantle,citadel_ability_mantle,,
+4009459244,Mauling Leap,ability_werewolf_maulingleap,,
+384715776,Melee,citadel_ability_melee_genericperson,,
+750371308,Melee,ability_melee_inferno,,
+1018021554,Melee,ability_baba_bench_melee,,
+3706135393,Misdirection,citadel_ability_magewalk,,
+755723302,Nekomata Ward,ability_nano_proximity_ritual,,
+2554327994,On The Hunt,ability_werewolf_onthehunt,,
+664285540,Parry,citadel_ability_melee_parry,,
+1440185561,Patron,citadel_ability_tier3boss_aoe_wave,,
+10116178,Patron,citadel_ability_tier3boss_drop_bombs,,
+1681330920,Patron,citadel_ability_tier3boss_rocket_barrage,,
+337723920,Patron Laser,citadel_ability_tier3boss_laser_beam,,
+2052252881,Petrify,ability_viper_ult,,
+3093645682,Potent Vapors,ability_priest_selfheal,,
+3467292895,Pounce,ability_nano_pounce,,
+4081368554,Queen of Shadows,ability_nano_shadow_step,,
+994831172,Rabbit Hex,ability_magician_animalcurse,,
+1792983333,Rocket Barrage,citadel_ability_tier2boss_rocket_barrage,,
+1566272751,Rook Battery,ability_chessmaster_forkpiece_trigger,,
+3377867107,Sekhmet's Spirit,ability_perched_predator,,
+37090126,Setup Bishop,ability_chessmaster_throwbishop_trigger,,
+2610344982,Sleight of Hand,ability_empowerbullet,,
+2335418656,Slide,citadel_ability_slide,,
+2521299219,Soul Urn,ability_golden_idol,,
+653642027,Spectral Assistant,ability_magician_cloneturret_trigger,,
+1289909147,Spectral Silk,ability_trapper_fear,,
+5742079,Squeezing In...,ability_ratking_entertunnel,,
+1939833676,Static Charge,citadel_ability_static_charge_v2,,
+3303049331,Sticky Bomb,ability_bebop_stickybomb2,,
+1233550373,Stomp,citadel_ability_tier2boss_stomp,,
+3117047651,Tail Whack,ability_werewolf_cripplingslash,,
+476551004,Teargas Grenade,ability_priest_smokegrenade,,
+2524015798,The Great Homunculus!,ability_magician_shadowclone,,
+2462670856,Wither & Die,ability_necro_wither,,
+4062064977,Wrecking Ball,ability_wrecking_ball,,
+3724628144,ability_artist_bamboogrove_trigger,ability_artist_bamboogrove_trigger,,
+436205884,ability_artist_rollingprojectile_trigger,ability_artist_rollingprojectile_trigger,,
+1169498311,ability_baba_hexing_brew_throw,ability_baba_hexing_brew_throw,,
+1069317536,ability_boho_ability04,ability_boho_ability04,,
+2000761890,ability_boho_bouncyprojectile,ability_boho_bouncyprojectile,,
+759370291,ability_boho_channeltether,ability_boho_channeltether,,
+370209602,ability_boho_damageshare,ability_boho_damageshare,,
+3962304265,ability_boho_doublehit,ability_boho_doublehit,,
+511336372,ability_charged_bomb_throw,ability_charged_bomb_throw,,
+2364803451,ability_death_tax,ability_death_tax,,
+609857027,ability_druid_plant_branch_wall,ability_druid_plant_branch_wall,,
+308607838,ability_druid_plant_healing_tree,ability_druid_plant_healing_tree,,
+3679258313,ability_druid_plant_invis_bush,ability_druid_plant_invis_bush,,
+3828288251,ability_druid_plant_something,ability_druid_plant_something,,
+2463759749,ability_fencer_riposte_target_select,ability_fencer_riposte_target_select,,
+2641680935,ability_item_pickup_effects,ability_item_pickup_effects,,
+28521455,ability_magician_magicbolt_trigger,ability_magician_magicbolt_trigger,,
+1889173382,ability_medic_trooper_heal,ability_medic_trooper_heal,,
+677666973,ability_melee_butcher,ability_melee_butcher,,
+3975527743,ability_nano_catform_pounce,ability_nano_catform_pounce,,
+847436099,ability_nano_catform_trigger,ability_nano_catform_trigger,,
+1430464147,ability_nano_pounce_instant,ability_nano_pounce_instant,,
+3708354687,ability_necro_killsummon_trigger,ability_necro_killsummon_trigger,,
+152191637,ability_necro_nukemap,ability_necro_nukemap,,
+2073346996,ability_npc_shield,ability_npc_shield,,
+3380228790,ability_perched_predator_trigger,ability_perched_predator_trigger,,
+356935139,ability_ratking_standard_bearer_trigger,ability_ratking_standard_bearer_trigger,,
+1565699451,ability_rolling_fireball,ability_rolling_fireball,,
+425769687,ability_skyrunner_ult,ability_skyrunner_ult,,
+1502050181,ability_trapper_fear1,ability_trapper_fear1,,
+2173193859,ability_vampirebat_batblink_trigger,ability_vampirebat_batblink_trigger,,
+760825750,ability_vampirebat_batcloud,ability_vampirebat_batcloud,,
+726306979,ability_viper_slide,ability_viper_slide,,
+2074867748,ability_werewolf_hunt,ability_werewolf_hunt,,
+1532069386,ability_werewolf_passive,ability_werewolf_passive,,
+3200615766,ability_werewolf_trackingbomb,ability_werewolf_trackingbomb,,
+4016285240,ability_wrecking_ball_throw,ability_wrecking_ball_throw,,
+3356256357,cadence_ability_grandfinale,cadence_ability_grandfinale,,
+3534969709,citadel_ability_chain_lightning,citadel_ability_chain_lightning,,
+3954890388,citadel_ability_charged_tackle,citadel_ability_charged_tackle,,
+4261702459,citadel_ability_climb_rope,citadel_ability_climb_rope,,
+1690335039,citadel_ability_fissure_wall_cancel,citadel_ability_fissure_wall_cancel,,
+318567870,citadel_ability_fissure_wall_trigger,citadel_ability_fissure_wall_trigger,,
+3123925900,citadel_ability_melee_architect,citadel_ability_melee_architect,,
+755819616,citadel_ability_melee_butcher,citadel_ability_melee_butcher,,
+3491113888,citadel_ability_tangotether_trigger,citadel_ability_tangotether_trigger,,
+1083734528,citadel_ability_tier2boss_aoe_wave,citadel_ability_tier2boss_aoe_wave,,
+1751980904,citadel_ability_trooper_zip_line,citadel_ability_trooper_zip_line,,
+875395762,citadel_ability_zipline_boost,citadel_ability_zipline_boost,,
+2219528978,gunslinger_rapid_fire,gunslinger_rapid_fire,,
+809682515,gunslinger_rocket_launcher,gunslinger_rocket_launcher,,
+948328221,gunslinger_sleep_bomb,gunslinger_sleep_bomb,,
+3359246481,gunslinger_tenacity,gunslinger_tenacity,,
+616118051,seasonal_ability_eat_halloween_candy,seasonal_ability_eat_halloween_candy,,
+15584241,synth_plasma_flux_trigger,synth_plasma_flux_trigger,,
+239553513,vanguard_aoe_buff,vanguard_aoe_buff,,
+3176860010,yakuza_fealty,yakuza_fealty,,
+2250508707,yakuza_gang_activity,yakuza_gang_activity,,
+1685078091,yakuza_gang_activity_cancel,yakuza_gang_activity_cancel,,
+3108273022,yakuza_shakedown,yakuza_shakedown,,
+523691429,yakuza_summon_gangster,yakuza_summon_gangster,,
+2340315673,yakuza_teleport_to_gangster,yakuza_teleport_to_gangster,,

@@ -20,7 +20,8 @@ export class SnapshotCollector {
 
     takeSnapshot(gameTime) {
         for (const player of this.state.allPlayerStates()) {
-            const { items, ...stats } = player; // items are already in purchases
+            // items and ability levels are only kept in purchases
+            const { items, ability_1, ability_2, ability_3, ability_4, ...stats } = player;
             this.rows.push({ game_time: gameTime, ...stats });
         }
     }

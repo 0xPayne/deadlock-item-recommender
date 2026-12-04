@@ -27,26 +27,40 @@ After pulling changes that touch the lock files, rerun `uv sync` / `npm ci`.
 
 ## Collecting data
 
-1. **Find matches** (one person, commit the CSV):
+0. **Pre-Setup**:
+    - Mac: Run the process_matches script using ```caffeinate -i <rest of command>```.
+    - Windows: Settings → System → Power & battery → "When plugged in, put my device to sleep after" → Never.
+
+1. **Get up to date**: pull the most recent commit and do the [Setup](#setup) above.
 
    ```bash
-   uv run python src/data_retrieval/find_matches.py --start 2026-11-06 --end 2026-12-01 \
-       --max-matches 10000 --min-badge 91 --out match_lists/matches.csv
+   git pull
+   uv sync
+   npm ci
    ```
 
-2. **Import your shard** into `data/matches.db` (Josh is shard 0, Evan is shard 1):
+2. **Find matches** (Already done: data/match_ids.csv is in repo. Skip to step 3.):
 
    ```bash
-   uv run python src/data_retrieval/import_matches.py --file match_lists/matches.csv --shard 0
+   uv run python src/data_retrieval/find_matches.py --start 2026-11-06 --end 2026-12-03 \
+       --max-matches 1000000 --min-badge 91 --out data/match_ids.csv
    ```
 
-3. **Process matches**: download each replay, parse it, save the Parquet files, delete the replay:
+3. **Import your shard** into `data/matches.db` (Josh is shard 0, Evan is shard 1):
 
    ```bash
-   uv run python src/data_retrieval/process_matches.py
+   uv run python src/data_retrieval/import_matches.py --file data/match_ids.csv --shard 1
+   ```
+
+4. **Process matches**: download each replay, parse it, save the Parquet files, delete the replay. You can experiment with the number of workers.
+
+   ```bash
+   uv run python src/data_retrieval/process_matches.py --workers 6
    ```
 
    Ctrl+C stops it; run it again to continue where it left off.
+
+5. **Combining and Sharing Data** Yet to be implemented.
 
 
 ## Assets
@@ -72,7 +86,8 @@ and `player_slot` (0-11). Teams are 0 and 1. Column types are in `src/data_retri
 
 ### purchases
 
-One row per item bought, with the game state just before it.
+One row per item bought, with the game state just before it. `ability_1` to `ability_4` are the
+points in each ability (0 locked, 1 unlocked, 2-4 upgrades), in the order of `slot` in `assets/abilities.csv`.
 
 ```python
 {'match_id': 131980792, 'game_time': 612.6, 'player_slot': 6, 'purchase_index': 7,
@@ -81,6 +96,7 @@ One row per item bought, with the game state just before it.
  'kills': 2, 'deaths': 2, 'assists': 0, 'last_hits': 55, 'denies': 11,
  'health': 1997, 'max_health': 2043,
  'items': [3862866912, 98582110, 1437614329, 2481177645, 26002154, 2971868509],
+ 'ability_1': 1, 'ability_2': 4, 'ability_3': 2, 'ability_4': 3,
  'ally_hero_ids': [14, 64, 60, 4, 1], 'enemy_hero_ids': [13, 27, 18, 20, 63, 77],
  'ally_items': [2010028405, 7409189, ...], 'enemy_items': [4104549924, 968099481, ...],
  'team_net_worth': 65115, 'enemy_net_worth': 58191, 'team_kills': 20, 'enemy_kills': 11,

@@ -17,6 +17,11 @@ export function toTeam(replayTeam) {
     return REPLAY_TEAMS[replayTeam] ?? null;
 }
 
+// Number of 1 bits in a number, e.g. 0x70000 -> 3
+function countBits(number) {
+    return number.toString(2).split('1').length - 1;
+}
+
 export class GameState {
     constructor(parser) {
         this.parser = parser;
@@ -102,6 +107,7 @@ export class GameState {
             health: stat('m_iHealth'),
             max_health: stat('m_iHealthMax'),
             items: this.ownedItems(controller),
+            ...this.abilityLevels(controller),
         };
     }
 
@@ -119,6 +125,21 @@ export class GameState {
             if (itemId === undefined) return items;
             items.push(itemId);
         }
+    }
+
+    // How many points the player has put into each of their 4 abilities, in
+    // the hero's ability order (ability_1 = first ability, ...):
+    //     0 = locked, 1 = unlocked, 2-4 = upgrade 1-3
+    // Each ability's m_nUpgradeInfo has one more bit set per point:
+    // 0x0, 0x10000, 0x30000, 0x70000, 0xF0000.
+    abilityLevels(controller) {
+        const levels = {};
+        for (let i = 0; i < 4; i++) {
+            const field = `m_PlayerDataGlobal.m_vecAbilityUpgradeState.${String(i).padStart(4, '0')}.m_nUpgradeInfo`;
+            const upgradeInfo = controller.getField(field);
+            levels[`ability_${i + 1}`] = upgradeInfo === undefined ? null : countBits(upgradeInfo);
+        }
+        return levels;
     }
 
     // Objectives (guardians, walkers, ...) each team still has standing.

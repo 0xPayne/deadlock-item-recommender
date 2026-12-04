@@ -69,12 +69,13 @@ def reset_interrupted(connection):
 
 def claim_next_match(connection, max_attempts):
     """Mark the earliest match that still needs work as in_progress and
-    return its id, or None if there's nothing left."""
+    return its id, or None if there's nothing left. Pending matches go
+    first; failed ones are only retried once no pending matches are left."""
     row = connection.execute(
         """SELECT match_id FROM matches
            WHERE status = 'pending'
               OR (status = 'failed' AND attempts < ?)
-           ORDER BY start_time LIMIT 1""",
+           ORDER BY status = 'failed', start_time LIMIT 1""",
         (max_attempts,)).fetchone()
     if row is None:
         return None
