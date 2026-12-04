@@ -29,7 +29,7 @@ After pulling changes that touch the lock files, rerun `uv sync` / `npm ci`.
 
 0. **Pre-Setup**:
     - Mac: Run the process_matches script using ```caffeinate -i <rest of command>```.
-    - Windows: Settings → System → Power & battery → "When plugged in, put my device to sleep after" → Never.
+    - Windows: Settings → System → Power -> Screen, sleep & hibernate timeouts -> Change all to Never.
 
 1. **Get up to date**: pull the most recent commit and do the [Setup](#setup) above.
 
