@@ -60,7 +60,12 @@ After pulling changes that touch the lock files, rerun `uv sync` / `npm ci`.
 
    Ctrl+C stops it; run it again to continue where it left off.
 
-5. **Combining and Sharing Data** Yet to be implemented.
+5. **Combine your shard**: join your per-match files into one file per table in `data/parquet/`
+   (e.g. `purchases_shard1.parquet`). The per-match files are kept. (Josh is shard 0, Evan is shard 1)
+
+   ```bash
+   uv run python src/data_retrieval/combine_parquet.py --shard 1
+   ```
 
 
 ## Assets
