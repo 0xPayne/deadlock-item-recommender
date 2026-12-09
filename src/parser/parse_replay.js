@@ -1,18 +1,10 @@
-// Parse one Deadlock replay into four tables and save them as JSON.
+// CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+
+// Parse one replay into four tables (purchases, damage, events, snapshots)
+// and save them as JSON. process_matches.py turns that into Parquet.
 //
 // Usage:
 //     node src/parser/parse_replay.js <replay.dem> <output.json>
-//
-// The output JSON has one list of rows per table:
-//     purchases   every item bought + the game state just before it
-//     damage      damage dealt/taken by heroes, summed per second
-//     events      kills, objectives, mid boss, rejuv pickups, items sold
-//     snapshots   every player's stats every 10 seconds
-// The Python worker turns these into Parquet files.
-//
-// How it works: the parser reads the replay from start to end. Before each
-// tick and each message it calls our functions ("interceptors"), and each
-// collector picks out the messages it cares about.
 
 import { createReadStream, writeFileSync } from 'node:fs';
 import { DemoPacketType, InterceptorStage, Parser } from '@deademx/deadlock';
@@ -37,7 +29,7 @@ const events = new EventCollector(state);
 const snapshots = new SnapshotCollector(state);
 let gameVersion = null;
 
-// Before every tick: update the clock and maybe take a snapshot.
+// Called before every tick
 parser.registerPreInterceptor(InterceptorStage.DEMO_PACKET, (packet) => {
     if (packet.type === DemoPacketType.DEM_FILE_HEADER) {
         gameVersion = readGameVersion(packet.data);
@@ -47,7 +39,7 @@ parser.registerPreInterceptor(InterceptorStage.DEMO_PACKET, (packet) => {
     snapshots.onTick();
 });
 
-// Before every message is applied: let each collector look at it.
+// Called before every message is applied to the game state
 parser.registerPreInterceptor(InterceptorStage.MESSAGE_PACKET, (_packet, message) => {
     purchases.onMessage(message);
     damage.onMessage(message);
@@ -55,8 +47,8 @@ parser.registerPreInterceptor(InterceptorStage.MESSAGE_PACKET, (_packet, message
 });
 
 await parser.parse(createReadStream(replayPath));
-
 checkReplay(state);
+
 const result = {
     purchases: purchases.finish(state.winningTeam(), gameVersion),
     damage: damage.finish(),
@@ -66,19 +58,16 @@ const result = {
 writeFileSync(outputPath, JSON.stringify(result));
 await parser.dispose();
 
-console.log(
-    `purchases ${result.purchases.length}, damage ${result.damage.length}, ` +
-        `events ${result.events.length}, snapshots ${result.snapshots.length}`,
-);
+const counts = Object.entries(result).map(([table, rows]) => `${table} ${rows.length}`);
+console.log(counts.join(', '));
 
-// The game folder in the header looks like ".../citadel_v6883/citadel":
-// 6883 is the game version (it changes with every patch).
+// The game folder looks like ".../citadel_v6883/citadel", where 6883 is the
+// game version (it changes with every patch).
 function readGameVersion(header) {
     const match = /citadel_v(\d+)/.exec(header.gameDirectory ?? '');
     return match ? Number(match[1]) : null;
 }
 
-// Stop with an error if the replay doesn't look like a normal finished match.
 function checkReplay(state) {
     const playerCount = state.controllers().length;
     if (playerCount !== 12) throw new Error(`expected 12 players, found ${playerCount}`);

@@ -1,5 +1,7 @@
-// Snapshots table: every player's stats every 10 seconds of game time, from
-// the start of the game to the end (plus one final snapshot at the end).
+// CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+
+// Snapshots table: every player's stats every 10 seconds of game time, plus
+// one final snapshot at the end.
 
 const INTERVAL_SECONDS = 10;
 
@@ -10,7 +12,7 @@ export class SnapshotCollector {
         this.nextSnapshotTime = 0;
     }
 
-    // Called at the start of every tick.
+    // Called at the start of every tick
     onTick() {
         const gameTime = this.state.gameTime();
         if (gameTime === null || gameTime < this.nextSnapshotTime) return;

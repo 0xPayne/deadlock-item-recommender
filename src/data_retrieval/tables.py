@@ -1,22 +1,17 @@
-"""Turn the parser's JSON output into four Parquet files per match:
+# CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
 
-    <out_dir>/purchases/<match_id>.parquet
-    <out_dir>/damage/<match_id>.parquet
-    <out_dir>/events/<match_id>.parquet
-    <out_dir>/snapshots/<match_id>.parquet
+"""Save the parser's JSON output as four Parquet files per match:
+<out_dir>/<table>/<match_id>.parquet for purchases, damage, events and
+snapshots.
 
-The schemas below list every column and its type. See src/parser/ for how
-each one is filled in.
+Every table also has match_id. game_time is seconds of in-game clock (pauses
+not counted), player_slot is 0-11 and teams are 0 and 1.
 """
 import json
 
 import polars as pl
 
-# Shared by every table: match_id, game_time (seconds of in-game clock,
-# pauses not counted) and player_slot (0-11, same player in every table).
-# Teams are 0 and 1, like Team0 / Team1 in match_ids.csv.
-
-ID = pl.UInt32  # item / ability / hero ids
+ID = pl.UInt32  # item, ability and hero ids
 SLOT = pl.Int8  # player slot 0-11, or null
 NUMBER = pl.Int32
 
@@ -42,9 +37,11 @@ SCHEMAS = {
         "health": NUMBER,
         "max_health": NUMBER,
         "items": pl.List(ID),
-        "ability_1": pl.Int8,  # points in each ability: 0 locked, 1 unlocked,
-        "ability_2": pl.Int8,  # 2-4 upgrades. Order matches `slot` in
-        "ability_3": pl.Int8,  # assets/abilities.csv
+        # Upgrade level of each ability: 0 locked, 1 unlocked, 2-4 upgrades.
+        # Same order as `slot` in assets/abilities.csv.
+        "ability_1": pl.Int8,
+        "ability_2": pl.Int8,
+        "ability_3": pl.Int8,
         "ability_4": pl.Int8,
         "ally_hero_ids": pl.List(ID),
         "enemy_hero_ids": pl.List(ID),
@@ -58,12 +55,12 @@ SCHEMAS = {
         "enemy_objectives_alive": NUMBER,
     },
     "damage": {
-        "game_time": NUMBER,  # whole second
+        "game_time": NUMBER,  # whole seconds
         "attacker_slot": SLOT,
         "attacker_type": pl.String,  # "hero" or e.g. "Trooper"
         "victim_slot": SLOT,
         "victim_type": pl.String,
-        "damage_type": pl.String,  # gun, spirit, melee, pure, other
+        "damage_type": pl.String,  # gun, spirit, melee, pure or other
         "ability_id": ID,
         "damage": NUMBER,
         "damage_before_resist": NUMBER,
@@ -109,15 +106,12 @@ def parquet_path(out_dir, table, match_id):
 
 
 def tables_exist(out_dir, match_id):
-    """True if all four Parquet files for this match are already saved."""
-    return all(parquet_path(out_dir, table, match_id).exists()
-               for table in SCHEMAS)
+    return all(parquet_path(out_dir, table, match_id).exists() for table in SCHEMAS)
 
 
 def write_tables(json_path, out_dir, match_id):
-    """Write the four Parquet files. Each is written to a .tmp file first
-    and renamed at the end, so a crash (or a sync program like Google Drive)
-    never sees a half-written file."""
+    """Write each file as .tmp and rename them all at the end, so a crash
+    never leaves a half-written match behind."""
     with open(json_path) as f:
         parsed = json.load(f)
 
@@ -125,7 +119,6 @@ def write_tables(json_path, out_dir, match_id):
     for table, schema in SCHEMAS.items():
         df = pl.DataFrame(parsed[table], schema=schema)
         df = df.select(pl.lit(match_id, pl.UInt64).alias("match_id"), pl.all())
-
         path = parquet_path(out_dir, table, match_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp_paths[table] = path.with_suffix(".tmp")

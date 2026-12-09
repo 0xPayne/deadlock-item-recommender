@@ -1,151 +1,109 @@
-"""Save hero, item, ability and weapon names from the Deadlock API to assets/,
-so we can turn the ids in our Parquet files into names without calling the API.
+# CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
 
-    assets/heroes.csv      hero_id -> name
-    assets/items.csv       item_id -> name, slot, tier, cost
-                           (item_id in purchases, ability_id in damage/events)
-    assets/abilities.csv   ability_id -> name, hero, slot (1-4)
-                           (ability_id in damage and events)
-    assets/weapons.csv     ability_id -> name, hero
-                           (ability_id in damage)
-    assets/components.csv  item_id -> component_id, the cheaper items an
-                           item is built from
-
-Re-run after a big game patch to pick up new or changed items.
+"""Save hero, item, ability, weapon and component lookups from the Deadlock
+API to assets/, so ids in the Parquet files can be turned into names.
 
 Example:
     uv run python src/data_retrieval/download_assets.py
 """
-import csv
-from pathlib import Path
+from data_retrieval.common import ASSETS_DIR, get_json, write_csv
 
-import requests
-
-ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
 HEROES_URL = "https://api.deadlock-api.com/v1/assets/heroes"
 ITEMS_URL = "https://api.deadlock-api.com/v1/assets/items"
 
 
-def download_json(url):
-    response = requests.get(url, timeout=60)
-    response.raise_for_status()
-    return response.json()
+def is_playable(hero):
+    """False for test heroes and heroes not in the game yet."""
+    return bool(hero.get("player_selectable") and not hero.get("disabled"))
+
+
+def of_type(items, item_type):
+    """Shop items are "upgrade", hero abilities "ability", guns "weapon"."""
+    return [item for item in items if item["type"] == item_type]
 
 
 def hero_rows(heroes):
-    rows = []
-    for hero in heroes:
-        rows.append({
-            "hero_id": hero["id"],
-            "name": hero["name"],
-            "class_name": hero["class_name"],
-            "hero_type": hero.get("hero_type"),
-            # False for test heroes and heroes not in the game yet
-            "playable": bool(hero.get("player_selectable")
-                             and not hero.get("disabled")),
-        })
+    rows = [{"hero_id": hero["id"],
+             "name": hero["name"],
+             "class_name": hero["class_name"],
+             "hero_type": hero.get("hero_type"),
+             "playable": is_playable(hero)}
+            for hero in heroes]
     return sorted(rows, key=lambda row: row["hero_id"])
 
 
 def item_rows(items):
-    """Shop items ("upgrades" in the API)."""
-    rows = []
-    for item in items:
-        if item["type"] != "upgrade":
-            continue
-        rows.append({
-            "item_id": item["id"],
-            "name": item["name"],
-            "class_name": item["class_name"],
-            "shopable": bool(item.get("shopable")),  # False = removed from the shop
-            "slot": item["item_slot_type"],  # weapon, vitality or spirit
-            "tier": item["item_tier"],
-            "cost": item["cost"],
-            "is_active": bool(item.get("is_active_item")),
-        })
+    rows = [{"item_id": item["id"],
+             "name": item["name"],
+             "class_name": item["class_name"],
+             "shopable": bool(item.get("shopable")),  # False = removed from the shop
+             "slot": item["item_slot_type"],  # weapon, vitality or spirit
+             "tier": item["item_tier"],
+             "cost": item["cost"],
+             "is_active": bool(item.get("is_active_item"))}
+            for item in of_type(items, "upgrade")]
     return sorted(rows, key=lambda row: (row["slot"], row["tier"], row["name"]))
 
 
 def component_rows(items):
-    """One row per (item, component) for shop items built from cheaper
-    ones, e.g. Improved Spirit is built from Extra Spirit."""
-    ids = {item["class_name"]: item["id"]
-           for item in items if item["type"] == "upgrade"}
-    rows = []
-    for item in items:
-        if item["type"] != "upgrade":
-            continue
-        for class_name in item.get("component_items") or []:
-            rows.append({"item_id": item["id"], "component_id": ids[class_name]})
+    """One row per (item, component), e.g. Improved Spirit <- Extra Spirit."""
+    shop_items = of_type(items, "upgrade")
+    ids = {item["class_name"]: item["id"] for item in shop_items}
+    rows = [{"item_id": item["id"], "component_id": ids[class_name]}
+            for item in shop_items
+            for class_name in item.get("component_items") or []]
     return sorted(rows, key=lambda row: (row["item_id"], row["component_id"]))
 
 
 def ability_slots(heroes):
-    """ability class name -> (hero_id, slot), where slot 1-4 is the ability's
-    place in the hero's ability bar. The API calls them signature1-4."""
+    """Ability class name -> (hero_id, slot 1-4 on that hero's ability bar)."""
     slots = {}
     for hero in heroes:
-        # Unreleased heroes reuse other heroes' abilities, so skip them
-        if not hero.get("player_selectable") or hero.get("disabled"):
+        if not is_playable(hero):  # unreleased heroes reuse others' abilities
             continue
-        hero_items = hero.get("items") or {}
+        bar = hero.get("items") or {}
         for slot in range(1, 5):
-            class_name = hero_items.get(f"signature{slot}")
+            class_name = bar.get(f"signature{slot}")
             if class_name:
                 slots[class_name] = (hero["id"], slot)
     return slots
 
 
 def ability_rows(items, item_type, slots=None):
-    """Hero abilities (item_type "ability") or guns (item_type "weapon").
-    If slots is given, adds each ability's slot (1-4, matching ability_1 to
-    ability_4 in purchases), empty for abilities that aren't on the bar."""
+    """Hero abilities or guns. With slots, each ability also gets its hero and
+    slot from the ability bar (matching ability_1-4 in purchases)."""
     rows = []
-    for item in items:
-        if item["type"] != item_type:
-            continue
+    for item in of_type(items, item_type):
         heroes = item.get("heroes") or []
-        # The hero it belongs to (empty if every hero has it, e.g. Mantle)
-        hero_id = heroes[0] if len(heroes) == 1 else None
-        row = {
-            "ability_id": item["id"],
-            "name": item["name"],
-            "class_name": item["class_name"],
-            "hero_id": hero_id,
-        }
+        row = {"ability_id": item["id"],
+               "name": item["name"],
+               "class_name": item["class_name"],
+               # Empty when every hero has it (e.g. Mantle)
+               "hero_id": heroes[0] if len(heroes) == 1 else None}
         if slots is not None:
-            # An ability on a hero's bar belongs to that hero, even when
-            # the API lists more than one hero for it
-            bar_hero, slot = slots.get(item["class_name"], (hero_id, None))
-            row["hero_id"] = bar_hero
-            row["slot"] = slot
+            row["hero_id"], row["slot"] = slots.get(item["class_name"],
+                                                    (row["hero_id"], None))
         rows.append(row)
-    # Sort by hero then slot, with the shared ones (no hero) at the end
+    # By hero then slot, with the shared ones (no hero) at the end
     return sorted(rows, key=lambda row: (row["hero_id"] is None,
                                          row["hero_id"] or 0,
                                          row.get("slot") or 9,
                                          row["name"] or ""))
 
 
-def write_csv(rows, path):
-    with open(path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    print(f"Saved {len(rows)} rows to {path}")
-
-
 def main():
-    ASSETS_DIR.mkdir(exist_ok=True)
-    heroes = download_json(HEROES_URL)
-    items = download_json(ITEMS_URL)
-
-    write_csv(hero_rows(heroes), ASSETS_DIR / "heroes.csv")
-    write_csv(item_rows(items), ASSETS_DIR / "items.csv")
-    write_csv(component_rows(items), ASSETS_DIR / "components.csv")
-    write_csv(ability_rows(items, "ability", ability_slots(heroes)),
-              ASSETS_DIR / "abilities.csv")
-    write_csv(ability_rows(items, "weapon"), ASSETS_DIR / "weapons.csv")
+    heroes = get_json(HEROES_URL)
+    items = get_json(ITEMS_URL)
+    files = {
+        "heroes.csv": hero_rows(heroes),
+        "items.csv": item_rows(items),
+        "components.csv": component_rows(items),
+        "abilities.csv": ability_rows(items, "ability", ability_slots(heroes)),
+        "weapons.csv": ability_rows(items, "weapon"),
+    }
+    for name, rows in files.items():
+        write_csv(ASSETS_DIR / name, rows)
+        print(f"Saved {len(rows)} rows to assets/{name}")
 
 
 if __name__ == "__main__":

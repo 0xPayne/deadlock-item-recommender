@@ -1,13 +1,13 @@
-// Events table: the important things that happen in a match.
+// CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+
+// Events table. player_slot is empty when a non-hero (e.g. a trooper) did it.
 //
-//   event_type          player_slot   target_slot   team (credited to)
-//   hero_kill           killer        victim        the killer's team
-//   objective_destroyed killer        -             the team that destroyed it
-//   mid_boss_killed     killer        -             the killer's team
-//   rejuv_pickup        who got it    -             their team
-//   item_sold           seller        -             their team
-//
-// player_slot is empty when a non-hero (e.g. a trooper) did it.
+//   event_type           player_slot   target_slot   team (credited to)
+//   hero_kill            killer        victim        the killer's team
+//   objective_destroyed  killer        -             the team that destroyed it
+//   mid_boss_killed      killer        -             the killer's team
+//   rejuv_pickup         who got it    -             their team
+//   item_sold            seller        -             their team
 
 import { MessagePacketType } from '@deademx/deadlock';
 import { toTeam } from './game_state.js';
@@ -28,13 +28,18 @@ export class EventCollector {
     constructor(state) {
         this.state = state;
         this.rows = [];
+        this.handlers = [
+            [MessagePacketType.CITADEL_USER_MESSAGE_HERO_KILLED, this.onHeroKilled],
+            [MessagePacketType.CITADEL_USER_MESSAGE_BOSS_KILLED, this.onBossKilled],
+            [MessagePacketType.CITADEL_USER_MESSAGE_REJUV_STATUS, this.onRejuvStatus],
+            [MessagePacketType.CITADEL_USER_MESSAGE_ABILITY_CHANGED, this.onAbilityChanged],
+        ];
     }
 
     onMessage(message) {
-        if (message.is(MessagePacketType.CITADEL_USER_MESSAGE_HERO_KILLED)) this.onHeroKilled(message.data);
-        if (message.is(MessagePacketType.CITADEL_USER_MESSAGE_BOSS_KILLED)) this.onBossKilled(message.data);
-        if (message.is(MessagePacketType.CITADEL_USER_MESSAGE_REJUV_STATUS)) this.onRejuvStatus(message.data);
-        if (message.is(MessagePacketType.CITADEL_USER_MESSAGE_ABILITY_CHANGED)) this.onAbilityChanged(message.data);
+        for (const [type, handler] of this.handlers) {
+            if (message.is(type)) handler.call(this, message.data);
+        }
     }
 
     addEvent(event) {
@@ -74,12 +79,16 @@ export class EventCollector {
         const className = killed?.class.name ?? 'unknown';
 
         if (className === 'CNPC_MidBoss') {
-            this.addEvent({ event_type: 'mid_boss_killed', team: killerTeam, player_slot: killerSlot, souls: boss.killfeedGold });
+            this.addEvent({
+                event_type: 'mid_boss_killed',
+                team: killerTeam,
+                player_slot: killerSlot,
+                souls: boss.killfeedGold,
+            });
             return;
         }
 
-        // objectiveTeam is the team that owned the objective
-        const ownerTeam = toTeam(boss.objectiveTeam);
+        const ownerTeam = toTeam(boss.objectiveTeam); // who the objective belonged to
         this.addEvent({
             event_type: 'objective_destroyed',
             team: ownerTeam === null ? killerTeam : 1 - ownerTeam,
@@ -100,12 +109,13 @@ export class EventCollector {
     }
 
     onAbilityChanged(change) {
-        if (change.change !== SOLD || change.purchaserPlayerSlot < 0) return;
-        const seller = this.state.controllers().find((c) => c.index - 1 === change.purchaserPlayerSlot);
+        const slot = change.purchaserPlayerSlot;
+        if (change.change !== SOLD || slot < 0) return;
+        const seller = this.state.controllers().find((c) => c.index - 1 === slot);
         this.addEvent({
             event_type: 'item_sold',
             team: toTeam(seller?.getField('m_iTeamNum')),
-            player_slot: change.purchaserPlayerSlot,
+            player_slot: slot,
             ability_id: change.abilityId,
         });
     }
