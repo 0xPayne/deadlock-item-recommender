@@ -1,4 +1,3 @@
-# Ignore build artifacts from latex report.
 /proposal/build/*.aux
 /proposal/build/*.fdb_latexmk
 /proposal/build/*.fls
@@ -14,3 +13,5 @@ __pycache__/
 /data/combined/
 /data/processed/
 /data/training/
+/results/*/model.pt
+!/results/final/model.pt
