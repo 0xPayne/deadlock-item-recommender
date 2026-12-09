@@ -12,3 +12,5 @@ __pycache__/
 /data/replays/
 /data/parquet/
 /data/combined/
+/data/processed/
+/data/training/

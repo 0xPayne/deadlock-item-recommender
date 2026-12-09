@@ -8,6 +8,8 @@ so we can turn the ids in our Parquet files into names without calling the API.
                            (ability_id in damage and events)
     assets/weapons.csv     ability_id -> name, hero
                            (ability_id in damage)
+    assets/components.csv  item_id -> component_id, the cheaper items an
+                           item is built from
 
 Re-run after a big game patch to pick up new or changed items.
 
@@ -62,6 +64,20 @@ def item_rows(items):
             "is_active": bool(item.get("is_active_item")),
         })
     return sorted(rows, key=lambda row: (row["slot"], row["tier"], row["name"]))
+
+
+def component_rows(items):
+    """One row per (item, component) for shop items built from cheaper
+    ones, e.g. Improved Spirit is built from Extra Spirit."""
+    ids = {item["class_name"]: item["id"]
+           for item in items if item["type"] == "upgrade"}
+    rows = []
+    for item in items:
+        if item["type"] != "upgrade":
+            continue
+        for class_name in item.get("component_items") or []:
+            rows.append({"item_id": item["id"], "component_id": ids[class_name]})
+    return sorted(rows, key=lambda row: (row["item_id"], row["component_id"]))
 
 
 def ability_slots(heroes):
@@ -126,6 +142,7 @@ def main():
 
     write_csv(hero_rows(heroes), ASSETS_DIR / "heroes.csv")
     write_csv(item_rows(items), ASSETS_DIR / "items.csv")
+    write_csv(component_rows(items), ASSETS_DIR / "components.csv")
     write_csv(ability_rows(items, "ability", ability_slots(heroes)),
               ASSETS_DIR / "abilities.csv")
     write_csv(ability_rows(items, "weapon"), ASSETS_DIR / "weapons.csv")
