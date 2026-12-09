@@ -7,8 +7,11 @@ new matches, so both are encoded exactly the same way.
              allies/enemies own each item (uint8)
     numbers  game time, souls, stats, ability levels, team leads, scaled to
              mean 0 and std 1 (float32)
-    label    index of the item bought
+    label    index of the item bought (training only)
     blocked  items never recommended: owned items and their components
+
+For the website, situation_row() turns one game situation (a dict) into the
+row encode() expects.
 """
 import numpy as np
 import polars as pl
@@ -128,12 +131,40 @@ def encode(purchases, lookups):
     std = np.array(lookups["number_std"], np.float32)
     numbers = (raw_numbers(purchases) - mean) / std
 
-    item_index = {item_id: i for i, item_id in enumerate(lookups["item_ids"])}
-    label = purchases["item_id"].replace_strict(item_index, return_dtype=pl.Int16)
-
+    arrays = {"flags": flags, "numbers": numbers.astype(np.float32)}
+    if "item_id" in purchases.columns:  # training rows: the item bought
+        item_index = {item_id: i for i, item_id in enumerate(lookups["item_ids"])}
+        label = purchases["item_id"].replace_strict(item_index, return_dtype=pl.Int16)
+        arrays["label"] = label.to_numpy()
     owned = flags[:, widths[0]:widths[0] + widths[1]]
-    return {"flags": flags,
-            "numbers": numbers.astype(np.float32),
-            "label": label.to_numpy(),
-            "blocked": blocked_items(owned, lookups["item_components"]),
-            "match_id": purchases["match_id"].to_numpy()}
+    arrays["blocked"] = blocked_items(owned, lookups["item_components"])
+    if "match_id" in purchases.columns:
+        arrays["match_id"] = purchases["match_id"].to_numpy()
+    return arrays
+
+
+# The purchases columns encode() reads, with their types
+SITUATION_SCHEMA = {
+    "hero_id": pl.UInt32, "items": pl.List(pl.UInt32),
+    "ally_hero_ids": pl.List(pl.UInt32), "enemy_hero_ids": pl.List(pl.UInt32),
+    "ally_items": pl.List(pl.UInt32), "enemy_items": pl.List(pl.UInt32),
+    "game_time": pl.Float32, "souls": pl.Int32, "net_worth": pl.Int32,
+    "level": pl.Int32, "kills": pl.Int32, "deaths": pl.Int32, "assists": pl.Int32,
+    "last_hits": pl.Int32, "denies": pl.Int32, "health": pl.Int32,
+    "max_health": pl.Int32, "alive": pl.Boolean,
+    "ability_1": pl.Int8, "ability_2": pl.Int8, "ability_3": pl.Int8, "ability_4": pl.Int8,
+    "team_net_worth": pl.Int32, "enemy_net_worth": pl.Int32,
+    "team_kills": pl.Int32, "enemy_kills": pl.Int32,
+    "team_objectives_alive": pl.Int32, "enemy_objectives_alive": pl.Int32,
+}
+
+
+def situation_row(situation):
+    """One game situation (a dict with every SITUATION_SCHEMA key, e.g. from
+    the website) as a one-row DataFrame for encode(). game_time is in seconds;
+    ally_items / enemy_items are every ally's / enemy's items in one list."""
+    missing = [key for key in SITUATION_SCHEMA if key not in situation]
+    if missing:
+        raise ValueError(f"situation is missing {missing}")
+    return pl.DataFrame([{key: situation[key] for key in SITUATION_SCHEMA}],
+                        schema=SITUATION_SCHEMA)
