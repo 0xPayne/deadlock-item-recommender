@@ -3,6 +3,13 @@
 /proposal/build/*.fls
 /proposal/build/*.log
 /proposal/build/*.synctex.gz
+/proposal/build*.out
+/report/build/*.aux
+/report/build/*.fdb_latexmk
+/report/build/*.fls
+/report/build/*.log
+/report/build/*.synctex.gz
+/report/build/*.out
 .venv/
 node_modules/
 __pycache__/
@@ -15,3 +22,9 @@ __pycache__/
 /data/training/
 /results/*/model.pt
 !/results/final/model.pt
+# Model 2: only the final model is committed
+/results/model2/*/model.txt
+!/results/model2/final/model.txt
+/results/model2/v2/*/model.txt
+!/results/model2/v2/final/model.txt
+!/results/model2/v2/baseline/model.txt

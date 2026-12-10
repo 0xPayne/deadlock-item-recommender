@@ -2,7 +2,7 @@
 
 """Website for the item recommender: a draft board where you pick the twelve
 heroes, each player's items and the match state, and an API that returns the
-next items to buy.
+next items to buy (Model 1), and re-rank them by expected impact (Model 2).
 
 Example:
     uv run flask --app web.app run --debug
@@ -16,6 +16,7 @@ from flask import Flask, jsonify, render_template, request
 from data_retrieval.common import ASSETS_DIR, ROOT_DIR
 from model1.features import SITUATION_SCHEMA, encode, situation_row
 from model1.model import load_model, recommend
+from model2.rerank import rerank
 
 app = Flask(__name__)
 
@@ -35,6 +36,9 @@ HERO_LIST_KEYS = ["ally_hero_ids", "enemy_hero_ids"]
 ITEM_LIST_KEYS = ["items", "ally_items", "enemy_items"]
 NUMBER_KEYS = [key for key in SITUATION_SCHEMA
                if key not in ["hero_id", *HERO_LIST_KEYS, *ITEM_LIST_KEYS]]
+# Damage in the last 2 minutes vs enemy heroes: required, read by Model 2 (not Model 1)
+RECENT_DAMAGE_KEYS = ["recent_gun_taken", "recent_spirit_taken", "recent_melee_taken",
+                      "recent_damage_dealt"]
 
 
 def read_csv(name):
@@ -130,7 +134,7 @@ def missing_inputs(state):
     for key in ITEM_LIST_KEYS:
         if not isinstance(state.get(key), list):
             missing.append(key)
-    for key in NUMBER_KEYS:
+    for key in NUMBER_KEYS + RECENT_DAMAGE_KEYS:
         if not isinstance(state.get(key), (int, float)) or isinstance(state.get(key), bool):
             missing.append(key)
     return missing
@@ -195,3 +199,22 @@ def recommend_api():
     if state["hero_id"] not in KNOWN_HEROES:
         return jsonify(error="Model 1 wasn't trained on games with this hero"), 400
     return jsonify(recommendations=model_recommendations(make_situation(state)))
+
+
+@app.post("/api/rerank")
+def rerank_api():
+    """Model 1's items (state["candidates"], best first) re-ranked by Model 2's
+    expected 2-minute impact, each with its old rank and an explanation, plus
+    what is unusual about this game."""
+    state = request.get_json(silent=True) or {}
+    missing = missing_inputs(state)
+    if missing:
+        return jsonify(error="Fill in the whole checklist first: " + ", ".join(missing)), 400
+    candidates = state.get("candidates")
+    if not candidates or not all(item in KNOWN_ITEMS for item in candidates):
+        return jsonify(error="Get Model 1's recommendations first"), 400
+    if state["hero_id"] not in KNOWN_HEROES:
+        return jsonify(error="Model 2 wasn't trained on games with this hero"), 400
+    situation = make_situation(state) | {key: float(state[key]) for key in RECENT_DAMAGE_KEYS}
+    ranked, threats = rerank(situation, candidates)
+    return jsonify(recommendations=ranked, threats=threats)

@@ -90,6 +90,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                     <li data-check="ally_items">Ally items <span>0 total</span></li>
                     <li data-check="enemy_items">Enemy items <span>0 total</span></li>
                     <li data-check="numbers">Numbers <span>19 / 19</span></li>
+                    <li data-check="recent">Last 2 minutes damage <span>4 / 4</span></li>
                 </ul>
             </section>
 
@@ -170,6 +171,8 @@ Input names match the purchases columns Model 1 reads (features.py). #}
 
             <section class="panel next-buy" id="recommendations" aria-label="Next buy">
                 <p class="eyebrow">Next buy</p>
+                {# What is unusual about this game, after a re-rank #}
+                <p class="hint" id="recs-threats" hidden></p>
                 <ol class="recs" id="recs"></ol>
                 <button type = "button" class = "btn" id = "recs-toggle" hidden>Show More +</button>
                 <p class="hint" id="recs-empty">Pick your hero, then press Recommend.</p>
@@ -253,6 +256,21 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                                 aria-label="Objectives standing, enemy team">
                         </div>
                     </div>
+
+                    <fieldset class="recent-damage">
+                        <legend class="section-title">Last 2 minutes <span class="hint">damage vs enemy heroes
+                                only</span></legend>
+                        <div class="field-grid">
+                            <label class="field"><span>Gun damage taken</span><input type="number"
+                                    name="recent_gun_taken" min="0" step="100" value="0"></label>
+                            <label class="field"><span>Spirit damage taken</span><input type="number"
+                                    name="recent_spirit_taken" min="0" step="100" value="0"></label>
+                            <label class="field"><span>Melee damage taken</span><input type="number"
+                                    name="recent_melee_taken" min="0" step="100" value="0"></label>
+                            <label class="field"><span>Damage dealt</span><input type="number"
+                                    name="recent_damage_dealt" min="0" step="100" value="0"></label>
+                        </div>
+                    </fieldset>
 
                     <button type="submit" class="btn btn-gold btn-wide">Recommend next item</button>
                 </form>

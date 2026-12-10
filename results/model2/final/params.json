@@ -1,0 +1,1 @@
+{"settings": {"name": "final", "leaves": 63, "lr": 0.05, "min_leaf_rows": 200, "max_trees": 3000, "patience": 50, "seed": 0, "all_data": true, "trees": 1188}, "best": {"trees": 1188}, "minutes": 2.8, "history": {}}

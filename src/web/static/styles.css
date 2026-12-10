@@ -189,6 +189,16 @@ p {
     background: #dcbb77;
 }
 
+/* The recommend button once Model 1 has answered: re-rank with Model 2 */
+.btn-green {
+    background: var(--vitality);
+    color: #16120c;
+}
+
+.btn-green:hover {
+    background: #93c97b;
+}
+
 .btn-wide {
     width: 100%;
     min-height: 52px;
@@ -751,6 +761,7 @@ input[type="range"] {
 .field-row,
 .vitals,
 .abilities,
+.recent-damage,
 .duels {
     padding-top: 14px;
     border-top: 1px solid var(--line);
@@ -813,7 +824,8 @@ input[type="range"] {
     outline-offset: 2px;
 }
 
-.abilities {
+.abilities,
+.recent-damage {
     margin: 0;
     padding-left: 0;
     padding-right: 0;
@@ -825,14 +837,16 @@ input[type="range"] {
     gap: 10px;
 }
 
-.abilities legend {
+.abilities legend,
+.recent-damage legend {
     float: left;
     width: 100%;
     display: flex;
     justify-content: space-between;
 }
 
-.abilities .hint {
+.abilities .hint,
+.recent-damage .hint {
     font-family: var(--font-body);
     text-transform: none;
     letter-spacing: 0;
@@ -1023,6 +1037,32 @@ input[type="range"] {
     background: var(--rec-color);
 }
 
+/* Model 2's rank change and reason under a re-ranked item */
+.rank-change {
+    margin-right: 8px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.rank-change.is-up {
+    color: var(--vitality);
+}
+
+.rank-change.is-down {
+    color: var(--dead);
+}
+
+.rec-why {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.rec-tip {
+    color: var(--brass-light);
+}
+
 /* "+1,200 ahead" under each Team vs enemy label */
 .lead {
     display: block;
@@ -1045,6 +1085,14 @@ input[type="range"] {
     border-color: var(--line-strong);
     color: var(--faint);
     cursor: not-allowed;
+}
+
+/* Already re-ranked: stays green until the game changes */
+.btn-green:disabled,
+.btn-green:disabled:hover {
+    border-color: var(--vitality);
+    color: var(--vitality);
+    cursor: default;
 }
 
 /* ---------- Scenario menu ---------- */

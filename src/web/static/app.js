@@ -2,7 +2,8 @@
 
 // Draft board: every click changes `state`, then render() redraws the page
 // from it. The match numbers live in the form itself, and buildRequest()
-// turns both into the request for /api/recommend.
+// turns both into the request for /api/recommend. After Model 1 answers, the
+// same button re-ranks its items with Model 2 (/api/rerank).
 
 const DATA = JSON.parse(document.getElementById("game-data").textContent);
 const TEAM_SIZE = DATA.team_size;
@@ -288,6 +289,10 @@ const NUMBER_FIELDS = [
     ["team_objectives_alive"], ["enemy_objectives_alive"],
 ];
 
+// Damage in the last 2 minutes (for Model 2); also required
+const RECENT_FIELDS = ["recent_gun_taken", "recent_spirit_taken", "recent_melee_taken",
+    "recent_damage_dealt"];
+
 // Each checklist row: [done?, detail text]
 function checklist() {
     const you = heroesById.get(state.slots[0].heroId);
@@ -295,6 +300,7 @@ function checklist() {
     const enemies = state.slots.slice(TEAM_SIZE);
     const itemCount = (slots) => slots.reduce((total, slot) => total + slot.items.length, 0);
     const numbersSet = NUMBER_FIELDS.filter((names) => names.every((name) => fieldValue(name) !== "")).length;
+    const recentSet = RECENT_FIELDS.filter((name) => fieldValue(name) !== "").length;
 
     return {
         hero: [Boolean(you), you ? you.name : "—"],
@@ -304,6 +310,7 @@ function checklist() {
         ally_items: [true, `${itemCount(allies)} total`],
         enemy_items: [true, `${itemCount(enemies)} total`],
         numbers: [numbersSet === NUMBER_FIELDS.length, `${numbersSet} / ${NUMBER_FIELDS.length}`],
+        recent: [recentSet === RECENT_FIELDS.length, `${recentSet} / ${RECENT_FIELDS.length}`],
     };
 }
 
@@ -321,7 +328,7 @@ function renderChecks() {
     });
 
     const ready = checklistComplete();
-    recommendButton.disabled = !ready;
+    recommendButton.disabled = !ready || buttonMode === "reranked";
     recommendButton.title = ready ? "" : "Fill in the whole Model 1 inputs checklist first";
     if (!recsList.children.length) recsHint.textContent = recommendationHint();
 }
@@ -351,8 +358,27 @@ const recsList = document.getElementById("recs");
 const recsHint = document.getElementById("recs-empty");
 const recommendButton = form.querySelector('button[type="submit"]');
 const recsToggle = document.getElementById("recs-toggle");
+const recsThreats = document.getElementById("recs-threats");
 const SHORT_LIST = 5;
 let showAllRecs = false;
+let model1Recs = [];  // Model 1's last answer, re-ranked by the button
+
+// The one button: "recommend" (Model 1), then "rerank" (Model 2), then
+// "reranked" (done). Any change to the game goes back to "recommend".
+const BUTTON_TEXT = {
+    recommend: "Recommend next item",
+    rerank: "Rerank by expected impact",
+    reranked: "Reranked by expected impact",
+};
+let buttonMode = "recommend";
+
+function setButtonMode(mode) {
+    buttonMode = mode;
+    recommendButton.textContent = BUTTON_TEXT[mode];
+    recommendButton.classList.toggle("btn-gold", mode === "recommend");
+    recommendButton.classList.toggle("btn-green", mode !== "recommend");
+    renderChecks();
+}
 
 function updateRecsToggle() {
     const rows = [...recsList.children];
@@ -376,23 +402,36 @@ function recommendationHint() {
 }
 
 function clearRecommendations() {
+    model1Recs = [];
+    showThreats([]);
+    setButtonMode("recommend");
     recsList.replaceChildren();
     updateRecsToggle();
     recsHint.hidden = false;
     recsHint.textContent = recommendationHint();
 }
 
+// What is unusual about this game, once above the list
+function showThreats(threats) {
+    recsThreats.textContent = threats.join(" ");
+    recsThreats.hidden = !threats.length;
+}
+
+// Model 1's list, or Model 2's re-ranked one (rows with model1_rank, which
+// get a rank-change arrow and, if they moved, an explanation)
 function showRecommendations(recommendations) {
+    const before = rowPositions();
     recsList.replaceChildren();
-    showAllRecs = false;
+    if (!recommendations.some((rec) => rec.model1_rank)) showAllRecs = false;
     const top = Math.max(...recommendations.map((rec) => rec.score), 0) || 1;
-    recommendations.forEach((rec) => {
+    recommendations.forEach((rec, index) => {
         // The API sends names; look the item up for its icon and cost
         const item = (rec.item_id && itemsById.get(rec.item_id)) || itemsByName.get(rec.name);
         const color = SLOT_COLORS[rec.slot || item?.slot] || "var(--brass)";
 
         const row = document.createElement("li");
         row.className = "rec";
+        row.dataset.itemId = rec.item_id;
         row.style.setProperty("--rec-color", color);
         if (item) {
             const image = document.createElement("img");
@@ -420,6 +459,7 @@ function showRecommendations(recommendations) {
         const souls = rec.cost ?? item?.cost;
         cost.textContent = [souls ? `${formatNumber(souls)} souls` : "", `${Math.round(rec.score * 100)}%`]
             .filter(Boolean).join(", ");
+        if (rec.model1_rank) name.prepend(rankChange(rec.model1_rank - (index + 1)));
         head.append(name, cost);
         const bar = document.createElement("div");
         bar.className = "rec-bar";
@@ -427,15 +467,69 @@ function showRecommendations(recommendations) {
         fill.style.width = `${Math.round((rec.score / top) * 100)}%`;
         bar.append(fill);
         body.append(head, bar);
+        if (rec.explanation) {
+            const why = document.createElement("p");
+            why.className = "rec-why";
+            why.textContent = rec.explanation;
+            if (rec.lead) why.title = `Model 2 scores it ${rec.lead} higher than the items it passed`;
+            body.append(why);
+        }
+        // A game-knowledge rule, not Model 2's reasoning
+        if (rec.tip) {
+            const tip = document.createElement("p");
+            tip.className = "rec-why rec-tip";
+            const label = document.createElement("strong");
+            label.textContent = "Good here: ";
+            tip.append(label, rec.tip);
+            body.append(tip);
+        }
         row.append(body);
         recsList.append(row);
     });
     updateRecsToggle();
+    slideFrom(before);
     recsHint.hidden = recommendations.length > 0;
     recsHint.textContent = "No recommendations came back.";
 }
 
+// "▲ 3" in green (rose 3 ranks), "▼ 2" in red, "–" if it stayed
+function rankChange(change) {
+    const badge = document.createElement("span");
+    badge.className = "rank-change" + (change > 0 ? " is-up" : change < 0 ? " is-down" : "");
+    badge.textContent = change > 0 ? `▲ ${change}` : change < 0 ? `▼ ${-change}` : "–";
+    badge.title = change === 0 ? "Same rank as Model 1"
+        : `${Math.abs(change)} rank${Math.abs(change) === 1 ? "" : "s"} ${change > 0 ? "higher" : "lower"} than Model 1`;
+    return badge;
+}
+
+// Where each shown row is on screen, by item id
+function rowPositions() {
+    const positions = new Map();
+    [...recsList.children].forEach((row) => {
+        if (!row.hidden) positions.set(row.dataset.itemId, row.getBoundingClientRect().top);
+    });
+    return positions;
+}
+
+// Slide rows from their old spot to their new one
+function slideFrom(before) {
+    [...recsList.children].forEach((row) => {
+        if (row.hidden || !before.has(row.dataset.itemId)) return;
+        const shift = before.get(row.dataset.itemId) - row.getBoundingClientRect().top;
+        if (!shift) return;
+        row.style.transition = "none";
+        row.style.transform = `translateY(${shift}px)`;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            row.style.transition = "transform 600ms ease";
+            row.style.transform = "";
+        }));
+    });
+}
+
 function showRecommendationError(message) {
+    model1Recs = [];
+    showThreats([]);
+    setButtonMode("recommend");
     recsList.replaceChildren();
     updateRecsToggle();
     recsHint.hidden = false;
@@ -479,6 +573,10 @@ function buildRequest() {
         enemy_kills: value("enemy_kills"),
         team_objectives_alive: value("team_objectives_alive"),
         enemy_objectives_alive: value("enemy_objectives_alive"),
+        recent_gun_taken: value("recent_gun_taken"),
+        recent_spirit_taken: value("recent_spirit_taken"),
+        recent_melee_taken: value("recent_melee_taken"),
+        recent_damage_dealt: value("recent_damage_dealt"),
     };
 }
 
@@ -494,8 +592,44 @@ async function recommend() {
             body: JSON.stringify(buildRequest()),
         });
         const result = await response.json();
-        if (!response.ok) showRecommendationError(result.error || "Something went wrong.");
-        else showRecommendations(result.recommendations || []);
+        if (!response.ok) {
+            showRecommendationError(result.error || "Something went wrong.");
+            return;
+        }
+        showThreats([]);
+        showRecommendations(result.recommendations || []);
+        model1Recs = result.recommendations || [];
+        if (model1Recs.length) setButtonMode("rerank");
+    } catch {
+        showRecommendationError("Couldn't reach the server.");
+    }
+}
+
+// Model 2 re-ranks Model 1's items (the server re-ranks the first 10; any
+// after those keep their place at the end)
+async function rerankRecommendations() {
+    try {
+        const response = await fetch("/api/rerank", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...buildRequest(), candidates: model1Recs.map((rec) => rec.item_id) }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            showRecommendationError(result.error || "Something went wrong.");
+            return;
+        }
+        const model1ById = new Map(model1Recs.map((rec) => [rec.item_id, rec]));
+        const reranked = result.recommendations.map((rec) => ({ ...model1ById.get(rec.item_id), ...rec }));
+        const rest = model1Recs.slice(reranked.length)
+            .map((rec, i) => ({ ...rec, model1_rank: reranked.length + i + 1 }));
+        showRecommendations([...reranked, ...rest]);
+        showThreats(result.threats);
+        setButtonMode("reranked");
+        // Model 2 only moves items on a strong signal, so often nothing changes
+        if (reranked.every((rec) => rec.rank === rec.model1_rank)) {
+            recommendButton.textContent = "No strong reason to rerank";
+        }
     } catch {
         showRecommendationError("Couldn't reach the server.");
     }
@@ -582,7 +716,8 @@ form.addEventListener("change", () => {
 
 form.addEventListener("submit", (event) => {
     event.preventDefault();
-    recommend();
+    if (buttonMode === "rerank") rerankRecommendations();
+    else recommend();
 });
 
 clearRecommendations();
