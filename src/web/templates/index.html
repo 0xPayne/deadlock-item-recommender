@@ -80,6 +80,19 @@ Input names match the purchases columns Model 1 reads (features.py). #}
         </section>
 
         <div class="board">
+            <section class="panel checklist" aria-label="Model 1 inputs">
+                <p class="eyebrow">Model 1 inputs</p>
+                <ul class="checks" id="checks">
+                    <li data-check="hero">Your hero <span>—</span></li>
+                    <li data-check="items">Your items <span>0 owned</span></li>
+                    <li data-check="allies">Ally heroes <span>0 / 5</span></li>
+                    <li data-check="enemies">Enemy heroes <span>0 / 6</span></li>
+                    <li data-check="ally_items">Ally items <span>0 total</span></li>
+                    <li data-check="enemy_items">Enemy items <span>0 total</span></li>
+                    <li data-check="numbers">Numbers <span>19 / 19</span></li>
+                </ul>
+            </section>
+
             <section class="panel picker" aria-label="Picker">
                 <div class="picker-bar">
                     <div class="tabs" role="tablist">
@@ -153,6 +166,15 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                         {% endfor %}
                     </div>
                 </div>
+            </section>
+
+            <section class="panel next-buy" id="recommendations" aria-label="Next buy">
+                <p class="eyebrow">Next buy</p>
+                <ol class="recs" id="recs"></ol>
+                <button type = "button" class = "btn" id = "recs-toggle" hidden>Show More +</button>
+                <p class="hint" id="recs-empty">Pick your hero, then press Recommend.</p>
+                {# Shown while a real scenario is loaded and unchanged #}
+                <p class="scenario-note" id="scenario-note" hidden></p>
             </section>
 
             <aside class="sidebar">
@@ -234,28 +256,6 @@ Input names match the purchases columns Model 1 reads (features.py). #}
 
                     <button type="submit" class="btn btn-gold btn-wide">Recommend next item</button>
                 </form>
-
-                <section class="panel" id="recommendations" aria-label="Next buy">
-                    <p class="eyebrow">Next buy</p>
-                    <ol class="recs" id="recs"></ol>
-                    <button type = "button" class = "btn" id = "recs-toggle" hidden>Show More +</button>
-                    <p class="hint" id="recs-empty">Pick your hero, then press Recommend.</p>
-                    {# Shown while a real scenario is loaded and unchanged #}
-                    <p class="scenario-note" id="scenario-note" hidden></p>
-                </section>
-
-                <section class="panel" aria-label="Model 1 inputs">
-                    <p class="eyebrow">Model 1 inputs</p>
-                    <ul class="checks" id="checks">
-                        <li data-check="hero">Your hero <span>—</span></li>
-                        <li data-check="items">Your items <span>0 owned</span></li>
-                        <li data-check="allies">Ally heroes <span>0 / 5</span></li>
-                        <li data-check="enemies">Enemy heroes <span>0 / 6</span></li>
-                        <li data-check="ally_items">Ally items <span>0 total</span></li>
-                        <li data-check="enemy_items">Enemy items <span>0 total</span></li>
-                        <li data-check="numbers">Numbers <span>19 / 19</span></li>
-                    </ul>
-                </section>
             </aside>
         </div>
 

@@ -23,7 +23,8 @@ SLOTS = [("weapon", "Weapon"), ("vitality", "Vitality"), ("spirit", "Spirit")]
 TIERS = [(1, "I"), (2, "II"), (3, "III"), (4, "IV")]
 TEAM_SIZE = 6
 MAX_ITEMS = 16  # 4 per slot type + 4 flex
-NUM_RECOMMENDATIONS = 10
+SHORT_LIST = 5
+MIN_SCORE = 0.01
 
 model, lookups = load_model(ROOT_DIR / "results" / "final" / "model.pt")
 KNOWN_HEROES = set(lookups["hero_ids"])
@@ -150,17 +151,20 @@ def make_situation(state):
     return situation
 
 
-def model_recommendations(situation, k=NUM_RECOMMENDATIONS):
-    """Model 1's top k items for one situation, best first."""
+def model_recommendations(situation):
+    """Model 1's top items for one situation, best first: always the top
+    SHORT_LIST, then every other item scoring at least MIN_SCORE."""
     arrays = encode(situation_row(situation), lookups)
     with torch.no_grad():
         probabilities, indexes = recommend(model,
                                            torch.from_numpy(arrays["flags"]),
                                            torch.from_numpy(arrays["numbers"]),
                                            torch.from_numpy(arrays["blocked"]).bool(),
-                                           k=k)
+                                           k=len(lookups["item_ids"]))
     rows = []
-    for probability, index in zip(probabilities[0].tolist(), indexes[0].tolist()):
+    for rank, (probability, index) in enumerate(zip(probabilities[0].tolist(), indexes[0].tolist())):
+        if rank >= SHORT_LIST and probability < MIN_SCORE:
+            break
         item_id = lookups["item_ids"][index]
         item = ITEM_INFO.get(item_id, {})
         rows.append({"item_id": item_id,
