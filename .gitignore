@@ -24,6 +24,7 @@ __pycache__/
 !/results/final/model.pt
 # Model 2: only the final model is committed
 /results/model2/*/model.txt
+!/results/model2/v3/model.txt
 !/results/model2/final/model.txt
 /results/model2/v2/*/model.txt
 !/results/model2/v2/final/model.txt

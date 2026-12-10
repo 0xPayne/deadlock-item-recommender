@@ -1,7 +1,8 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
 
-"""Does Model 2 help, and do our recommendations go with better results?
-Four checks on test matches, with sweep runs of both models that never
+"""Checks of the PREVIOUS Model 2 (v2), kept for the report; evaluate_moves.py
+checks the current one. Does it help, and do our recommendations go with
+better results? Four checks on test matches, with sweep runs of both models that never
 trained on them (not the final models). Run train_win_baseline.py first.
 
 Results are compared with what the situation alone predicts (the baselines),
@@ -11,7 +12,7 @@ chose these items themselves: this shows a link, not that the item caused it.
 1. Re-ranking: when the item bought was in Model 1's top 10, did purchases
    Model 2 ranked high go better than the baseline expected, and ones it
    ranked low go worse?
-2. Strong signals: how often the website's rule (rerank.reorder) changes
+2. Strong signals: how often its rule (a lead of 0.4) changes
    Model 1's list, and whether the item bought is still near the top.
 3. Outcomes: did purchases that matched our recommendations go better than
    those that didn't (2-minute impact and winning the match)?
@@ -42,13 +43,14 @@ from model1.build_records import split_matches
 from model1.features import encode
 from model1.model import load_model, recommend
 from model2.build_records import KEYS
+from model2.common import compare, reorder
 from model2.features import RECENT_COLUMNS, column_group, column_names, to_inputs
-from model2.rerank import STRONG_SIGNAL, reorder
 
 V2_DIR = ROOT_DIR / "results" / "model2" / "v2"
 SWEEP_RUN = "gbt_63leaves_lr0.05_min1000_grouped_seed0"
 MODEL1_RUN = "mlp_1024-1024-512_lr0.0003_seed0"
 NUM_CANDIDATES = 10
+CUTOFF = 0.4  # v2 moved an item up if it scored this much higher
 
 # (item tag, situation column, what a player expects when the column is high)
 PLAYER_SENSE = [
@@ -97,17 +99,6 @@ def candidate_scores(rows, top, lookups, booster, encode_rows=to_inputs):
     return np.stack(scores, axis=1)
 
 
-def compare(values, groups, matches):
-    """The groups' averages added up with their signs, and the +- margin.
-    groups: (which rows, +1 or -1), e.g. [(bought_ours, 1), (bought_other, -1)]"""
-    total, influence = 0, np.zeros(len(values))
-    for rows, sign in groups:
-        mean = values[rows].mean()
-        total += sign * mean
-        influence[rows] += sign * (values[rows] - mean) / rows.sum()
-    return total, 2 * np.sqrt((np.bincount(matches, influence) ** 2).sum())
-
-
 def outcome_text(groups, leftovers, matches):
     """e.g. "impact +0.205 +- 0.054 | win rate +1.38 +- 0.42 points"."""
     impact, impact_margin = compare(leftovers["impact"], groups, matches)
@@ -134,7 +125,7 @@ def check_reranking(scores, top, bought, leftovers, matches):
 
 def check_strong_signals(top, new_top, bought):
     changed = new_top != top
-    print(f"\n2. With a cutoff of {STRONG_SIGNAL}: {changed.any(axis=1).mean():.1%} of lists "
+    print(f"\n2. With a cutoff of {CUTOFF}: {changed.any(axis=1).mean():.1%} of lists "
           f"change, {changed[:, 0].mean():.1%} get a new #1")
     for name, items in [("Model 1", top), ("after Model 2", new_top)]:
         hits = items == bought[:, None]
@@ -197,7 +188,8 @@ def main():
 
     top = model1_top(rows, lookups)
     scores = candidate_scores(rows, top, lookups, booster)
-    new_top = np.take_along_axis(top, np.array([reorder(row) for row in scores]), axis=1)
+    new_top = np.take_along_axis(top, np.array([reorder(len(row), lambda i, j: row[i] - row[j] >= CUTOFF)
+                                           for row in scores]), axis=1)
     check_reranking(scores, top, bought, leftovers, matches)
     check_strong_signals(top, new_top, bought)
     check_outcomes(top, new_top, bought, leftovers, matches)

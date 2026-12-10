@@ -1,0 +1,109 @@
+{
+ "purchases": 250689,
+ "previous": {
+  "lists_changed": 0.1244,
+  "new_first_item": 0.0121,
+  "bought_is_first": 0.5758,
+  "bought_in_top_5": 0.8855,
+  "passed_items_that_are_farming": 0.1518
+ },
+ "new": {
+  "lists_changed": 0.0392,
+  "new_first_item": 0.0037,
+  "bought_is_first": 0.5788,
+  "bought_in_top_5": 0.8859,
+  "passed_items_that_are_farming": 0.0
+ },
+ "moves_previous": {
+  "fights": [
+   0.1,
+   0.113
+  ],
+  "impact": [
+   0.292,
+   0.387
+  ],
+  "win_points": [
+   1.681,
+   2.576
+  ]
+ },
+ "moves_new": {
+  "fights": [
+   0.307,
+   0.231
+  ],
+  "impact": [
+   -0.011,
+   0.625
+  ],
+  "win_points": [
+   -0.83,
+   5.542
+  ]
+ },
+ "moves_difference": {
+  "fights": [
+   0.207,
+   0.245
+  ],
+  "impact": [
+   -0.303,
+   0.699
+  ],
+  "win_points": [
+   -2.51,
+   5.957
+  ]
+ },
+ "ranking_previous": {
+  "fights": [
+   0.125,
+   0.02
+  ],
+  "impact": [
+   0.223,
+   0.057
+  ],
+  "win_points": [
+   1.208,
+   0.516
+  ]
+ },
+ "ranking_new": {
+  "fights": [
+   0.154,
+   0.019
+  ],
+  "impact": [
+   0.213,
+   0.056
+  ],
+  "win_points": [
+   0.837,
+   0.51
+  ]
+ },
+ "ranking_difference": {
+  "fights": [
+   0.029,
+   0.018
+  ],
+  "impact": [
+   -0.01,
+   0.055
+  ],
+  "win_points": [
+   -0.371,
+   0.464
+  ]
+ },
+ "reasons": {
+  "It's strongest in lane, so get it now.": 0.585,
+  "You're building gun, and this adds to it.": 0.197,
+  "You're building spirit, and this adds to it.": 0.184,
+  "It goes well with your ...": 0.018,
+  "They're buying resists, and this cuts through them.": 0.016,
+  "You don't have any spirit damage yet.": 0.0
+ }
+}

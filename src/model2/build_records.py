@@ -62,7 +62,9 @@ def main():
     is_test = pl.col("match_id").is_in(test_rows["match_id"].unique().implode())
 
     impact = pl.read_parquet(args.impact, columns=KEYS + ["impact"] + RECENT_COLUMNS)
-    rows = purchases.join(impact, on=KEYS)  # only purchases with a full window
+    # Only purchases with a full window. Sorted, since joins don't keep the
+    # order: outcomes.parquet has the same order, so labels line up by row
+    rows = purchases.join(impact, on=KEYS).sort(KEYS)
 
     for name, split in [("train", rows.filter(~is_test)), ("test", rows.filter(is_test))]:
         arrays = build_split(split, lookups)

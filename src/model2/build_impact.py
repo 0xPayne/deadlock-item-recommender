@@ -146,7 +146,7 @@ def hero_damage(damage):
     return pl.concat([dealt, taken], how="diagonal").fill_null(0).collect(engine="streaming")
 
 
-def add_soul_swing(purchases, snapshots):
+def add_soul_swing(purchases, snapshots, window=WINDOW_S):
     """Change in the buyer's team net worth lead over the window."""
     team_0_lead = (snapshots
                    .unique(["match_id", "player_slot", "game_time"])  # the end is saved twice
@@ -164,7 +164,7 @@ def add_soul_swing(purchases, snapshots):
         return at.join_asof(team_0_lead, on="time", by="match_id", check_sortedness=False).sort("row")["lead"]
 
     team_sign = 1 - 2 * purchases["team"].cast(pl.Int32)  # team 0: +1, team 1: -1
-    return purchases.with_columns(soul_swing=(lead_at(WINDOW_S) - lead_at(0)) * team_sign)
+    return purchases.with_columns(soul_swing=(lead_at(window) - lead_at(0)) * team_sign)
 
 
 def game_end_times():
