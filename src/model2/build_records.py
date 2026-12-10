@@ -3,15 +3,16 @@
 """Build Model 2's training and test records (run build_impact.py first).
 One row per purchase with a full 2-minute window:
 
-    inputs  your hero and the item bought (category codes), owned items,
-            ally/enemy heroes and ally/enemy item counts (like Model 1),
-            the 19 numbers (unscaled) and the recent damage taken / dealt
+    inputs  the 343 columns of features.py: the item bought (id, slot, tier,
+            cost, tags), your hero, owned items, heroes, each team's souls
+            per slot and tag counts, the 19 numbers and the recent damage
     label   the purchase's 2-minute impact score
 
 The inputs are mostly zeros, so only the non-zero values are saved (sparse).
 Matches are split exactly like Model 1, so no test match trained either model.
 
-Saves data/training/model_2_{train,test}.npz and model_2_columns.json.
+Saves data/training/model_2_{train,test}.npz and model_2_columns.json (the
+column names and each column's group, see features.py).
 
 Example:
     uv run python src/model2/build_records.py
@@ -26,12 +27,10 @@ from scipy import sparse
 
 from data_retrieval.common import DATA_DIR
 from model1.build_records import split_matches
-from model1.features import FLAG_COLUMNS, NUMBER_COLUMNS, encode, raw_numbers
+from model2.features import RECENT_COLUMNS, column_group, column_names, to_inputs
 
 TRAINING_DIR = DATA_DIR / "training"
 KEYS = ["match_id", "player_slot", "purchase_index"]
-RECENT_COLUMNS = ["recent_gun_taken", "recent_spirit_taken", "recent_melee_taken",
-                  "recent_damage_dealt"]
 CHUNK_ROWS = 250_000  # encoded a chunk at a time to keep memory down
 
 
@@ -41,25 +40,6 @@ def parse_args():
                         default=DATA_DIR / "processed" / "purchases.parquet")
     parser.add_argument("--impact", type=Path, default=DATA_DIR / "processed" / "impact.parquet")
     return parser.parse_args()
-
-
-def column_names(lookups):
-    """A name for every input column, in order, e.g. "enemy_hero_ids_17"."""
-    names = ["hero", "item"]
-    for column, ids in FLAG_COLUMNS[1:]:  # FLAG_COLUMNS[0], the hero one-hot, is "hero"
-        names += [f"{column}_{id_}" for id_ in lookups[ids]]
-    return names + list(NUMBER_COLUMNS) + RECENT_COLUMNS
-
-
-def to_inputs(rows, lookups):
-    """The sparse input matrix for some purchases (columns: column_names)."""
-    arrays = encode(rows, lookups)
-    num_heroes = len(lookups["hero_ids"])
-    hero = arrays["flags"][:, :num_heroes].argmax(axis=1)  # one-hot -> hero index
-    parts = [hero[:, None], arrays["label"][:, None], arrays["flags"][:, num_heroes:],
-             raw_numbers(rows), rows.select(RECENT_COLUMNS).to_numpy()]
-    return sparse.hstack([sparse.csr_matrix(part).astype(np.float32) for part in parts],
-                         format="csr")
 
 
 def build_split(rows, lookups):
@@ -90,7 +70,9 @@ def main():
         print(f"{name}: {split['match_id'].n_unique():,} matches, {split.height:,} purchases, "
               f"{len(arrays['data']) / split.height:.0f} non-zero inputs per row")
 
-    columns = {"columns": column_names(lookups), "categorical": ["hero", "item"]}
+    names = column_names(lookups)
+    columns = {"columns": names, "groups": [column_group(name) for name in names],
+               "categorical": ["hero", "item"]}
     (TRAINING_DIR / "model_2_columns.json").write_text(json.dumps(columns, indent=1))
     print(f"Saved to {TRAINING_DIR}")
 

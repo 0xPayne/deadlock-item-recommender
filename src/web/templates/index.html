@@ -252,6 +252,8 @@ Input names match the purchases columns Model 1 reads (features.py). #}
 
                 <section class="panel" id="recommendations" aria-label="Next buy">
                     <p class="eyebrow">Next buy</p>
+                    {# What is unusual about this game, after a re-rank #}
+                    <p class="hint" id="recs-threats" hidden></p>
                     <ol class="recs" id="recs"></ol>
                     <button type = "button" class = "btn" id = "recs-toggle" hidden>Show More +</button>
                     <p class="hint" id="recs-empty">Pick your hero, then press Recommend.</p>
