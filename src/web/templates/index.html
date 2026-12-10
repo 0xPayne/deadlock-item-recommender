@@ -1,26 +1,272 @@
 {# CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers #}
+{# Draft board: pick the 12 heroes, each player's items and the match state.
+Input names match the purchases columns Model 1 reads (features.py). #}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Deadlock Item Recommender</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=New+Rocker&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
+
 <body>
-    <header>
-        <h1>Deadlock Item Recommender</h1>
-    </header>
+    <div class="page">
+        <header class="masthead">
+            <div>
+                <p class="eyebrow">CPSC 371 Clanker Spankers</p>
+                <h1>Deadlock Item Recommender</h1>
+                <p class="lede">Pick twelve heroes, stock each one's items, set the match state, then ask for the next
+                    buy.</p>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn" id="clear">Clear</button>
+                {# Real moments from data/purchases.parquet (build_scenarios.py) #}
+                <label class="scenario-picker">
+                    <span class="sr-only">Load a real scenario</span>
+                    <select id="scenario" {% if not scenarios %}disabled{% endif %}>
+                        <option value="">{{ "Load a real scenario…" if scenarios else "No scenarios built yet" }}</option>
+                        {% for group in scenario_menu %}
+                        <optgroup label="{{ group.title }}">
+                            {% for scenario in group.scenarios %}
+                            <option value="{{ scenario.id }}">{{ scenario.label }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+        </header>
 
-    <main>
-        <section id="model-picker">
+        {# Slot 0 is you, 1-5 your allies, 6-11 the enemies #}
+        <section class="draft" aria-label="Draft">
+            <div class="team team-ally">
+                <h2 class="team-title">Your team</h2>
+                <div class="slots">
+                    {% for i in range(team_size) %}
+                    <button type="button" class="slot{% if i == 0 %} is-active{% endif %}" data-slot="{{ i }}">
+                        <span class="slot-portrait"></span>
+                        <span class="slot-label">{{ "You" if i == 0 else "Ally " ~ i }}</span>
+                        <span class="slot-name">Pick hero</span>
+                        <span class="slot-count">0 items</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="versus">
+                <div class="medallion">VS</div>
+                <p class="eyebrow">Game clock</p>
+                <p class="clock" id="clock">0:00</p>
+            </div>
+
+            <div class="team team-enemy">
+                <h2 class="team-title">Enemy team</h2>
+                <div class="slots">
+                    {% for i in range(team_size) %}
+                    <button type="button" class="slot" data-slot="{{ team_size + i }}">
+                        <span class="slot-portrait"></span>
+                        <span class="slot-label">Enemy {{ i + 1 }}</span>
+                        <span class="slot-name">Pick hero</span>
+                        <span class="slot-count">0 items</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
         </section>
 
-        <section id="match-state">
-        </section>
+        <div class="board">
+            <section class="panel picker" aria-label="Picker">
+                <div class="picker-bar">
+                    <div class="tabs" role="tablist">
+                        <button type="button" class="tab is-active" role="tab" data-tab="heroes">Hero select</button>
+                        <button type="button" class="tab" role="tab" data-tab="items">Item shop</button>
+                    </div>
+                    <p class="editing">Editing <span class="editing-slot" id="editing-slot">You</span> · <strong
+                            id="editing-name">no hero yet</strong></p>
+                </div>
 
-        <section id="recommendations">
-        </section>
-    </main>
+                <div class="picker-tools">
+                    <label class="search">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="M20 20l-4-4" />
+                        </svg>
+                        <input type="search" id="search" placeholder="Search" aria-label="Search">
+                    </label>
+                    <div class="chips" id="slot-filter" role="group" aria-label="Item category" hidden>
+                        <button type="button" class="chip is-active" data-filter="all">All</button>
+                        {% for column in shop %}
+                        <button type="button" class="chip" data-filter="{{ column.slot }}">{{ column.title }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="tab-panel hero-grid" data-panel="heroes">
+                    {% for hero in heroes %}
+                    <button type="button" class="hero-tile" data-hero-id="{{ hero.hero_id }}"
+                        data-name="{{ hero.name | lower }}">
+                        <img src="{{ url_for('static', filename='images/heroes/' ~ hero.hero_id ~ '.webp') }}" alt=""
+                            loading="lazy">
+                        <span>{{ hero.name }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <div class="tab-panel" data-panel="items" hidden>
+                    <div class="build">
+                        <div class="build-head">
+                            <p class="eyebrow">Build · <span id="build-count">0</span> / {{ max_items }}</p>
+                            <p class="hint">Click to add or remove. Parts of an owned item are greyed out; the model
+                                never suggests them.</p>
+                        </div>
+                        <div class="build-items" id="build-items">
+                            <p class="hint">No items yet.</p>
+                        </div>
+                    </div>
+                    <div class="shop">
+                        {% for column in shop %}
+                        <div class="shop-column slot-{{ column.slot }}" data-slot-type="{{ column.slot }}">
+                            <h3 class="shop-title">{{ column.title }}</h3>
+                            {% for tier in column.tiers if tier["items"] %}
+                            <div class="tier">
+                                <p class="tier-label">Tier {{ tier.numeral }} · {{ "{:,}".format(tier.cost) }} souls</p>
+                                <div class="tier-items">
+                                    {% for item in tier["items"] %}
+                                    <button type="button" class="item-tile" data-item-id="{{ item.item_id }}"
+                                        data-name="{{ item.name | lower }}"
+                                        title="{{ item.name }} · {{ '{:,}'.format(item.cost) }} souls{% if item.is_active %} · active{% endif %}">
+                                        <img src="{{ url_for('static', filename='images/items/' ~ item.item_id ~ '.webp') }}"
+                                            alt="" loading="lazy">
+                                        <span>{{ item.name }}</span>
+                                    </button>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <aside class="sidebar">
+                <form class="panel match-state" id="match-state" aria-label="Match state">
+                    <div class="panel-head">
+                        <h2>Match state</h2>
+                        <p class="eyebrow">You · <span id="you-name">no hero yet</span></p>
+                    </div>
+
+                    <div class="field-grid">
+                        <label class="field"><span>Game time (min)</span><input type="number" name="game_minutes"
+                                min="0" max="90" step="0.5" value="0"></label>
+                        <label class="field"><span>Unspent souls</span><input type="number" name="souls" min="0"
+                                step="50" value="0"></label>
+                        <label class="field"><span>Net worth</span><input type="number" name="net_worth" min="0"
+                                step="100" value="0"></label>
+                        <label class="field"><span>Level</span><input type="number" name="level" min="1" max="40"
+                                value="1"></label>
+                    </div>
+
+                    <div class="field-row">
+                        <label class="field"><span>Kills</span><input type="number" name="kills" min="0"
+                                value="0"></label>
+                        <label class="field"><span>Deaths</span><input type="number" name="deaths" min="0"
+                                value="0"></label>
+                        <label class="field"><span>Assists</span><input type="number" name="assists" min="0"
+                                value="0"></label>
+                        <label class="field"><span>Last hits</span><input type="number" name="last_hits" min="0"
+                                value="0"></label>
+                        <label class="field"><span>Denies</span><input type="number" name="denies" min="0"
+                                value="0"></label>
+                    </div>
+
+                    <div class="vitals">
+                        <label class="field field-range"><span>Health · <output id="health-out">100</output>%</span>
+                            <input type="range" name="health" min="0" max="100" value="100"></label>
+                        <label class="toggle"><input type="checkbox" name="alive" checked><span>Alive</span></label>
+                    </div>
+
+                    <fieldset class="abilities">
+                        <legend class="section-title">Abilities <span class="hint">0 locked · 1 unlocked · 2–4
+                                upgrades</span></legend>
+                        {% for n in range(1, 5) %}
+                        <div class="ability">
+                            <span class="ability-name" data-ability="{{ n }}">{{ n }}. Ability {{ n }}</span>
+                            <div class="pips" role="radiogroup" aria-label="Ability {{ n }} level">
+                                {% for level in range(0, 5) %}
+                                <label class="pip{% if level == 0 %} pip-zero{% endif %}">
+                                    <input type="radio" name="ability_{{ n }}" value="{{ level }}" {% if level==0 %}
+                                        checked{% endif %}>
+                                    <span class="sr-only">Level {{ level }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </fieldset>
+
+                    <div class="duels">
+                        <div class="duel duel-head"><span class="section-title">Team vs enemy</span><span
+                                class="ally">Yours</span><span class="enemy">Theirs</span></div>
+                        <div class="duel"><span>Net worth</span>
+                            <input type="number" name="team_net_worth" min="0" value="0"
+                                aria-label="Net worth, your team">
+                            <input type="number" name="enemy_net_worth" min="0" value="0"
+                                aria-label="Net worth, enemy team">
+                        </div>
+                        <div class="duel"><span>Kills</span>
+                            <input type="number" name="team_kills" min="0" value="0" aria-label="Kills, your team">
+                            <input type="number" name="enemy_kills" min="0" value="0" aria-label="Kills, enemy team">
+                        </div>
+                        <div class="duel"><span>Objectives standing</span>
+                            <input type="number" name="team_objectives_alive" min="0" value="0"
+                                aria-label="Objectives standing, your team">
+                            <input type="number" name="enemy_objectives_alive" min="0" value="0"
+                                aria-label="Objectives standing, enemy team">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-wide">Recommend next item</button>
+                </form>
+
+                <section class="panel" id="recommendations" aria-label="Next buy">
+                    <p class="eyebrow">Next buy</p>
+                    <ol class="recs" id="recs"></ol>
+                    <p class="hint" id="recs-empty">Pick your hero, then press Recommend.</p>
+                    {# Shown while a real scenario is loaded and unchanged #}
+                    <p class="scenario-note" id="scenario-note" hidden></p>
+                </section>
+
+                <section class="panel" aria-label="Model 1 inputs">
+                    <p class="eyebrow">Model 1 inputs</p>
+                    <ul class="checks" id="checks">
+                        <li data-check="hero">Your hero <span>—</span></li>
+                        <li data-check="items">Your items <span>0 owned</span></li>
+                        <li data-check="allies">Ally heroes <span>0 / 5</span></li>
+                        <li data-check="enemies">Enemy heroes <span>0 / 6</span></li>
+                        <li data-check="ally_items">Ally items <span>0 total</span></li>
+                        <li data-check="enemy_items">Enemy items <span>0 total</span></li>
+                        <li data-check="numbers">Numbers <span>19 / 19</span></li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+
+        <footer class="colophon">Heroes, items and abilities from assets/*.csv · portraits and icons from the Deadlock
+            API</footer>
+    </div>
+
+    {# Hero and item data for app.js #}
+    <script id="game-data"
+        type="application/json">{{ {"heroes": heroes, "items": items, "team_size": team_size, "max_items": max_items, "scenarios": scenarios} | tojson }}</script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
+
 </html>

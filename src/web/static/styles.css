@@ -1,15 +1,1084 @@
 /* CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers */
 
+/* 1950s New York look: ink background, brass trim, double rules, deco
+   headings. Colours and fonts match concept/draft-board/README.md. */
+
 :root {
-    
+    --ink: #120f0b;
+    /* page background, inputs */
+    --panel: #1a1611;
+    --raised: #1c1812;
+    /* slots, tiles */
+    --line: #3a3226;
+    --line-strong: #4a3f2e;
+    --brass: #c9a45c;
+    --brass-light: #e6c789;
+    --brass-dark: #6b5a3c;
+    --text: #efe6d2;
+    --muted: #a89c84;
+    --faint: #8a7d66;
+
+    --ally: #d9a441;
+    --enemy: #5b8fd6;
+    --enemy-text: #7fa6e0;
+    --enemy-portrait: #3f6fb8;
+    /* deeper blue for enemy portrait boxes */
+    --weapon: #e0913f;
+    --vitality: #7bb661;
+    --spirit: #b088e0;
+    --dead: #e07a5f;
+
+    /* Page title only; everything else is Quantico */
+    --font-title: "New Rocker", Georgia, serif;
+    --font-display: "Quantico", system-ui, sans-serif;
+    --font-caps: "Quantico", system-ui, sans-serif;
+    --font-body: "Quantico", system-ui, sans-serif;
 }
 
 * {
-    
+    box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: system-ui, sans-serif;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
 }
 
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+}
+
+/* ---------- Type ---------- */
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+.eyebrow,
+.section-title,
+.team-title,
+.tab,
+.chip,
+.btn,
+.slot-label,
+.tier-label,
+.shop-title,
+.field>span,
+.duel-head span {
+    font-family: var(--font-caps);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+}
+
+.eyebrow {
+    font-size: 12px;
+    color: var(--brass);
+}
+
+.section-title {
+    font-size: 12px;
+    color: var(--brass);
+}
+
+.hint {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* ---------- Page ---------- */
+
+.page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 3px double var(--brass-dark);
+}
+
+.masthead h1 {
+    margin: 4px 0;
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: 46px;
+    line-height: 1.05;
+    letter-spacing: .02em;
+}
+
+.lede {
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.colophon {
+    padding-top: 12px;
+    border-top: 3px double var(--brass-dark);
+    font-size: 12px;
+    color: var(--faint);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--brass);
+    border-radius: 2px;
+    background: transparent;
+    font-size: 14px;
+    letter-spacing: .12em;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #2a2319;
+}
+
+.btn-gold {
+    background: var(--brass);
+    color: #16120c;
+}
+
+.btn-gold:hover {
+    background: #dcbb77;
+}
+
+.btn-wide {
+    width: 100%;
+    min-height: 52px;
+    font-size: 16px;
+}
+
+/* ---------- Draft row ---------- */
+
+.draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 20px 28px;
+}
+
+.team {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.team-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.team-title::before,
+.team-enemy .team-title::after {
+    content: "";
+    width: 24px;
+    height: 2px;
+    background: currentColor;
+}
+
+.team-ally .team-title {
+    color: var(--ally);
+}
+
+.team-enemy .team-title {
+    color: var(--enemy-text);
+    justify-content: flex-end;
+}
+
+.team-enemy .team-title::before {
+    display: none;
+}
+
+.slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.slot {
+    width: 80px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.slot:hover {
+    border-color: #8a7246;
+}
+
+.slot.is-active {
+    border-color: var(--brass-light);
+    box-shadow: 0 0 0 2px var(--brass-light);
+}
+
+/* Empty slot: dashed box. JS sets background-image to the hero portrait. */
+.slot-portrait {
+    width: 70px;
+    height: 95px;
+    border: 1px dashed var(--line-strong);
+    border-bottom: 3px solid var(--ally);
+    background: center / cover no-repeat;
+}
+
+.team-enemy .slot-portrait {
+    border-color: var(--enemy-portrait);
+}
+
+.slot.has-hero .slot-portrait {
+    border-style: solid;
+    border-color: transparent;
+    border-bottom-color: inherit;
+}
+
+.team-ally .slot.has-hero .slot-portrait {
+    border-bottom-color: var(--ally);
+}
+
+.team-enemy .slot.has-hero .slot-portrait {
+    border-bottom-color: var(--enemy-portrait);
+}
+
+.slot-label {
+    margin-top: 3px;
+    font-size: 10px;
+    color: var(--ally);
+}
+
+.slot[data-slot="0"] .slot-label {
+    color: var(--brass-light);
+}
+
+.team-enemy .slot-label {
+    color: var(--enemy-text);
+}
+
+.slot-name {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.slot-count {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.versus {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-top: 18px;
+}
+
+.versus .eyebrow {
+    color: var(--muted);
+}
+
+.medallion {
+    width: 84px;
+    height: 84px;
+    border: 3px double var(--brass);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 30px;
+    color: var(--brass);
+}
+
+.clock {
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: .06em;
+}
+
+/* ---------- Board: picker + sidebar ---------- */
+
+.board {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.picker {
+    flex: 999 1 620px;
+    min-width: 0;
+    padding: 0;
+    gap: 0;
+}
+
+.sidebar {
+    flex: 1 1 360px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.picker-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 20px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.tabs {
+    display: flex;
+    gap: 24px;
+}
+
+.tab {
+    min-height: 44px;
+    padding: 10px 4px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    font-size: 15px;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.tab.is-active {
+    color: var(--text);
+    border-bottom-color: var(--brass);
+}
+
+.editing {
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.editing strong {
+    color: var(--text);
+}
+
+.editing-slot {
+    font-family: var(--font-caps);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--ally);
+}
+
+.picker-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 4px;
+}
+
+.search {
+    flex: 1 1 260px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--ink);
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--text);
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: none;
+    font-size: 13px;
+    letter-spacing: .1em;
+    color: #cfc4ad;
+    cursor: pointer;
+}
+
+.chip.is-active {
+    border-color: var(--brass);
+    background: var(--brass);
+    color: #16120c;
+}
+
+.tab-panel {
+    padding: 12px 20px 20px;
+}
+
+/* ---------- Hero select ---------- */
+
+.hero-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-height: 760px;
+    overflow: auto;
+}
+
+.hero-tile {
+    width: 96px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.hero-tile img {
+    width: 88px;
+    height: 119px;
+    object-fit: cover;
+}
+
+.hero-tile span {
+    padding-bottom: 3px;
+    font-family: var(--font-caps);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.hero-tile:hover {
+    border-color: var(--brass);
+}
+
+.hero-tile.is-mine {
+    border-color: var(--brass-light);
+    box-shadow: 0 0 0 2px var(--brass-light);
+}
+
+.hero-tile.is-taken {
+    opacity: .28;
+    cursor: not-allowed;
+}
+
+/* ---------- Item shop ---------- */
+
+.build {
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.build-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.build-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+}
+
+/* An owned item in the build strip; border colour = slot type */
+.build-item {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    cursor: pointer;
+}
+
+.build-item img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.shop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    max-height: 760px;
+    overflow: auto;
+}
+
+.shop-column {
+    flex: 1 1 260px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.slot-weapon {
+    --slot-color: var(--weapon);
+}
+
+.slot-vitality {
+    --slot-color: var(--vitality);
+}
+
+.slot-spirit {
+    --slot-color: var(--spirit);
+}
+
+.shop-title {
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--slot-color);
+    font-size: 14px;
+    color: var(--slot-color);
+}
+
+.tier {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tier-label {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.tier-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.item-tile {
+    width: 78px;
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #d9cfba;
+    text-align: center;
+    cursor: pointer;
+}
+
+.item-tile img {
+    width: 56px;
+    height: 56px;
+}
+
+.item-tile:hover {
+    border-color: #5a4c34;
+    background: #211c15;
+}
+
+.item-tile.is-owned {
+    border-color: var(--brass-light);
+    background: #2c2418;
+    color: #fff;
+}
+
+.item-tile.is-blocked {
+    opacity: .32;
+    cursor: not-allowed;
+}
+
+/* ---------- Match state ---------- */
+
+.panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.panel-head h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 24px;
+}
+
+.panel-head .eyebrow {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field>span {
+    font-size: 11px;
+    color: #cfc4ad;
+}
+
+input[type="number"],
+.duel input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--ink);
+    font-weight: 500;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--brass);
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.field-row,
+.vitals,
+.abilities,
+.duels {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.field-row .field>span {
+    font-size: 10px;
+    letter-spacing: .08em;
+}
+
+.field-row input {
+    padding: 8px 6px;
+}
+
+.vitals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.field-range {
+    flex: 1 1 180px;
+}
+
+/* Alive / dead toggle styled as an outlined button */
+.toggle input {
+    position: absolute;
+    opacity: 0;
+}
+
+.toggle span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--dead);
+    border-radius: 2px;
+    font-family: var(--font-caps);
+    font-size: 14px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--dead);
+    cursor: pointer;
+}
+
+.toggle input:checked+span {
+    border-color: var(--vitality);
+    color: var(--vitality);
+}
+
+.toggle input:focus-visible+span {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+}
+
+.abilities {
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.abilities legend {
+    float: left;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+
+.abilities .hint {
+    font-family: var(--font-body);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+}
+
+.ability {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.ability-name {
+    min-width: 0;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pips {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 4px;
+}
+
+/* Diamond pips: radio 0 is a small "locked" pip, 1-4 fill up to the
+   checked level (JS adds .is-filled to the pips at or below it). */
+.pip {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--brass-dark);
+    background: var(--ink);
+    transform: rotate(45deg);
+    cursor: pointer;
+}
+
+.pip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.pip-zero {
+    width: 12px;
+    height: 12px;
+}
+
+.pip.is-filled {
+    background: var(--brass);
+    border-color: var(--brass-light);
+}
+
+.pip:has(input:focus-visible) {
+    outline: 2px solid var(--brass);
+    outline-offset: 3px;
+}
+
+.duels {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.duel {
+    display: grid;
+    grid-template-columns: 1fr 96px 96px;
+    gap: 8px;
+    align-items: center;
+}
+
+.duel input {
+    padding: 8px 6px;
+}
+
+.duel-head span {
+    font-size: 11px;
+}
+
+.duel-head .ally {
+    color: var(--ally);
+}
+
+.duel-head .enemy {
+    color: var(--enemy-text);
+}
+
+/* ---------- Recommendations + checklist ---------- */
+
+.recs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.recs:empty {
+    display: none;
+}
+
+.checks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.checks li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.checks li::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--line-strong);
+    transform: rotate(45deg);
+}
+
+.checks li.is-ok::before {
+    background: var(--brass);
+}
+
+.checks li span {
+    margin-left: auto;
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* ---------- Made by app.js ---------- */
+
+/* One recommended item: icon, name + cost, score bar. --rec-color is the
+   item's slot colour. */
+.rec {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rec img {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border: 1px solid var(--rec-color);
+}
+
+.rec-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rec-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.rec-cost {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.rec-bar {
+    height: 6px;
+    background: #2a241b;
+}
+
+.rec-bar span {
+    display: block;
+    height: 100%;
+    background: var(--rec-color);
+}
+
+/* "+1,200 ahead" under each Team vs enemy label */
+.lead {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.lead.is-ahead {
+    color: var(--ally);
+}
+
+.lead.is-behind {
+    color: var(--enemy-text);
+}
+
+/* Recommend stays locked until the whole checklist is filled in */
+.btn:disabled,
+.btn:disabled:hover {
+    background: transparent;
+    border-color: var(--line-strong);
+    color: var(--faint);
+    cursor: not-allowed;
+}
+
+/* ---------- Scenario menu ---------- */
+
+.scenario-picker select {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0 40px 0 16px;
+    border: 1px solid var(--brass);
+    border-radius: 2px;
+    background: var(--brass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2316120c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
+    color: #16120c;
+    font-family: var(--font-caps);
+    font-size: 14px;
+    letter-spacing: .06em;
+    appearance: none;
+    cursor: pointer;
+}
+
+.scenario-picker select:hover {
+    background-color: #dcbb77;
+}
+
+.scenario-picker select:disabled {
+    background-color: transparent;
+    border-color: var(--line-strong);
+    color: var(--faint);
+    cursor: not-allowed;
+}
+
+/* The open list uses normal colours so it's readable */
+.scenario-picker option,
+.scenario-picker optgroup {
+    background: var(--panel);
+    color: var(--text);
+}
+
+.scenario-note {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--brass-light);
+}
+
+.real-pick {
+    margin-left: 8px;
+    padding: 1px 6px;
+    border: 1px solid var(--brass);
+    border-radius: 2px;
+    font-family: var(--font-caps);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--brass-light);
+    vertical-align: middle;
+}
