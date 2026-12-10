@@ -25,7 +25,8 @@ from pathlib import Path
 import polars as pl
 
 from data_retrieval.common import ASSETS_DIR, DATA_DIR
-from model2.build_impact import DAMAGE_TYPES, PLAYER, WINDOW_S, add_window_sums, hero_damage
+from model2.build_outcomes import add_recent_damage, hero_damage
+from model2.features import RECENT_COLUMNS
 
 # Game phases by game time in minutes: (name, from, to)
 PHASES = [("early", 0, 10), ("mid", 10, 25), ("late", 25, None)]
@@ -143,18 +144,15 @@ def make_scenario(row, match_rows, hero_names, shop_items):
     }
 
 
-def add_recent_damage(scenarios, rows, damage_path):
+def add_damage_numbers(scenarios, rows, damage_path):
     """Add each moment's damage taken by type / dealt in the last 2 minutes."""
     moments = pl.DataFrame([{key: row[key] for key in ["match_id", "player_slot", "game_time"]}
                             for row in rows])
     in_matches = pl.col("match_id").is_in(moments["match_id"].unique().implode())
     damage = hero_damage(pl.scan_parquet(damage_path).filter(in_matches))
-    columns = ["damage_dealt"] + [f"{kind}_taken" for kind in DAMAGE_TYPES]
-    recent = add_window_sums(moments, damage, PLAYER, columns, -WINDOW_S, 0)
-    for scenario, values in zip(scenarios, recent.iter_rows(named=True)):
-        for kind in DAMAGE_TYPES:
-            scenario["numbers"][f"recent_{kind}_taken"] = values[f"{kind}_taken"]
-        scenario["numbers"]["recent_damage_dealt"] = values["damage_dealt"]
+    recent = add_recent_damage(moments, damage).select(RECENT_COLUMNS)
+    for scenario, numbers in zip(scenarios, recent.iter_rows(named=True)):
+        scenario["numbers"].update(numbers)
 
 
 def main():
@@ -184,7 +182,7 @@ def main():
             kept.append(scenario)
             kept_rows.append(row)
 
-    add_recent_damage(kept, kept_rows, args.damage)
+    add_damage_numbers(kept, kept_rows, args.damage)
 
     output = []
     for phase, _, _ in PHASES:

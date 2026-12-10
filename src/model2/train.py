@@ -1,160 +1,123 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
 
-"""Train Model 2's item model: LightGBM (gradient-boosted trees) predicting
-how much better or worse a purchase went than the baseline expected, i.e.
-impact - baseline (run train_baseline.py first). The baseline already
-explains the situation, so these trees have to learn what the item adds.
-Each new tree corrects the mistakes of the trees so far. The test error
-(RMSE) is measured after every tree, and training stops once it hasn't
-improved for --patience trees; the best number of trees is kept.
+"""Train Model 2: how much does an item help in the next 2 minutes?
 
---grouped only lets a tree combine the item's columns with ONE situation
-group (e.g. item x enemy_threat), see features.py for the groups.
+1. The baselines guess how the 2 minutes will go without knowing the item,
+   since a player who is far ahead does well whatever they buy.
+2. The item model learns the rest: how much better or worse it really went.
 
-With --all-data it trains the final model on train + test with exactly
---trees trees (there is no test set left to measure on).
+Saves results/model2/v3/model.txt for the website,
+and a version that never saw the test matches for evaluate.py.
 
-Saves results/model2/v2/<name>/model.txt (the trees) and params.json.
-
-Examples:
-    uv run python src/model2/train.py --leaves 63 --lr 0.05 --name try_1
-    uv run python src/model2/train.py --leaves 63 --lr 0.05 --trees 800 --all-data --name final
+Example:
+    uv run python src/model2/train.py
 """
-import argparse
 import json
-import time
 
 import lightgbm as lgb
 import numpy as np
 from scipy import sparse
 
 from data_retrieval.common import DATA_DIR, ROOT_DIR
+from model2.build_outcomes import FORM_COLUMNS
+from model2.features import column_group, column_names
 
 TRAINING_DIR = DATA_DIR / "training"
-RESULTS_DIR = ROOT_DIR / "results" / "model2" / "v2"
+MODEL_PATH = ROOT_DIR / "results" / "model2" / "v3" / "model.txt"
+
+SETTINGS = {"num_leaves": 63, "max_bin": 63, "bagging_fraction": 0.8, "bagging_freq": 1,
+            "seed": 0, "verbose": -1}
+BASELINE_SETTINGS = SETTINGS | {"learning_rate": 0.1, "min_data_in_leaf": 500,
+                                "feature_fraction": 0.5}
+ITEM_SETTINGS = SETTINGS | {"learning_rate": 0.05, "min_data_in_leaf": 1000,
+                            "feature_fraction": 0.8, "objective": "regression"}
+MAX_TREES = {"attack": 500, "defence": 300, "won": 300}
+ITEM_TREES = 392  # where the test error stopped improving
 
 
-def parse_args():
-    parser = argparse.ArgumentParser(description="Train Model 2.")
-    parser.add_argument("--name", required=True, help="folder name in results/model2/")
-    parser.add_argument("--leaves", type=int, default=63, help="max leaves per tree")
-    parser.add_argument("--lr", type=float, default=0.1,
-                        help="learning rate: how much each tree's correction counts")
-    parser.add_argument("--min-leaf-rows", type=int, default=200,
-                        help="fewest purchases in a leaf (bigger = less noise)")
-    parser.add_argument("--max-trees", type=int, default=3000)
-    parser.add_argument("--patience", type=int, default=50,
-                        help="trees without a lower test error before stopping")
-    parser.add_argument("--grouped", action="store_true",
-                        help="each tree: item columns + one situation group only")
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--all-data", action="store_true",
-                        help="final model: train on train + test")
-    parser.add_argument("--trees", type=int, help="number of trees with --all-data")
-    args = parser.parse_args()
-    if args.all_data and args.trees is None:
-        parser.error("--all-data needs --trees (the best number from the experiments)")
-    return args
+def load_records(split):
+    """One split's input matrix and its other arrays."""
+    file = dict(np.load(TRAINING_DIR / f"model_2_{split}.npz"))
+    inputs = sparse.csr_matrix((file.pop("data"), file.pop("indices"), file.pop("indptr")),
+                               shape=file.pop("shape"))
+    return inputs, file
 
 
-def load_split(split):
-    """One split's inputs (sparse matrix), impact labels and match ids."""
-    file = np.load(TRAINING_DIR / f"model_2_{split}.npz")
-    inputs = sparse.csr_matrix((file["data"], file["indices"], file["indptr"]),
-                               shape=tuple(file["shape"]))
-    return inputs, file["label"], file["match_id"]
+def split_in_half(match_ids):
+    """0 or 1 for each row; all rows of a match get the same."""
+    matches = np.unique(match_ids)
+    half = np.random.default_rng(0).permutation(len(matches)) % 2
+    return half[np.searchsorted(matches, match_ids)]
 
 
-def load_records(splits):
-    """Inputs, impact - baseline (the target) and the baseline, of one or
-    more splits."""
-    inputs, impact, baseline = [], [], []
-    for split in splits:
-        split_inputs, split_impact, _ = load_split(split)
-        inputs.append(split_inputs)
-        impact.append(split_impact)
-        baseline.append(np.load(TRAINING_DIR / f"model_2_baseline_{split}.npy"))
-    impact, baseline = np.concatenate(impact), np.concatenate(baseline)
-    return sparse.vstack(inputs, format="csr"), impact - baseline, baseline
+def train_baselines(train, test, names):
+    """Predict attack, defence and won from the situation. Returns what is
+    left over (real - predicted) for the train and the test rows."""
+    situation = [i for i, name in enumerate(names) if column_group(name) != "item"]
+    inputs, test_inputs = (sparse.hstack([matrix[:, situation], sparse.csr_matrix(rows["form"])],
+                                         format="csr") for matrix, rows in [train, test])
+    half = split_in_half(train[1]["match_id"])
+    # The other half is for evaluate.py
+    stop_on = split_in_half(test[1]["match_id"]) == 0
+
+    def dataset(matrix, reference=None):
+        return lgb.Dataset(matrix, np.zeros(matrix.shape[0]), reference=reference,
+                           feature_name=[names[i] for i in situation] + FORM_COLUMNS,
+                           categorical_feature=["hero"], params=BASELINE_SETTINGS).construct()
+
+    first = dataset(inputs[half == 0])
+    halves = [first, dataset(inputs[half == 1], first)]
+    stopping = dataset(test_inputs[stop_on], first)
+
+    train_left, test_left = {}, {}
+    for target, max_trees in MAX_TREES.items():
+        labels, test_labels = (rows[target].astype(np.float32) for _, rows in [train, test])
+        stopping.set_label(test_labels[stop_on])
+        predicted, test_predicted = np.zeros_like(labels), np.zeros_like(test_labels)
+        for i in range(2):
+            halves[i].set_label(labels[half == i])
+            objective = "binary" if target == "won" else "regression"
+            model = lgb.train(BASELINE_SETTINGS | {"objective": objective}, halves[i], max_trees,
+                              valid_sets=[stopping],
+                              callbacks=[lgb.early_stopping(20, verbose=False)])
+            predicted[half != i] = model.predict(inputs[half != i])
+            test_predicted += model.predict(test_inputs) / 2
+            print(f"{target} baseline {i + 1}/2: {model.best_iteration} trees", flush=True)
+        train_left[target] = labels - predicted
+        test_left[target] = test_labels - test_predicted
+    return train_left, test_left
 
 
-def grouped_constraints(groups):
-    """Column indexes each tree may combine: the item's + one other group's."""
+def train_item_model(inputs, labels, names):
+    """Each branch of a tree combines the item with ONE group of inputs (e.g.
+    your build), so every group's effect can be explained on its own."""
+    used = [i for i, name in enumerate(names) if column_group(name)]
+    groups = [column_group(names[i]) for i in used]
     item = [i for i, group in enumerate(groups) if group == "item"]
-    return [item + [i for i, g in enumerate(groups) if g == group]
-            for group in dict.fromkeys(groups) if group != "item"]
-
-
-def lightgbm_settings(args, constraints=None):
-    settings = {
-        "objective": "regression",  # predict a number (the impact score)
-        "metric": ["rmse", "l1"],  # root mean squared error (decides), mean absolute error
-        "learning_rate": args.lr,
-        "num_leaves": args.leaves,
-        "min_data_in_leaf": args.min_leaf_rows,
-        # Each tree sees a random 80% of the rows and of the columns: this
-        # keeps trees from all copying each other, and the seed decides which
-        "bagging_fraction": 0.8,
-        "bagging_freq": 1,
-        "feature_fraction": 0.8,
-        "seed": args.seed,
-        "verbose": -1,
-    }
-    if constraints:
-        settings["interaction_constraints"] = constraints
-    return settings
+    allowed = [item + [i for i, other in enumerate(groups) if other == group]
+               for group in dict.fromkeys(groups) if group != "item"]
+    dataset = lgb.Dataset(inputs[:, used], labels, feature_name=[names[i] for i in used],
+                          categorical_feature=["hero", "item"])
+    return lgb.train(ITEM_SETTINGS | {"interaction_constraints": allowed}, dataset, ITEM_TREES)
 
 
 def main():
-    args = parse_args()
-    columns = json.loads((TRAINING_DIR / "model_2_columns.json").read_text())
+    names = column_names(json.loads((TRAINING_DIR / "lookups.json").read_text()))
+    train, test = load_records("train"), load_records("test")
+    left, test_left = train_baselines(train, test, names)
+    fights, test_fights = left["attack"] + \
+        left["defence"], test_left["attack"] + test_left["defence"]
+    np.savez(TRAINING_DIR / "model_2_leftovers.npz", fights=test_fights, won=test_left["won"])
 
-    print("Loading records...")
-    inputs, labels, _ = load_records(["train", "test"] if args.all_data else ["train"])
-    train = lgb.Dataset(inputs, labels, feature_name=columns["columns"],
-                        categorical_feature=columns["categorical"])
-    print(f"Training {args.leaves} leaves with lr {args.lr}"
-          f"{' (grouped)' if args.grouped else ''} on {len(labels):,} purchases")
-    constraints = grouped_constraints(columns["groups"]) if args.grouped else None
+    print("Item model for evaluate.py...", flush=True)
+    train_item_model(train[0], fights, names).save_model(TRAINING_DIR / "model_2_eval.txt")
 
-    history, valid_sets, callbacks = {}, [], [lgb.log_evaluation(50)]
-    if not args.all_data:
-        test_inputs, test_labels, test_baseline = load_records(["test"])
-        valid_sets = [lgb.Dataset(test_inputs, test_labels, reference=train)]
-        callbacks += [lgb.early_stopping(args.patience, first_metric_only=True),
-                      lgb.record_evaluation(history)]
-
-    start = time.time()
-    booster = lgb.train(lightgbm_settings(args, constraints), train,
-                        num_boost_round=args.trees if args.all_data else args.max_trees,
-                        valid_sets=valid_sets, valid_names=["test"][:len(valid_sets)],
-                        callbacks=callbacks)
-    minutes = (time.time() - start) / 60
-
-    if args.all_data:
-        best = {"trees": args.trees}
-    else:
-        trees = booster.best_iteration
-        rmse = history["test"]["rmse"][trees - 1]
-        # Baseline + this model predicting the impact itself (v1 had R² 0.160)
-        impact = test_labels + test_baseline
-        predicted = test_baseline + booster.predict(test_inputs, num_iteration=trees)
-        best = {"trees": trees, "rmse": rmse, "mae": history["test"]["l1"][trees - 1],
-                # share of the leftover's variation the model explains (0 = none, 1 = all)
-                "r2": 1 - rmse ** 2 / float(np.var(test_labels)),
-                "impact_r2": 1 - float(np.mean((impact - predicted) ** 2) / np.var(impact))}
-        print(f"Best: {trees} trees, test RMSE {rmse:.4f}, MAE {best['mae']:.4f}, "
-              f"R² {best['r2']:.4f} (with the baseline: impact R² {best['impact_r2']:.4f}) "
-              f"({minutes:.1f} min)")
-
-    run_dir = RESULTS_DIR / args.name
-    run_dir.mkdir(parents=True, exist_ok=True)
-    booster.save_model(run_dir / "model.txt", num_iteration=best["trees"])
-    # params.json last: sweep.py takes it as the sign the run finished
-    params = {"settings": vars(args), "best": best, "minutes": round(minutes, 1),
-              "history": history.get("test", {})}
-    (run_dir / "params.json").write_text(json.dumps(params))
-    print(f"Saved to {run_dir}")
+    print("Item model for the website...", flush=True)
+    everything = sparse.vstack([train[0], test[0]], format="csr")
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    train_item_model(everything, np.concatenate(
+        [fights, test_fights]), names).save_model(MODEL_PATH)
+    print(f"Saved {MODEL_PATH}")
 
 
 if __name__ == "__main__":

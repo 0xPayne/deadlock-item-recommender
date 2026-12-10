@@ -22,7 +22,7 @@ import polars as pl
 
 from data_retrieval.common import ASSETS_DIR, DATA_DIR
 from web.app import ITEM_INFO, RECENT_DAMAGE_KEYS, SHORT_LIST, model_recommendations
-from web.build_scenarios import PHASES, add_recent_damage, make_scenario, website_ids
+from web.build_scenarios import PHASES, add_damage_numbers, make_scenario, website_ids
 
 from model2.rerank import rerank
 
@@ -56,7 +56,7 @@ def find_moments(args):
             if scenario:
                 scenarios.append(scenario)
                 kept.append(row)
-    add_recent_damage(scenarios, kept, DATA_DIR / "parquet" / "damage.parquet")
+    add_damage_numbers(scenarios, kept, DATA_DIR / "parquet" / "damage.parquet")
     return scenarios
 
 

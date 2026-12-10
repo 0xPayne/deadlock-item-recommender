@@ -19,3 +19,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/data_retrieval", "src/model1", "src/model2", "src/web"]
+
+# Keep editors from wrapping short lines or moving imports (rerank.py has to
+# set a variable before importing LightGBM)
+[tool.autopep8]
+max_line_length = 110
+ignore = ["E402"]

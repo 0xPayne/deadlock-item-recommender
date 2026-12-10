@@ -1,13 +1,12 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
 
-"""Describe every item Model 1 knows in terms Model 2 can generalise from:
-slot, tier, cost, active, plus 14 yes/no tags (e.g. spirit_resist,
-anti_heal) and save them to assets/item_tags.csv.
+"""Tag every item with what it does (spirit_resist, anti_heal, ...), so Model 2
+knows which items are alike.
 
-Tags come from the stats each item shows in its shop tooltip (Deadlock API),
-e.g. Toxic Bullets shows HealAmpReceivePenaltyPercent -> anti_heal. A few
-effects only appear in the description text (e.g. Dispel Magic's purge);
-those are in EXTRA_TAGS / NOT_TAGS. Review the printed list before using it.
+The tags come from the stats in the shop tooltip (Deadlock API). A few items
+are fixed by hand in EXTRA_TAGS and NOT_TAGS.
+
+Saves assets/item_tags.csv.
 
 Example:
     uv run python src/model2/build_item_tags.py
@@ -80,9 +79,11 @@ TAGS = list(TAG_STATS)
 # Effects only in the description text, by item name
 EXTRA_TAGS = {
     "Metal Skin": ["bullet_resist"],            # "Become immune to bullets"
-    "Dispel Magic": ["cleanse"],                # "Purge all non-ultimate negative effects"
+    # "Purge all non-ultimate negative effects"
+    "Dispel Magic": ["cleanse"],
     "Divine Barrier": ["cleanse"],              # "Remove all non-stun debuffs"
-    "Indomitable": ["cleanse"],                 # next stun/silence/... is cleansed
+    # next stun/silence/... is cleansed
+    "Indomitable": ["cleanse"],
     "Cheat Death": ["cleanse"],                 # removes all non-stun debuffs
     "Magic Carpet": ["mobility"],               # flies you away
     "Warp Stone": ["mobility"],                 # teleport
@@ -91,13 +92,17 @@ EXTRA_TAGS = {
     "Refresher": ["cooldown_duration"],         # resets all cooldowns
     "Armor Piercer": ["resist_shred"],          # ignores bullet resist
     "Tankbuster": ["resist_shred"],             # ignores spirit resist
-    "Silencer": ["spirit_resist"],              # cuts the target's spirit damage
-    "Inhibitor": ["bullet_resist"],             # cuts the target's outgoing damage
+    # cuts the target's spirit damage
+    "Silencer": ["spirit_resist"],
+    # cuts the target's outgoing damage
+    "Inhibitor": ["bullet_resist"],
 }
 # Stats that are there but don't mean the tag, by item name
 NOT_TAGS = {
-    "Cheat Death": ["anti_heal"],               # reduces YOUR healing while death immune
-    "Bullet Resist Shredder": ["gun_damage"],   # a spirit item; its weapon damage is minor
+    # reduces YOUR healing while death immune
+    "Cheat Death": ["anti_heal"],
+    # a spirit item; its weapon damage is minor
+    "Bullet Resist Shredder": ["gun_damage"],
 }
 
 

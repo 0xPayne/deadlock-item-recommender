@@ -1,82 +1,76 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
 
-"""Build Model 2's training and test records (run build_impact.py first).
-One row per purchase with a full 2-minute window:
+"""Build Model 2's training and test data, one row per purchase. Run
+build_outcomes.py first.
 
-    inputs  the 343 columns of features.py: the item bought (id, slot, tier,
-            cost, tags), your hero, owned items, heroes, each team's souls
-            per slot and tag counts, the 19 numbers and the recent damage
-    label   the purchase's 2-minute impact score
+Uses the same train/test matches as Model 1. Also saves Model 1's top 10 for
+some test rows, which evaluate.py needs.
 
-The inputs are mostly zeros, so only the non-zero values are saved (sparse).
-Matches are split exactly like Model 1, so no test match trained either model.
-
-Saves data/training/model_2_{train,test}.npz and model_2_columns.json (the
-column names and each column's group, see features.py).
+Saves data/training/model_2_train.npz and model_2_test.npz.
 
 Example:
     uv run python src/model2/build_records.py
 """
-import argparse
 import json
-from pathlib import Path
 
 import numpy as np
 import polars as pl
+import torch
 from scipy import sparse
 
-from data_retrieval.common import DATA_DIR
+from data_retrieval.common import DATA_DIR, ROOT_DIR
 from model1.build_records import split_matches
-from model2.features import RECENT_COLUMNS, column_group, column_names, to_inputs
+from model1.features import encode
+from model1.model import load_model, recommend
+from model2.build_outcomes import FORM_COLUMNS, PURCHASE
+from model2.features import RECENT_COLUMNS, to_inputs
 
 TRAINING_DIR = DATA_DIR / "training"
-KEYS = ["match_id", "player_slot", "purchase_index"]
+MODEL1 = ROOT_DIR / "results" / "mlp_1024-1024-512_lr0.0003_seed0" / \
+    "model.pt"  # train matches only
+SAMPLE_ROWS = 500_000
 CHUNK_ROWS = 250_000  # encoded a chunk at a time to keep memory down
 
 
-def parse_args():
-    parser = argparse.ArgumentParser(description="Build Model 2's records.")
-    parser.add_argument("--purchases", type=Path,
-                        default=DATA_DIR / "processed" / "purchases.parquet")
-    parser.add_argument("--impact", type=Path, default=DATA_DIR / "processed" / "impact.parquet")
-    return parser.parse_args()
-
-
-def build_split(rows, lookups):
-    chunks = [to_inputs(rows.slice(start, CHUNK_ROWS), lookups)
-              for start in range(0, rows.height, CHUNK_ROWS)]
+def make_records(rows, lookups):
+    chunks = [to_inputs(chunk, lookups) for chunk in rows.iter_slices(CHUNK_ROWS)]
     inputs = sparse.vstack(chunks, format="csr")
     return {"data": inputs.data, "indices": inputs.indices, "indptr": inputs.indptr,
-            "shape": np.array(inputs.shape),
-            "label": rows["impact"].to_numpy().astype(np.float32),
-            "match_id": rows["match_id"].to_numpy()}
+            "shape": inputs.shape,
+            "form": rows.select(FORM_COLUMNS).to_numpy().astype(np.float32),
+            **{name: rows[name].to_numpy() for name in ["attack", "defence", "won", "match_id"]}}
+
+
+def model1_top10(rows, lookups):
+    """Model 1's 10 best items for each row, as item indexes."""
+    model, _ = load_model(MODEL1)
+    top = []
+    for chunk in rows.iter_slices(100_000):
+        arrays = encode(chunk, lookups)
+        _, items = recommend(model, torch.from_numpy(arrays["flags"]),
+                             torch.from_numpy(arrays["numbers"]),
+                             torch.from_numpy(arrays["blocked"]).bool(), k=10)
+        top.append(items.numpy())
+    return np.concatenate(top)
 
 
 def main():
-    args = parse_args()
     lookups = json.loads((TRAINING_DIR / "lookups.json").read_text())
-    purchases = pl.read_parquet(args.purchases)
+    purchases = pl.read_parquet(DATA_DIR / "processed" / "purchases.parquet")
+    outcomes = pl.read_parquet(DATA_DIR / "processed" / "outcomes.parquet",
+                               columns=PURCHASE + FORM_COLUMNS + RECENT_COLUMNS
+                               + ["attack", "defence"])
 
-    # Model 1's split, from all cleaned purchases with the same seed
-    _, test_rows = split_matches(purchases, lookups["test_share"], lookups["seed"])
-    is_test = pl.col("match_id").is_in(test_rows["match_id"].unique().implode())
-
-    impact = pl.read_parquet(args.impact, columns=KEYS + ["impact"] + RECENT_COLUMNS)
-    # Only purchases with a full window. Sorted, since joins don't keep the
-    # order: outcomes.parquet has the same order, so labels line up by row
-    rows = purchases.join(impact, on=KEYS).sort(KEYS)
-
-    for name, split in [("train", rows.filter(~is_test)), ("test", rows.filter(is_test))]:
-        arrays = build_split(split, lookups)
-        np.savez(TRAINING_DIR / f"model_2_{name}.npz", **arrays)
-        print(f"{name}: {split['match_id'].n_unique():,} matches, {split.height:,} purchases, "
-              f"{len(arrays['data']) / split.height:.0f} non-zero inputs per row")
-
-    names = column_names(lookups)
-    columns = {"columns": names, "groups": [column_group(name) for name in names],
-               "categorical": ["hero", "item"]}
-    (TRAINING_DIR / "model_2_columns.json").write_text(json.dumps(columns, indent=1))
-    print(f"Saved to {TRAINING_DIR}")
+    for name, rows in zip(["train", "test"],
+                          split_matches(purchases, lookups["test_share"], lookups["seed"])):
+        rows = rows.join(outcomes, on=PURCHASE).sort(PURCHASE)
+        records = make_records(rows, lookups)
+        if name == "test":
+            sample = np.random.default_rng(0).choice(rows.height, SAMPLE_ROWS, replace=False)
+            records["sample"] = np.sort(sample)
+            records["top10"] = model1_top10(rows[records["sample"]], lookups)
+        np.savez(TRAINING_DIR / f"model_2_{name}.npz", **records)
+        print(f"{name}: {rows['match_id'].n_unique():,} matches, {rows.height:,} purchases")
 
 
 if __name__ == "__main__":

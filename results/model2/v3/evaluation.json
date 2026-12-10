@@ -1,0 +1,74 @@
+{
+ "purchases": 250689,
+ "lists changed": 0.039168052846355446,
+ "new first item": 0.00371376486403472,
+ "bought item is first": 0.5787569458572175,
+ "bought item in top 5": 0.8858545847643894,
+ "moves: up vs passed": {
+  "fights": [
+   0.3069400191307068,
+   0.23148166960135566
+  ],
+  "win points": [
+   -0.875789225101471,
+   5.544806551970123
+  ]
+ },
+ "ranking: 1-3 vs 8-10": {
+  "fights": [
+   0.15409964323043823,
+   0.01935194305213529
+  ],
+  "win points": [
+   0.8920618295669556,
+   0.5084626979444666
+  ]
+ },
+ "Model 1 top 1 vs not": {
+  "fights": [
+   0.03490200638771057,
+   0.014210168403317252
+  ],
+  "win points": [
+   0.6086989641189575,
+   0.43523632354808695
+  ]
+ },
+ "Model 1 top 5 vs not": {
+  "fights": [
+   0.06958764791488647,
+   0.021813562472732216
+  ],
+  "win points": [
+   1.3938335180282593,
+   0.6233088155619161
+  ]
+ },
+ "reranked top 1 vs not": {
+  "fights": [
+   0.03604163974523544,
+   0.014192193109937528
+  ],
+  "win points": [
+   0.6134130954742432,
+   0.4341799127214572
+  ]
+ },
+ "reranked top 5 vs not": {
+  "fights": [
+   0.06987074762582779,
+   0.02186410495149953
+  ],
+  "win points": [
+   1.3858778476715088,
+   0.6229593917064908
+  ]
+ },
+ "reasons": {
+  "It's strongest in lane, so get it now.": 0.584966466335685,
+  "You're building gun, and this adds to it.": 0.1967598641233342,
+  "You're building spirit, and this adds to it.": 0.18386900095810468,
+  "It goes well with": 0.017942687919170804,
+  "They're buying resists, and this cuts through them.": 0.01646198066370525
+ }
+}
