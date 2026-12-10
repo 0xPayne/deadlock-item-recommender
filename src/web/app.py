@@ -23,7 +23,7 @@ SLOTS = [("weapon", "Weapon"), ("vitality", "Vitality"), ("spirit", "Spirit")]
 TIERS = [(1, "I"), (2, "II"), (3, "III"), (4, "IV")]
 TEAM_SIZE = 6
 MAX_ITEMS = 16  # 4 per slot type + 4 flex
-NUM_RECOMMENDATIONS = 5
+NUM_RECOMMENDATIONS = 10
 
 model, lookups = load_model(ROOT_DIR / "results" / "final" / "model.pt")
 KNOWN_HEROES = set(lookups["hero_ids"])

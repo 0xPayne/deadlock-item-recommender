@@ -21,8 +21,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
             <div>
                 <p class="eyebrow">CPSC 371 Clanker Spankers</p>
                 <h1>Deadlock Item Recommender</h1>
-                <p class="lede">Pick twelve heroes, stock each one's items, set the match state, then ask for the next
-                    buy.</p>
+                <p class="lede">Recommends the next item a player should buy, based on their hero, current items and the match state.</p>
             </div>
             <div class="actions">
                 <button type="button" class="btn" id="clear">Clear</button>
@@ -87,7 +86,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                         <button type="button" class="tab is-active" role="tab" data-tab="heroes">Hero select</button>
                         <button type="button" class="tab" role="tab" data-tab="items">Item shop</button>
                     </div>
-                    <p class="editing">Editing <span class="editing-slot" id="editing-slot">You</span> · <strong
+                    <p class="editing">Editing <span class="editing-slot" id="editing-slot">You</span> <strong
                             id="editing-name">no hero yet</strong></p>
                 </div>
 
@@ -122,7 +121,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                 <div class="tab-panel" data-panel="items" hidden>
                     <div class="build">
                         <div class="build-head">
-                            <p class="eyebrow">Build · <span id="build-count">0</span> / {{ max_items }}</p>
+                            <p class="eyebrow">Build <span id="build-count">0</span> / {{ max_items }}</p>
                             <p class="hint">Click to add or remove. Parts of an owned item are greyed out; the model
                                 never suggests them.</p>
                         </div>
@@ -136,12 +135,12 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                             <h3 class="shop-title">{{ column.title }}</h3>
                             {% for tier in column.tiers if tier["items"] %}
                             <div class="tier">
-                                <p class="tier-label">Tier {{ tier.numeral }} · {{ "{:,}".format(tier.cost) }} souls</p>
+                                <p class="tier-label">Tier {{ tier.numeral }}, {{ "{:,}".format(tier.cost) }} souls</p>
                                 <div class="tier-items">
                                     {% for item in tier["items"] %}
                                     <button type="button" class="item-tile" data-item-id="{{ item.item_id }}"
                                         data-name="{{ item.name | lower }}"
-                                        title="{{ item.name }} · {{ '{:,}'.format(item.cost) }} souls{% if item.is_active %} · active{% endif %}">
+                                        title="{{ item.name }}, {{ '{:,}'.format(item.cost) }} souls{% if item.is_active %}, active{% endif %}">
                                         <img src="{{ url_for('static', filename='images/items/' ~ item.item_id ~ '.webp') }}"
                                             alt="" loading="lazy">
                                         <span>{{ item.name }}</span>
@@ -160,7 +159,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                 <form class="panel match-state" id="match-state" aria-label="Match state">
                     <div class="panel-head">
                         <h2>Match state</h2>
-                        <p class="eyebrow">You · <span id="you-name">no hero yet</span></p>
+                        <p class="eyebrow">You: <span id="you-name">no hero yet</span></p>
                     </div>
 
                     <div class="field-grid">
@@ -188,13 +187,13 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                     </div>
 
                     <div class="vitals">
-                        <label class="field field-range"><span>Health · <output id="health-out">100</output>%</span>
+                        <label class="field field-range"><span>Health: <output id="health-out">100</output>%</span>
                             <input type="range" name="health" min="0" max="100" value="100"></label>
                         <label class="toggle"><input type="checkbox" name="alive" checked><span>Alive</span></label>
                     </div>
 
                     <fieldset class="abilities">
-                        <legend class="section-title">Abilities <span class="hint">0 locked · 1 unlocked · 2–4
+                        <legend class="section-title">Abilities <span class="hint">0 locked, 1 unlocked, 2–4
                                 upgrades</span></legend>
                         {% for n in range(1, 5) %}
                         <div class="ability">
@@ -239,6 +238,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                 <section class="panel" id="recommendations" aria-label="Next buy">
                     <p class="eyebrow">Next buy</p>
                     <ol class="recs" id="recs"></ol>
+                    <button type = "button" class = "btn" id = "recs-toggle" hidden>Show More +</button>
                     <p class="hint" id="recs-empty">Pick your hero, then press Recommend.</p>
                     {# Shown while a real scenario is loaded and unchanged #}
                     <p class="scenario-note" id="scenario-note" hidden></p>
@@ -259,7 +259,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
             </aside>
         </div>
 
-        <footer class="colophon">Heroes, items and abilities from assets/*.csv · portraits and icons from the Deadlock
+        <footer class="colophon">Heroes, items and abilities from assets/*.csv, portraits and icons from the Deadlock
             API</footer>
     </div>
 

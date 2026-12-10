@@ -3,7 +3,7 @@
   "id": "early-1",
   "phase": "early",
   "match_id": 137205013,
-  "label": "2:26 \u00b7 Apollo \u00b7 1,925 net worth",
+  "label": "2:26 Apollo (1,925 net worth)",
   "slots": [
    {
     "hero_id": 77,
@@ -114,7 +114,7 @@
   "id": "early-2",
   "phase": "early",
   "match_id": 139102421,
-  "label": "2:33 \u00b7 Grey Talon \u00b7 1,996 net worth",
+  "label": "2:33 Grey Talon (1,996 net worth)",
   "slots": [
    {
     "hero_id": 17,
@@ -225,7 +225,7 @@
   "id": "early-3",
   "phase": "early",
   "match_id": 139756810,
-  "label": "4:00 \u00b7 Billy \u00b7 2,570 net worth",
+  "label": "4:00 Billy (2,570 net worth)",
   "slots": [
    {
     "hero_id": 72,
@@ -346,7 +346,7 @@
   "id": "early-4",
   "phase": "early",
   "match_id": 142917052,
-  "label": "4:52 \u00b7 Lash \u00b7 4,046 net worth",
+  "label": "4:52 Lash (4,046 net worth)",
   "slots": [
    {
     "hero_id": 31,
@@ -472,7 +472,7 @@
   "id": "early-5",
   "phase": "early",
   "match_id": 146643736,
-  "label": "5:56 \u00b7 Paradox \u00b7 4,180 net worth",
+  "label": "5:56 Paradox (4,180 net worth)",
   "slots": [
    {
     "hero_id": 10,
@@ -600,7 +600,7 @@
   "id": "early-6",
   "phase": "early",
   "match_id": 147475502,
-  "label": "6:26 \u00b7 Drifter \u00b7 4,887 net worth",
+  "label": "6:26 Drifter (4,887 net worth)",
   "slots": [
    {
     "hero_id": 64,
@@ -740,7 +740,7 @@
   "id": "early-7",
   "phase": "early",
   "match_id": 145933578,
-  "label": "6:49 \u00b7 Rat King \u00b7 5,641 net worth",
+  "label": "6:49 Rat King (5,641 net worth)",
   "slots": [
    {
     "hero_id": 84,
@@ -880,7 +880,7 @@
   "id": "early-8",
   "phase": "early",
   "match_id": 143650428,
-  "label": "7:27 \u00b7 Haze \u00b7 5,343 net worth",
+  "label": "7:27 Haze (5,343 net worth)",
   "slots": [
    {
     "hero_id": 13,
@@ -1018,7 +1018,7 @@
   "id": "early-9",
   "phase": "early",
   "match_id": 139846322,
-  "label": "7:35 \u00b7 Pocket \u00b7 9,070 net worth",
+  "label": "7:35 Pocket (9,070 net worth)",
   "slots": [
    {
     "hero_id": 50,
@@ -1165,7 +1165,7 @@
   "id": "early-10",
   "phase": "early",
   "match_id": 139933928,
-  "label": "9:32 \u00b7 Wraith \u00b7 10,661 net worth",
+  "label": "9:32 Wraith (10,661 net worth)",
   "slots": [
    {
     "hero_id": 7,
@@ -1315,7 +1315,7 @@
   "id": "mid-1",
   "phase": "mid",
   "match_id": 141463021,
-  "label": "10:12 \u00b7 Drifter \u00b7 13,224 net worth",
+  "label": "10:12 Drifter (13,224 net worth)",
   "slots": [
    {
     "hero_id": 64,
@@ -1475,7 +1475,7 @@
   "id": "mid-2",
   "phase": "mid",
   "match_id": 137110351,
-  "label": "11:10 \u00b7 Victor \u00b7 11,438 net worth",
+  "label": "11:10 Victor (11,438 net worth)",
   "slots": [
    {
     "hero_id": 66,
@@ -1635,7 +1635,7 @@
   "id": "mid-3",
   "phase": "mid",
   "match_id": 147382246,
-  "label": "11:26 \u00b7 Rat King \u00b7 12,141 net worth",
+  "label": "11:26 Rat King (12,141 net worth)",
   "slots": [
    {
     "hero_id": 84,
@@ -1796,7 +1796,7 @@
   "id": "mid-4",
   "phase": "mid",
   "match_id": 140275646,
-  "label": "11:56 \u00b7 Nurse Harrow \u00b7 8,611 net worth",
+  "label": "11:56 Nurse Harrow (8,611 net worth)",
   "slots": [
    {
     "hero_id": 87,
@@ -1956,7 +1956,7 @@
   "id": "mid-5",
   "phase": "mid",
   "match_id": 134214439,
-  "label": "12:51 \u00b7 Kelvin \u00b7 10,583 net worth",
+  "label": "12:51 Kelvin (10,583 net worth)",
   "slots": [
    {
     "hero_id": 12,
@@ -2119,7 +2119,7 @@
   "id": "mid-6",
   "phase": "mid",
   "match_id": 132180296,
-  "label": "13:22 \u00b7 Billy \u00b7 13,058 net worth",
+  "label": "13:22 Billy (13,058 net worth)",
   "slots": [
    {
     "hero_id": 72,
@@ -2294,7 +2294,7 @@
   "id": "mid-7",
   "phase": "mid",
   "match_id": 145030736,
-  "label": "17:04 \u00b7 Celeste \u00b7 14,376 net worth",
+  "label": "17:04 Celeste (14,376 net worth)",
   "slots": [
    {
     "hero_id": 81,
@@ -2478,7 +2478,7 @@
   "id": "mid-8",
   "phase": "mid",
   "match_id": 138514630,
-  "label": "19:53 \u00b7 Viscous \u00b7 24,454 net worth",
+  "label": "19:53 Viscous (24,454 net worth)",
   "slots": [
    {
     "hero_id": 35,
@@ -2676,7 +2676,7 @@
   "id": "mid-9",
   "phase": "mid",
   "match_id": 135001152,
-  "label": "20:38 \u00b7 Wraith \u00b7 26,884 net worth",
+  "label": "20:38 Wraith (26,884 net worth)",
   "slots": [
    {
     "hero_id": 7,
@@ -2881,7 +2881,7 @@
   "id": "mid-10",
   "phase": "mid",
   "match_id": 142665874,
-  "label": "23:24 \u00b7 Paige \u00b7 23,953 net worth",
+  "label": "23:24 Paige (23,953 net worth)",
   "slots": [
    {
     "hero_id": 67,
@@ -3080,7 +3080,7 @@
   "id": "late-1",
   "phase": "late",
   "match_id": 144294124,
-  "label": "25:00 \u00b7 Holliday \u00b7 22,658 net worth",
+  "label": "25:00 Holliday (22,658 net worth)",
   "slots": [
    {
     "hero_id": 14,
@@ -3285,7 +3285,7 @@
   "id": "late-2",
   "phase": "late",
   "match_id": 147001536,
-  "label": "25:43 \u00b7 Infernus \u00b7 31,063 net worth",
+  "label": "25:43 Infernus (31,063 net worth)",
   "slots": [
    {
     "hero_id": 1,
@@ -3496,7 +3496,7 @@
   "id": "late-3",
   "phase": "late",
   "match_id": 140075642,
-  "label": "25:50 \u00b7 Yamato \u00b7 23,746 net worth",
+  "label": "25:50 Yamato (23,746 net worth)",
   "slots": [
    {
     "hero_id": 27,
@@ -3709,7 +3709,7 @@
   "id": "late-4",
   "phase": "late",
   "match_id": 140100188,
-  "label": "26:28 \u00b7 Nurse Harrow \u00b7 23,236 net worth",
+  "label": "26:28 Nurse Harrow (23,236 net worth)",
   "slots": [
    {
     "hero_id": 87,
@@ -3922,7 +3922,7 @@
   "id": "late-5",
   "phase": "late",
   "match_id": 143564710,
-  "label": "26:33 \u00b7 Grey Talon \u00b7 25,306 net worth",
+  "label": "26:33 Grey Talon (25,306 net worth)",
   "slots": [
    {
     "hero_id": 17,
@@ -4137,7 +4137,7 @@
   "id": "late-6",
   "phase": "late",
   "match_id": 138576277,
-  "label": "26:33 \u00b7 Lash \u00b7 24,167 net worth",
+  "label": "26:33 Lash (24,167 net worth)",
   "slots": [
    {
     "hero_id": 31,
@@ -4352,7 +4352,7 @@
   "id": "late-7",
   "phase": "late",
   "match_id": 139497874,
-  "label": "29:41 \u00b7 Bebop \u00b7 27,458 net worth",
+  "label": "29:41 Bebop (27,458 net worth)",
   "slots": [
    {
     "hero_id": 15,
@@ -4572,7 +4572,7 @@
   "id": "late-8",
   "phase": "late",
   "match_id": 138365119,
-  "label": "31:08 \u00b7 Lady Geist \u00b7 41,918 net worth",
+  "label": "31:08 Lady Geist (41,918 net worth)",
   "slots": [
    {
     "hero_id": 4,
@@ -4782,7 +4782,7 @@
   "id": "late-9",
   "phase": "late",
   "match_id": 136358321,
-  "label": "31:35 \u00b7 Warden \u00b7 28,548 net worth",
+  "label": "31:35 Warden (28,548 net worth)",
   "slots": [
    {
     "hero_id": 25,
@@ -5005,7 +5005,7 @@
   "id": "late-10",
   "phase": "late",
   "match_id": 139737445,
-  "label": "32:21 \u00b7 Graves \u00b7 41,040 net worth",
+  "label": "32:21 Graves (41,040 net worth)",
   "slots": [
    {
     "hero_id": 76,

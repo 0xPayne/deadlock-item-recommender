@@ -233,7 +233,7 @@ function renderBuild() {
         button.type = "button";
         button.className = "build-item";
         button.dataset.itemId = itemId;
-        button.title = `${item.name} · ${formatNumber(item.cost)} souls (click to remove)`;
+        button.title = `${item.name}, ${formatNumber(item.cost)} souls (click to remove)`;
         button.setAttribute("aria-label", `Remove ${item.name}`);
         button.style.borderColor = SLOT_COLORS[item.slot];
         const image = document.createElement("img");
@@ -350,6 +350,24 @@ function applyFilters() {
 const recsList = document.getElementById("recs");
 const recsHint = document.getElementById("recs-empty");
 const recommendButton = form.querySelector('button[type="submit"]');
+const recsToggle = document.getElementById("recs-toggle");
+const SHORT_LIST = 5;
+let showAllRecs = false;
+
+function updateRecsToggle() {
+    const rows = [...recsList.children];
+    rows.forEach((row, index) => {
+        row.hidden = !showAllRecs && index >= SHORT_LIST;
+    });
+    recsToggle.hidden = rows.length <= SHORT_LIST;
+    recsToggle.textContent = showAllRecs ? "Show Less −" : "Show More +";
+    recsToggle.setAttribute("aria-expanded", showAllRecs);
+}
+
+recsToggle.addEventListener("click", () => {
+    showAllRecs = !showAllRecs;
+    updateRecsToggle();
+});
 
 function recommendationHint() {
     return checklistComplete()
@@ -359,12 +377,14 @@ function recommendationHint() {
 
 function clearRecommendations() {
     recsList.replaceChildren();
+    updateRecsToggle();
     recsHint.hidden = false;
     recsHint.textContent = recommendationHint();
 }
 
 function showRecommendations(recommendations) {
     recsList.replaceChildren();
+    showAllRecs = false;
     const top = Math.max(...recommendations.map((rec) => rec.score), 0) || 1;
     recommendations.forEach((rec) => {
         // The API sends names; look the item up for its icon and cost
@@ -399,7 +419,7 @@ function showRecommendations(recommendations) {
         cost.className = "rec-cost";
         const souls = rec.cost ?? item?.cost;
         cost.textContent = [souls ? `${formatNumber(souls)} souls` : "", `${Math.round(rec.score * 100)}%`]
-            .filter(Boolean).join(" · ");
+            .filter(Boolean).join(", ");
         head.append(name, cost);
         const bar = document.createElement("div");
         bar.className = "rec-bar";
@@ -410,12 +430,14 @@ function showRecommendations(recommendations) {
         row.append(body);
         recsList.append(row);
     });
+    updateRecsToggle();
     recsHint.hidden = recommendations.length > 0;
     recsHint.textContent = "No recommendations came back.";
 }
 
 function showRecommendationError(message) {
     recsList.replaceChildren();
+    updateRecsToggle();
     recsHint.hidden = false;
     recsHint.textContent = message;
 }

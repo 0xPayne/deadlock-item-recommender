@@ -106,8 +106,8 @@ def make_scenario(row, match_rows, hero_names, shop_items):
     minutes, seconds = divmod(round(row["game_time"]), 60)
     return {
         "match_id": row["match_id"],
-        "label": f"{minutes}:{seconds:02d} · {hero_names[row['hero_id']]}"
-                 f" · {row['net_worth']:,} net worth",
+        "label": f"{minutes}:{seconds:02d} {hero_names[row['hero_id']]}"
+                 f" ({row['net_worth']:,} net worth)",
         "slots": [{"hero_id": hero, "items": build} for hero, build in zip(hero_ids, builds)],
         "numbers": {
             "game_minutes": round(row["game_time"] / 60, 4),
