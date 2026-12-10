@@ -288,6 +288,10 @@ const NUMBER_FIELDS = [
     ["team_objectives_alive"], ["enemy_objectives_alive"],
 ];
 
+// Damage in the last 2 minutes (for Model 2); also required
+const RECENT_FIELDS = ["recent_gun_taken", "recent_spirit_taken", "recent_melee_taken",
+    "recent_damage_dealt"];
+
 // Each checklist row: [done?, detail text]
 function checklist() {
     const you = heroesById.get(state.slots[0].heroId);
@@ -295,6 +299,7 @@ function checklist() {
     const enemies = state.slots.slice(TEAM_SIZE);
     const itemCount = (slots) => slots.reduce((total, slot) => total + slot.items.length, 0);
     const numbersSet = NUMBER_FIELDS.filter((names) => names.every((name) => fieldValue(name) !== "")).length;
+    const recentSet = RECENT_FIELDS.filter((name) => fieldValue(name) !== "").length;
 
     return {
         hero: [Boolean(you), you ? you.name : "—"],
@@ -304,6 +309,7 @@ function checklist() {
         ally_items: [true, `${itemCount(allies)} total`],
         enemy_items: [true, `${itemCount(enemies)} total`],
         numbers: [numbersSet === NUMBER_FIELDS.length, `${numbersSet} / ${NUMBER_FIELDS.length}`],
+        recent: [recentSet === RECENT_FIELDS.length, `${recentSet} / ${RECENT_FIELDS.length}`],
     };
 }
 
@@ -479,6 +485,10 @@ function buildRequest() {
         enemy_kills: value("enemy_kills"),
         team_objectives_alive: value("team_objectives_alive"),
         enemy_objectives_alive: value("enemy_objectives_alive"),
+        recent_gun_taken: value("recent_gun_taken"),
+        recent_spirit_taken: value("recent_spirit_taken"),
+        recent_melee_taken: value("recent_melee_taken"),
+        recent_damage_dealt: value("recent_damage_dealt"),
     };
 }
 

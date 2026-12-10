@@ -34,6 +34,9 @@ HERO_LIST_KEYS = ["ally_hero_ids", "enemy_hero_ids"]
 ITEM_LIST_KEYS = ["items", "ally_items", "enemy_items"]
 NUMBER_KEYS = [key for key in SITUATION_SCHEMA
                if key not in ["hero_id", *HERO_LIST_KEYS, *ITEM_LIST_KEYS]]
+# Damage in the last 2 minutes vs enemy heroes: required, read by Model 2 (not Model 1)
+RECENT_DAMAGE_KEYS = ["recent_gun_taken", "recent_spirit_taken", "recent_melee_taken",
+                      "recent_damage_dealt"]
 
 
 def read_csv(name):
@@ -129,7 +132,7 @@ def missing_inputs(state):
     for key in ITEM_LIST_KEYS:
         if not isinstance(state.get(key), list):
             missing.append(key)
-    for key in NUMBER_KEYS:
+    for key in NUMBER_KEYS + RECENT_DAMAGE_KEYS:
         if not isinstance(state.get(key), (int, float)) or isinstance(state.get(key), bool):
             missing.append(key)
     return missing

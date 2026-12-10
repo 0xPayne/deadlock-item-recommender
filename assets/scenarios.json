@@ -106,7 +106,11 @@
    "team_kills": 1,
    "enemy_kills": 3,
    "team_objectives_alive": 15,
-   "enemy_objectives_alive": 15
+   "enemy_objectives_alive": 15,
+   "recent_gun_taken": 231,
+   "recent_spirit_taken": 388,
+   "recent_melee_taken": 374,
+   "recent_damage_dealt": 435
   },
   "bought": 1998374645
  },
@@ -217,7 +221,11 @@
    "team_kills": 3,
    "enemy_kills": 3,
    "team_objectives_alive": 15,
-   "enemy_objectives_alive": 15
+   "enemy_objectives_alive": 15,
+   "recent_gun_taken": 275,
+   "recent_spirit_taken": 252,
+   "recent_melee_taken": 80,
+   "recent_damage_dealt": 423
   },
   "bought": 3776945997
  },
@@ -338,7 +346,11 @@
    "team_kills": 1,
    "enemy_kills": 2,
    "team_objectives_alive": 15,
-   "enemy_objectives_alive": 15
+   "enemy_objectives_alive": 15,
+   "recent_gun_taken": 225,
+   "recent_spirit_taken": 665,
+   "recent_melee_taken": 86,
+   "recent_damage_dealt": 244
   },
   "bought": 1342610602
  },
@@ -464,7 +476,11 @@
    "team_kills": 2,
    "enemy_kills": 4,
    "team_objectives_alive": 15,
-   "enemy_objectives_alive": 15
+   "enemy_objectives_alive": 15,
+   "recent_gun_taken": 787,
+   "recent_spirit_taken": 430,
+   "recent_melee_taken": 357,
+   "recent_damage_dealt": 1071
   },
   "bought": 84321454
  },
@@ -592,7 +608,11 @@
    "team_kills": 1,
    "enemy_kills": 2,
    "team_objectives_alive": 15,
-   "enemy_objectives_alive": 15
+   "enemy_objectives_alive": 15,
+   "recent_gun_taken": 389,
+   "recent_spirit_taken": 157,
+   "recent_melee_taken": 80,
+   "recent_damage_dealt": 1351
   },
   "bought": 2064029594
  },
@@ -732,7 +752,11 @@
    "team_kills": 6,
    "enemy_kills": 10,
    "team_objectives_alive": 13,
-   "enemy_objectives_alive": 15
+   "enemy_objectives_alive": 15,
+   "recent_gun_taken": 175,
+   "recent_spirit_taken": 553,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 1020
   },
   "bought": 2971868509
  },
@@ -872,7 +896,11 @@
    "team_kills": 6,
    "enemy_kills": 5,
    "team_objectives_alive": 15,
-   "enemy_objectives_alive": 13
+   "enemy_objectives_alive": 13,
+   "recent_gun_taken": 73,
+   "recent_spirit_taken": 357,
+   "recent_melee_taken": 44,
+   "recent_damage_dealt": 1704
   },
   "bought": 709540378
  },
@@ -1010,7 +1038,11 @@
    "team_kills": 6,
    "enemy_kills": 7,
    "team_objectives_alive": 14,
-   "enemy_objectives_alive": 15
+   "enemy_objectives_alive": 15,
+   "recent_gun_taken": 0,
+   "recent_spirit_taken": 0,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 0
   },
   "bought": 4104549924
  },
@@ -1157,7 +1189,11 @@
    "team_kills": 14,
    "enemy_kills": 10,
    "team_objectives_alive": 15,
-   "enemy_objectives_alive": 13
+   "enemy_objectives_alive": 13,
+   "recent_gun_taken": 136,
+   "recent_spirit_taken": 457,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 1754
   },
   "bought": 4139877411
  },
@@ -1307,7 +1343,11 @@
    "team_kills": 13,
    "enemy_kills": 11,
    "team_objectives_alive": 13,
-   "enemy_objectives_alive": 14
+   "enemy_objectives_alive": 14,
+   "recent_gun_taken": 0,
+   "recent_spirit_taken": 0,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 618
   },
   "bought": 3731635960
  },
@@ -1467,7 +1507,11 @@
    "team_kills": 22,
    "enemy_kills": 14,
    "team_objectives_alive": 14,
-   "enemy_objectives_alive": 12
+   "enemy_objectives_alive": 12,
+   "recent_gun_taken": 232,
+   "recent_spirit_taken": 1280,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 2023
   },
   "bought": 2971868509
  },
@@ -1627,7 +1671,11 @@
    "team_kills": 22,
    "enemy_kills": 12,
    "team_objectives_alive": 13,
-   "enemy_objectives_alive": 12
+   "enemy_objectives_alive": 12,
+   "recent_gun_taken": 1082,
+   "recent_spirit_taken": 501,
+   "recent_melee_taken": 591,
+   "recent_damage_dealt": 2582
   },
   "bought": 2081037738
  },
@@ -1788,7 +1836,11 @@
    "team_kills": 12,
    "enemy_kills": 13,
    "team_objectives_alive": 12,
-   "enemy_objectives_alive": 13
+   "enemy_objectives_alive": 13,
+   "recent_gun_taken": 207,
+   "recent_spirit_taken": 850,
+   "recent_melee_taken": 173,
+   "recent_damage_dealt": 0
   },
   "bought": 754480263
  },
@@ -1948,7 +2000,11 @@
    "team_kills": 2,
    "enemy_kills": 13,
    "team_objectives_alive": 12,
-   "enemy_objectives_alive": 15
+   "enemy_objectives_alive": 15,
+   "recent_gun_taken": 0,
+   "recent_spirit_taken": 0,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 0
   },
   "bought": 2566692615
  },
@@ -2111,7 +2167,11 @@
    "team_kills": 8,
    "enemy_kills": 11,
    "team_objectives_alive": 12,
-   "enemy_objectives_alive": 13
+   "enemy_objectives_alive": 13,
+   "recent_gun_taken": 1299,
+   "recent_spirit_taken": 579,
+   "recent_melee_taken": 444,
+   "recent_damage_dealt": 655
   },
   "bought": 2081037738
  },
@@ -2286,7 +2346,11 @@
    "team_kills": 23,
    "enemy_kills": 16,
    "team_objectives_alive": 11,
-   "enemy_objectives_alive": 11
+   "enemy_objectives_alive": 11,
+   "recent_gun_taken": 795,
+   "recent_spirit_taken": 992,
+   "recent_melee_taken": 355,
+   "recent_damage_dealt": 1923
   },
   "bought": 112198670
  },
@@ -2470,7 +2534,11 @@
    "team_kills": 11,
    "enemy_kills": 13,
    "team_objectives_alive": 12,
-   "enemy_objectives_alive": 12
+   "enemy_objectives_alive": 12,
+   "recent_gun_taken": 170,
+   "recent_spirit_taken": 1014,
+   "recent_melee_taken": 186,
+   "recent_damage_dealt": 881
   },
   "bought": 2603935618
  },
@@ -2668,7 +2736,11 @@
    "team_kills": 40,
    "enemy_kills": 22,
    "team_objectives_alive": 11,
-   "enemy_objectives_alive": 9
+   "enemy_objectives_alive": 9,
+   "recent_gun_taken": 131,
+   "recent_spirit_taken": 501,
+   "recent_melee_taken": 503,
+   "recent_damage_dealt": 786
   },
   "bought": 2717651715
  },
@@ -2873,7 +2945,11 @@
    "team_kills": 27,
    "enemy_kills": 32,
    "team_objectives_alive": 7,
-   "enemy_objectives_alive": 7
+   "enemy_objectives_alive": 7,
+   "recent_gun_taken": 895,
+   "recent_spirit_taken": 1390,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 826
   },
   "bought": 3919289022
  },
@@ -3072,7 +3148,11 @@
    "team_kills": 37,
    "enemy_kills": 31,
    "team_objectives_alive": 9,
-   "enemy_objectives_alive": 9
+   "enemy_objectives_alive": 9,
+   "recent_gun_taken": 239,
+   "recent_spirit_taken": 1194,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 2159
   },
   "bought": 1193964439
  },
@@ -3277,7 +3357,11 @@
    "team_kills": 9,
    "enemy_kills": 34,
    "team_objectives_alive": 9,
-   "enemy_objectives_alive": 11
+   "enemy_objectives_alive": 11,
+   "recent_gun_taken": 928,
+   "recent_spirit_taken": 2965,
+   "recent_melee_taken": 475,
+   "recent_damage_dealt": 722
   },
   "bought": 3261353684
  },
@@ -3488,7 +3572,11 @@
    "team_kills": 24,
    "enemy_kills": 47,
    "team_objectives_alive": 9,
-   "enemy_objectives_alive": 10
+   "enemy_objectives_alive": 10,
+   "recent_gun_taken": 317,
+   "recent_spirit_taken": 0,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 1258
   },
   "bought": 499683006
  },
@@ -3701,7 +3789,11 @@
    "team_kills": 32,
    "enemy_kills": 34,
    "team_objectives_alive": 10,
-   "enemy_objectives_alive": 11
+   "enemy_objectives_alive": 11,
+   "recent_gun_taken": 0,
+   "recent_spirit_taken": 0,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 0
   },
   "bought": 1998374645
  },
@@ -3914,7 +4006,11 @@
    "team_kills": 28,
    "enemy_kills": 45,
    "team_objectives_alive": 8,
-   "enemy_objectives_alive": 10
+   "enemy_objectives_alive": 10,
+   "recent_gun_taken": 1015,
+   "recent_spirit_taken": 1313,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 853
   },
   "bought": 2163598980
  },
@@ -4129,7 +4225,11 @@
    "team_kills": 28,
    "enemy_kills": 45,
    "team_objectives_alive": 4,
-   "enemy_objectives_alive": 11
+   "enemy_objectives_alive": 11,
+   "recent_gun_taken": 1258,
+   "recent_spirit_taken": 1608,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 0
   },
   "bought": 1763073141
  },
@@ -4344,7 +4444,11 @@
    "team_kills": 34,
    "enemy_kills": 27,
    "team_objectives_alive": 9,
-   "enemy_objectives_alive": 9
+   "enemy_objectives_alive": 9,
+   "recent_gun_taken": 596,
+   "recent_spirit_taken": 3129,
+   "recent_melee_taken": 243,
+   "recent_damage_dealt": 3520
   },
   "bought": 3261353684
  },
@@ -4564,7 +4668,11 @@
    "team_kills": 24,
    "enemy_kills": 46,
    "team_objectives_alive": 2,
-   "enemy_objectives_alive": 7
+   "enemy_objectives_alive": 7,
+   "recent_gun_taken": 1209,
+   "recent_spirit_taken": 2276,
+   "recent_melee_taken": 689,
+   "recent_damage_dealt": 3042
   },
   "bought": 2617435668
  },
@@ -4774,7 +4882,11 @@
    "team_kills": 35,
    "enemy_kills": 37,
    "team_objectives_alive": 11,
-   "enemy_objectives_alive": 5
+   "enemy_objectives_alive": 5,
+   "recent_gun_taken": 5147,
+   "recent_spirit_taken": 3400,
+   "recent_melee_taken": 2873,
+   "recent_damage_dealt": 11789
   },
   "bought": 3005970438
  },
@@ -4997,7 +5109,11 @@
    "team_kills": 28,
    "enemy_kills": 31,
    "team_objectives_alive": 9,
-   "enemy_objectives_alive": 10
+   "enemy_objectives_alive": 10,
+   "recent_gun_taken": 0,
+   "recent_spirit_taken": 0,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 0
   },
   "bought": 2820116164
  },
@@ -5219,7 +5335,11 @@
    "team_kills": 42,
    "enemy_kills": 33,
    "team_objectives_alive": 9,
-   "enemy_objectives_alive": 5
+   "enemy_objectives_alive": 5,
+   "recent_gun_taken": 0,
+   "recent_spirit_taken": 0,
+   "recent_melee_taken": 0,
+   "recent_damage_dealt": 1299
   },
   "bought": 677738769
  }

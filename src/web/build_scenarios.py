@@ -10,6 +10,10 @@ at that moment, taken from their own purchases in the same match; only moments
 where those builds add up exactly to the row's ally_items / enemy_items, and
 every hero and item is on the website, are kept.
 
+Each scenario also gets the damage the player took (gun, spirit, melee) and
+dealt to enemy heroes in the 2 minutes before the moment, worked out exactly
+like Model 2's training data.
+
 Example:
     uv run python src/web/build_scenarios.py --per-phase 10
 """
@@ -21,6 +25,7 @@ from pathlib import Path
 import polars as pl
 
 from data_retrieval.common import ASSETS_DIR, DATA_DIR
+from model2.build_impact import DAMAGE_TYPES, PLAYER, WINDOW_S, add_window_sums, hero_damage
 
 # Game phases by game time in minutes: (name, from, to)
 PHASES = [("early", 0, 10), ("mid", 10, 25), ("late", 25, None)]
@@ -30,7 +35,9 @@ CANDIDATES_PER_SCENARIO = 20  # sampled moments per scenario wanted
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Build the website's scenarios.")
-    parser.add_argument("--purchases", type=Path, default=DATA_DIR / "purchases.parquet")
+    parser.add_argument("--purchases", type=Path,
+                        default=DATA_DIR / "parquet" / "purchases.parquet")
+    parser.add_argument("--damage", type=Path, default=DATA_DIR / "parquet" / "damage.parquet")
     parser.add_argument("--out", type=Path, default=ASSETS_DIR / "scenarios.json")
     parser.add_argument("--per-phase", type=int, default=10)
     parser.add_argument("--seed", type=int, default=0)
@@ -136,6 +143,20 @@ def make_scenario(row, match_rows, hero_names, shop_items):
     }
 
 
+def add_recent_damage(scenarios, rows, damage_path):
+    """Add each moment's damage taken by type / dealt in the last 2 minutes."""
+    moments = pl.DataFrame([{key: row[key] for key in ["match_id", "player_slot", "game_time"]}
+                            for row in rows])
+    in_matches = pl.col("match_id").is_in(moments["match_id"].unique().implode())
+    damage = hero_damage(pl.scan_parquet(damage_path).filter(in_matches))
+    columns = ["damage_dealt"] + [f"{kind}_taken" for kind in DAMAGE_TYPES]
+    recent = add_window_sums(moments, damage, PLAYER, columns, -WINDOW_S, 0)
+    for scenario, values in zip(scenarios, recent.iter_rows(named=True)):
+        for kind in DAMAGE_TYPES:
+            scenario["numbers"][f"recent_{kind}_taken"] = values[f"{kind}_taken"]
+        scenario["numbers"]["recent_damage_dealt"] = values["damage_dealt"]
+
+
 def main():
     args = parse_args()
     hero_names, shop_items = website_ids()
@@ -149,6 +170,7 @@ def main():
     by_match = rows.partition_by("match_id", as_dict=True)
 
     scenarios = {phase: [] for phase, _, _ in PHASES}
+    kept, kept_rows = [], []  # each scenario and its purchase row
     for moment in moments.iter_rows(named=True):
         found = scenarios[moment["phase"]]
         if len(found) == args.per_phase:
@@ -159,6 +181,10 @@ def main():
         scenario = make_scenario(row, match_rows, hero_names, shop_items)
         if scenario:
             found.append(scenario)
+            kept.append(scenario)
+            kept_rows.append(row)
+
+    add_recent_damage(kept, kept_rows, args.damage)
 
     output = []
     for phase, _, _ in PHASES:

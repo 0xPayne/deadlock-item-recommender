@@ -732,6 +732,7 @@ input[type="range"] {
 .field-row,
 .vitals,
 .abilities,
+.recent-damage,
 .duels {
     padding-top: 14px;
     border-top: 1px solid var(--line);
@@ -794,7 +795,8 @@ input[type="range"] {
     outline-offset: 2px;
 }
 
-.abilities {
+.abilities,
+.recent-damage {
     margin: 0;
     padding-left: 0;
     padding-right: 0;
@@ -806,14 +808,16 @@ input[type="range"] {
     gap: 10px;
 }
 
-.abilities legend {
+.abilities legend,
+.recent-damage legend {
     float: left;
     width: 100%;
     display: flex;
     justify-content: space-between;
 }
 
-.abilities .hint {
+.abilities .hint,
+.recent-damage .hint {
     font-family: var(--font-body);
     text-transform: none;
     letter-spacing: 0;
