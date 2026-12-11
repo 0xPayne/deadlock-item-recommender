@@ -9,8 +9,15 @@
 \usepackage{graphicx}
 \usepackage{textcomp}
 \usepackage{xcolor}
+\usepackage{array}
+\usepackage{microtype} % evens out the space between words
+\usepackage{url}
+\urlstyle{same}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\raggedbottom % don't stretch the gaps to fill a column
 \begin{document}
 
 \title{Deadlock Item Recommendation Using Neural Networks and Gradient Boosted Trees%
@@ -66,6 +73,13 @@ A standard match offers 156 purchasable items in four price tiers, from 800 to 6
 
 The best item therefore changes from match to match. Most damage in Deadlock comes from guns or spirit abilities, and each type is reduced by its own resistance, so a useful item depends on what the enemies have bought. It also depends on net worth, the total value of a player's Souls and items, which shows how far ahead or behind they are. In addition, game updates change the strength of heroes and items, which can make a recommender outdated \cite{b4}.
 
+\begin{figure*}[t]
+	\centering
+	\input{figures/pipeline}
+	\caption{The four stages of our system. Each arrow is labeled with the data it passes on.}
+	\label{fig:pipeline}
+\end{figure*}
+
 \subsection{Related Work}
 Machine learning has been applied to several problems in MOBA games, including item recommendation and win prediction. Araujo et al. \cite{b1} studied item recommendation in League of Legends using 184,070 ranked matches. Given a player's character and the enemy team, their system recommends a set of finished items. They compared association rules, decision trees, logistic regression, and an artificial neural network with two hidden layers. The neural network performed best, while recommending the most popular items for each character performed poorly. This suggests that item choices depend on the match, and that neural networks can learn them.
 
@@ -75,18 +89,68 @@ Viggiato and Bezemer \cite{b2} used machine learning to predict the winner of pr
 
 Our work builds on these ideas. Like Araujo et al. and Dallmann et al., we use a neural network to learn from the purchases of past players. We also recommend the next item instead of a complete set, but we consider the state of the match at that moment, including the heroes and items of all twelve players. Like Viggiato and Bezemer, we use boosted trees and SHAP, but we score and explain individual items instead of predicting the winner.
 
-\section{Proposed Approach}
-\section{Dataset and Preprocessing}
-\section{Experimental Setup}
-\section{Results and Evaluation}
-\section{Discussion and Conclusion}
+\section{Methodology}
+
+\subsection{Dataset and Preprocessing}
+Fig.~\ref{fig:pipeline} shows how a match replay becomes a recommendation. We built the dataset from replays because they contain the full state of the game at every purchase.
+
+\subsubsection{Finding Matches}
+We used the Deadlock API \cite{b5} to find ranked matches played between November 6 and December 2, 2026. We kept matches that lasted at least 15 minutes and had an average rank of Phantom or higher, which is the third-highest of the game's ranks. Taking a similar number from every hour spread the matches evenly over the period and gave us 47,322 match IDs.
+
+\subsubsection{Processing Replays}
+To share the work between two computers, we split the matches into two shards based on whether the match ID was even or odd. Each computer kept a SQLite database with the status of every match in its shard, so that processing could be stopped and continued, and failed matches could be retried. For each match, a script downloaded the replay from Valve's servers, parsed it, saved the results, and deleted the replay. We parsed the replays in JavaScript with the deademx library \cite{b6}, which reads files from the Source 2 engine that Deadlock runs on. We stopped after 31,929 matches.
+
+Each replay was saved as the four Parquet tables in Table~\ref{tab:tables}. Finally, we merged the files from both computers into one file per table.
+
+\begin{table}[t]
+	\caption{Tables Extracted from Each Replay}
+	\label{tab:tables}
+	\centering
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabular}{|l|r|>{\raggedright}p{2.5cm}|>{\raggedright\arraybackslash}p{2.4cm}|}
+		\hline
+		\textbf{Table} & \textbf{Rows} & \textbf{One row for each}                    & \textbf{Used for}               \\
+		\hline
+		Purchases      & 6.5 M         & Item bought, with the game state just before & Inputs and labels               \\
+		\hline
+		Damage         & 488.4 M       & Attacker, victim, and second of damage       & Recent damage and fight results \\
+		\hline
+		Events         & 5.7 M         & Kill, objective, or item sold                & Cleaning and fight results      \\
+		\hline
+		Snapshots      & 76.0 M        & Player, every 10 seconds                     & How well a player is doing      \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Cleaning}
+Some recorded purchases were not real decisions. We removed components that were bought within one second of their upgrade, components that were returned when an upgrade was sold, and items that were sold again within five seconds. This removed 5.7\% of the purchases and left 6,111,422. We then split the matches randomly into 80\% for training and 20\% for testing. Splitting by match keeps purchases from the same match out of both sets.
+
+\subsubsection{Model 1 Inputs}
+Each purchase becomes 619 inputs. The first 600 describe the player's hero and items, the heroes on both teams, and how many allies and enemies own each item. The other 19 are numbers, such as game time, Souls, net worth, kills, ability levels, and each team's remaining objectives. Because these numbers have very different ranges, we standardized each one using its mean and standard deviation in the training matches. The label is the item bought.
+
+\subsubsection{Model 2 Inputs}
+Model 2 scores one item at a time, so its 343 inputs also describe the item, including its category, cost, and 14 tags such as healing or crowd control. They also include the Souls each team spent in each category and the damage the player dealt and took in the two minutes before the purchase. The label is based on a fight score for the two minutes after the purchase. Kills, assists, and damage dealt raise the score, while deaths and damage taken lower it. We removed purchases made in the last two minutes of a match, because this score could not be measured in full. This left 5,878,989 purchases.
+
+\subsection{Model 1: Next-Item Prediction}
+\subsection{Model 2: Re-Ranking and Explanations}
+\subsection{Experimental Setup}
+
+\section{Results and Discussion}
+
+\subsection{Model 1}
+\subsection{Model 2}
+\subsection{Example Recommendation}
+
+\section{Conclusion and Future Work}
 
 
 \begin{thebibliography}{00}
 	\bibitem{b1} V. Araujo, F. Rios, and D. Parra, ``Data mining for item recommendation in MOBA games,'' in Proc. 13th ACM Conf. Recommender Syst., 2019, pp. 393--397.
 	\bibitem{b2} M. Viggiato and C.-P. Bezemer, ``Trouncing in Dota 2: an investigation of blowout matches,'' in Proc. AAAI Conf. Artif. Intell. Interact. Digit. Entertain., vol. 16, no. 1, 2020, pp. 294--300.
-	\bibitem{b3} ``Deadlock Wiki.'' Accessed: Dec. 10, 2026. [Online]. Available: https://deadlock.wiki
+	\bibitem{b3} ``Deadlock Wiki.'' Accessed: Dec. 10, 2026. [Online]. Available:\hfill\\ \mbox{\url{https://deadlock.wiki}}
 	\bibitem{b4} A. Dallmann, J. Kohlmann, D. Zoller, and A. Hotho, ``Sequential item recommendation in the MOBA game Dota 2,'' in Proc. Int. Conf. Data Mining Workshops (ICDMW), 2021, pp. 10--17.
+	\bibitem{b5} ``Deadlock API.'' Accessed: Dec. 10, 2026. [Online]. Available:\hfill\\ \mbox{\url{https://deadlock-api.com}}
+	\bibitem{b6} ``@deademx/deadlock,'' version 5.0.0. npm. Accessed: Dec. 10, 2026. [Online]. Available: \url{https://www.npmjs.com/package/@deademx/deadlock}
 \end{thebibliography}
 
 \end{document}
