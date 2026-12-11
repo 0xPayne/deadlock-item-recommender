@@ -32,7 +32,7 @@ The site is built in Python using Flask. After completing [Setup](#setup), start
 ```bash
 uv run flask --app web.app run --debug
 ```
-Then 
+Then open http://127.0.0.1:5000 in your browser.
 ## Using the Models
 
 The site uses two different AI models:
