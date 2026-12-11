@@ -1,173 +1,210 @@
 # Deadlock Item Recommender
 
-Recommends the next item a Deadlock player should buy, based on
-their hero, current items and the match state, using item purchases taken from
-historical match replays.
+A website that recommends the next item a [Deadlock](https://store.steampowered.com/app/1422450/Deadlock/)
+player should buy, based on their hero, their items and the state of the match. It learned from
+6.1 million item purchases in 31,929 high-ranked matches.
+
+It uses two models:
+
+- **Model 1** (a neural network) suggests the items that players usually buy in this situation.
+- **Model 2** (LightGBM) reranks Model 1's top 10 by how much each item should help in this game,
+  and explains why an item moved up.
+
+CPSC 371 course project by **Team Clanker Spankers**: Joshua Payne and Evan Johnson.
+
+## Contents
+
+- [Quick Start](#quick-start)
+- [Requirements](#requirements)
+- [Using the Website](#using-the-website)
+- [Project Structure](#project-structure)
+- [Collecting the Data](#collecting-the-data)
+- [Training the Models](#training-the-models)
+- [Data Format](#data-format)
+
+## Quick Start
+
+The trained models are included, so the website runs without any match data.
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). It also installs Python for you.
+2. **Mac only:** install the OpenMP library that LightGBM needs, using [Homebrew](https://brew.sh/):
+
+   ```bash
+   brew install libomp
+   ```
+
+3. Unzip the project, open a terminal in its folder and install the Python libraries:
+
+   ```bash
+   uv sync
+   ```
+
+4. Start the website:
+
+   ```bash
+   uv run flask --app web.app run
+   ```
+
+5. Open http://127.0.0.1:5000 in your browser. Press Ctrl+C in the terminal to stop it.
 
 ## Requirements
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) (Python package manager; installs Python 3.12 for you)
-- [Node.js](https://nodejs.org/) 24 (see `.nvmrc`; any version ≥ 23 runs `.ts` files directly)
+| Needed for | Requirement |
+|---|---|
+| Everything | uv and Python 3.12 |
+| Everything, on a Mac | `libomp` |
+| Collecting data only | [Node.js](https://nodejs.org/) 24 |
 
-## Setup
+`uv sync` installs the exact versions of the Python libraries from `uv.lock`:
 
-```bash
-git clone https://github.com/0xPayne/deadlock-item-recommender.git
-cd deadlock-item-recommender
-uv sync      # creates .venv with the exact Python packages from uv.lock
-npm ci       # installs the replay parser from package-lock.json
+| Library | Used for |
+|---|---|
+| PyTorch | Model 1 |
+| LightGBM | Model 2 |
+| SHAP | Not used directly, but the website crashes on Macs without the packages it installs |
+| Polars, NumPy, SciPy | Processing the data |
+| Flask | The website |
+| Requests, Zstandard | Downloading and decompressing replays |
+
+`npm ci` installs [`@deademx/deadlock`](https://www.npmjs.com/package/@deademx/deadlock), which reads the
+replay files.
+
+## Using the Website
+
+The quickest way to try it is to choose a real game from the scenario menu, which fills everything in.
+
+1. **Set up the game.** Pick the 12 heroes, add everyone's items and fill in the match state. The
+   checklist shows what is still missing.
+2. **Press "Recommend next item"** (Model 1). It shows the top 5 items. "Show More" lists every other
+   item above 1%.
+3. **Press "Rerank by expected impact"** (Model 2). Arrows show how far each item moved, with the reason
+   under each item that moved up. A note also warns about anything unusual, such as a lot of enemy healing.
+
+An item only moves up for a clear reason, so many lists stay the same. The button then reads "No strong
+reason to rerank". Changing anything about the game starts over from step 2.
+
+## Project Structure
+
+```
+src/
+  data_retrieval/   finds matches, downloads their replays and saves them as tables
+  parser/           reads a replay file (Node.js)
+  model1/           cleans the purchases, then trains and tests Model 1
+  model2/           scores each purchase, then trains and tests Model 2, and reranks items
+  web/              the website
+assets/             hero, item and ability names, item tags and the website's scenarios
+data/               the match ids; all collected data is saved here
+results/            the trained models and the results of every experiment
 ```
 
-### Adding dependencies
+## Collecting the Data
 
-- Python: `uv add <package>` (updates `pyproject.toml` and `uv.lock`; commit both)
-- JS: `npm install <package>` (commit `package.json` and `package-lock.json`)
+This is only needed to train the models again. The match data is not included, because the combined tables
+alone are about 4 GB. Collecting it means downloading and parsing tens of thousands of replays. Valve deletes
+old replays, so some of the matches in `data/match_ids.csv` can no longer be downloaded.
 
-After pulling changes that touch the lock files, rerun `uv sync` / `npm ci`.
+Run everything from the project folder.
 
-## Running the Website
-
-The site is built in Python using Flask. After completing [Setup](#setup), start it from the  project root:
-
-```bash
-uv run flask --app web.app run --debug
-```
-Then open http://127.0.0.1:5000 in your browser.
-## Using the Models
-
-The site uses two different AI models:
-- **Model 1** (neural network) suggests items based on what players usually buy in this situation.
-- **Model 2** (LightGBM) re-ranks Model 1's top 10 by how much each item should help in this game.
-
-1. **Set up the game**: pick heroes for you, your allies and the enemies, add everyone's items,
-   and fill in the Match state form. Or choose a game from the scenario menu to fill it all in.
-   The Inputs checklist on the left shows what is still missing.
-2. **Recommend next item** (Model 1): shows the top 5 items. Show More lists every other item
-   above 1%.
-3. **Rerank by expected impact** (Model 2): the same button, pressed again. Arrows show how far each
-   item moved, with the reason it moved, and a note under the list warns about anything unusual
-   about the enemies (e.g. a lot of healing). An item only moves up for a clear reason, so most
-   lists stay the same, and the button then reads "No strong reason to rerank".
-
-Changing anything about the game sets the button back to Recommend.
-## Collecting data
-
-0. **Pre-Setup**:
-    - Mac: Run the process_matches script using ```caffeinate -i <rest of command>```.
-    - Windows: Settings → System → Power -> Screen, sleep & hibernate timeouts -> Change all to Never.
-
-1. **Get up to date**: pull the most recent commit and do the [Setup](#setup) above.
+1. **Install the replay parser:**
 
    ```bash
-   git pull
-   uv sync
    npm ci
    ```
 
-2. **Find matches** (Already done: data/match_ids.csv is in repo. Skip to step 3.):
+2. **Find matches.** This is already done, and the ids are in `data/match_ids.csv`. They came from:
 
    ```bash
-   uv run python src/data_retrieval/find_matches.py --start 2026-11-06 --end 2026-12-03 \
-       --max-matches 1000000 --min-badge 91 --out data/match_ids.csv
+   uv run python src/data_retrieval/find_matches.py --start 2026-11-06 --end 2026-12-03 --max-matches 1000000 --min-badge 91
    ```
 
-3. **Import your shard** into `data/matches.db` (Josh is shard 0, Evan is shard 1):
+3. **Import the match ids** into `data/matches.db`, which tracks each match's progress:
 
    ```bash
-   uv run python src/data_retrieval/import_matches.py --file data/match_ids.csv --shard 1
+   uv run python src/data_retrieval/import_matches.py --file data/match_ids.csv --shard 0 --num-shards 1
    ```
 
-4. **Process matches**: download each replay, parse it, save the Parquet files, delete the replay. You can experiment with the number of workers.
+4. **Process the matches.** This downloads each replay, parses it, saves its tables and deletes the replay.
+   `--workers` is how many run at the same time, and `--limit 10` processes only 10 matches. Press Ctrl+C to
+   stop, and run it again to continue. Keep the computer from going to sleep while it runs.
 
    ```bash
    uv run python src/data_retrieval/process_matches.py --workers 6
    ```
 
-   Ctrl+C stops it; run it again to continue where it left off.
-
-5. **Combine your shard**: join your per-match files into one file per table in `data/parquet/`
-   (e.g. `purchases_shard1.parquet`). The per-match files are kept. (Josh is shard 0, Evan is shard 1)
+5. **Combine the matches** into one file per table in `data/parquet/`:
 
    ```bash
-   uv run python src/data_retrieval/combine_parquet.py --shard 1
+   uv run python src/data_retrieval/combine_parquet.py --shard 0 --num-shards 1
+   uv run python src/data_retrieval/combine_parquet.py --merge --num-shards 1
    ```
 
-   Once both shards are in `data/parquet/`, merge them:
+**Sharing the work between two computers:** leave out `--num-shards 1`, and use `--shard 0` on one computer
+and `--shard 1` on the other. Put both computers' `*_shard0.parquet` and `*_shard1.parquet` files in
+`data/parquet/` before merging.
 
-   ```bash
-   uv run python src/data_retrieval/combine_parquet.py --merge
-   ```
+**After a game patch**, update the names and images from the [Deadlock API](https://deadlock-api.com/):
 
+```bash
+uv run python src/data_retrieval/download_assets.py
+uv run python src/data_retrieval/download_images.py
+```
 
 ## Training the Models
 
-Both models are already trained and saved in `results/`, so this is only needed to train them again.
-It needs the combined match data from [Collecting data](#collecting-data).
+This needs the match data from [Collecting the Data](#collecting-the-data). Run the steps in order, because
+Model 2 uses Model 1's files. Training replaces the saved models in `results/`.
 
 ### Model 1
 
-Remove purchases that weren't a real choice, then build the training and test data:
+1. Remove purchases that weren't a real choice, then build the training and test data:
 
-```bash
-uv run python src/model1/clean_purchases.py
-uv run python src/model1/build_records.py
-```
+   ```bash
+   uv run python src/model1/clean_purchases.py
+   uv run python src/model1/build_records.py
+   ```
 
-Find the best settings (trains many models), then train the final model on all matches:
+2. Train the best settings on the training matches, then compare the model with recommending popular items:
 
-```bash
-uv run python src/model1/sweep.py
-uv run python src/model1/train.py --name final --hidden 1024 1024 512 --lr 0.0003 --epochs 26
-```
+   ```bash
+   uv run python src/model1/train.py --name mlp_1024-1024-512_lr0.0003_seed0 --hidden 1024 1024 512 --lr 0.0003
+   uv run python src/model1/evaluate.py
+   ```
 
-Compare the best model with recommending popular items:
+3. Train the website's model on all matches:
 
-```bash
-uv run python src/model1/evaluate.py
-```
+   ```bash
+   uv run python src/model1/train.py --name final --hidden 1024 1024 512 --lr 0.0003 --epochs 26
+   ```
+
+`src/model1/sweep.py` is how we found the best settings. It skips any settings that already have results, so
+delete the `mlp_*` folders in `results/model1/` first to run it again.
 
 ### Model 2
 
-Tag the items, score how the 2 minutes after each purchase went, and build the training and test data:
+1. Tag the items, score the 2 minutes after each purchase, then build the training and test data:
 
-```bash
-uv run python src/model2/build_item_tags.py
-uv run python src/model2/build_outcomes.py
-uv run python src/model2/build_records.py
-```
+   ```bash
+   uv run python src/model2/build_item_tags.py
+   uv run python src/model2/build_outcomes.py
+   uv run python src/model2/build_records.py
+   ```
 
-Train it, then check if it helps:
+2. Train it, then check if it helps on matches it never trained on:
 
-```bash
-uv run python src/model2/train.py
-uv run python src/model2/evaluate.py
-```
+   ```bash
+   uv run python src/model2/train.py
+   uv run python src/model2/evaluate.py
+   ```
 
-### Website scenarios
+### Website Scenarios
 
-Pick the real games in the scenario menu:
+Pick the real games in the website's scenario menu again:
 
 ```bash
 uv run python src/web/build_scenarios.py
 ```
 
-## Assets
-
-Id to name lookups, so we don't need the API:
-
-- `assets/heroes.csv`: `hero_id` → name
-- `assets/items.csv`: shop items, `item_id` → name, slot, tier, cost
-- `assets/abilities.csv`: hero abilities, `ability_id` → name, hero
-- `assets/weapons.csv`: hero guns, `ability_id` → name, hero
-
-`ability_id` in damage and events can be an item, an ability or a weapon. Refresh after a game patch:
-
-```bash
-uv run python src/data_retrieval/download_assets.py
-uv run python src/data_retrieval/download_images.py   # hero and item images for the website
-```
-
-## Output
+## Data Format
 
 Each match gets one file in each of `data/parquet/{purchases,damage,events,snapshots}/<match_id>.parquet`.
 All tables have `match_id`, `game_time` (seconds since the game started, pauses not counted)
