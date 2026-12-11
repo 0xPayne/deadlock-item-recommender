@@ -1,15 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Combine the per-match Parquet files into one file per table. The
-per-match files are never changed.
-
-    --shard N   data/parquet/<table>/*.parquet     -> <table>_shardN.parquet
-    --merge     data/parquet/<table>_shard*.parquet -> <table>.parquet
-
-Examples:
-    uv run python src/data_retrieval/combine_parquet.py --shard 0
-    uv run python src/data_retrieval/combine_parquet.py --merge
-"""
+"""Combine the per-match Parquet files into one file per table."""
 import argparse
 from pathlib import Path
 
@@ -30,8 +20,7 @@ def parse_args():
 
 
 def write_combined(inputs, out_path):
-    """Stream the inputs into out_path (so memory stays low), via a .tmp file
-    so a crash never leaves a half-written file."""
+    """Combine the inputs into one file, saved as .tmp first so a crash can't leave half a file."""
     tmp_path = out_path.with_suffix(".tmp")
     pl.scan_parquet(inputs).sink_parquet(tmp_path)
     tmp_path.rename(out_path)

@@ -1,5 +1,4 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
 """Download a match's replay from Valve's servers and decompress it."""
 import bz2
 import shutil
@@ -12,10 +11,9 @@ from data_retrieval.common import get_with_retries
 
 SALTS_URL = "https://api.deadlock-api.com/v1/matches/{match_id}/salts"
 ZSTD_START = b"\x28\xb5\x2f\xfd"  # first bytes of every zstd file
-BZIP2_START = b"BZh"              # first bytes of every bzip2 file
+BZIP2_START = b"BZh"  # first bytes of every bzip2 file
 
-# Give up (and retry the match later) if a download is still averaging under
-# MIN_SPEED_MB_S after SLOW_CHECK_AFTER_S seconds.
+# Downloads slower than this are given up on and tried again later
 MIN_SPEED_MB_S = 5
 SLOW_CHECK_AFTER_S = 30
 
@@ -60,8 +58,7 @@ def download_file(url, path):
 
 
 def download_with_retries(url, path, retries=3):
-    """Valve's servers sometimes drop the connection partway, so start over
-    a few times before giving up."""
+    """Start the download over if Valve's servers drop the connection."""
     for attempt in range(1, retries + 1):
         try:
             return download_file(url, path)

@@ -1,7 +1,5 @@
 // CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-// Snapshots table: every player's stats every 10 seconds of game time, plus
-// one final snapshot at the end.
+// Collect every player's stats every 10 seconds, and once at the end.
 
 const INTERVAL_SECONDS = 10;
 
@@ -22,7 +20,7 @@ export class SnapshotCollector {
 
     takeSnapshot(gameTime) {
         for (const player of this.state.allPlayerStates()) {
-            // items and ability levels are only kept in purchases
+            // Items and ability levels are only kept in purchases
             const { items, ability_1, ability_2, ability_3, ability_4, ...stats } = player;
             this.rows.push({ game_time: gameTime, ...stats });
         }

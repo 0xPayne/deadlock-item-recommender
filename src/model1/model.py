@@ -1,14 +1,14 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Model 1: a neural network that looks at a game situation and gives each of
-the 156 items a score for how likely a player is to buy it next.
-
-Example:
-    model, lookups = load_model("results/model1/final/model.pt")
-    probabilities, items = recommend(model, flags, numbers, blocked, k=5)
-"""
+"""Model 1: a neural network that scores how likely a player is to buy each item next."""
 import torch
 from torch import nn
+
+from data_retrieval.common import ROOT_DIR
+
+RESULTS_DIR = ROOT_DIR / "results" / "model1"
+FINAL_MODEL = RESULTS_DIR / "final" / "model.pt"
+# The best settings, trained on the training matches only
+TEST_MODEL = RESULTS_DIR / "mlp_1024-1024-512_lr0.0003_seed0" / "model.pt"
 
 
 class ItemMLP(nn.Module):
@@ -19,7 +19,7 @@ class ItemMLP(nn.Module):
         for hidden in hidden_sizes:
             layers += [nn.Linear(size, hidden), nn.ReLU(), nn.Dropout(dropout)]
             size = hidden
-        layers.append(nn.Linear(size, num_items))  # one score per item
+        layers.append(nn.Linear(size, num_items))
         self.layers = nn.Sequential(*layers)
 
     def forward(self, x):
@@ -44,5 +44,5 @@ def load_model(path):
     model = ItemMLP(saved["num_inputs"], len(saved["lookups"]["item_ids"]),
                     saved["hidden"], saved["dropout"])
     model.load_state_dict(saved["weights"])
-    model.eval()  # turns dropout off
+    model.eval()
     return model, saved["lookups"]

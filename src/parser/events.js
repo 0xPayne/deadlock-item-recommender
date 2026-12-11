@@ -1,27 +1,19 @@
 // CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+// Collect kills, destroyed objectives, rejuvenator pickups and sold items.
 
-// Events table. player_slot is empty when a non-hero (e.g. a trooper) did it.
-//
-//   event_type           player_slot   target_slot   team (credited to)
-//   hero_kill            killer        victim        the killer's team
-//   objective_destroyed  killer        -             the team that destroyed it
-//   mid_boss_killed      killer        -             the killer's team
-//   rejuv_pickup         who got it    -             their team
-//   item_sold            seller        -             their team
+import { MessagePacketType } from "@deademx/deadlock";
+import { toTeam } from "./game_state.js";
 
-import { MessagePacketType } from '@deademx/deadlock';
-import { toTeam } from './game_state.js';
+const SOLD = 2; // change type
+const REJUV_PICKED_UP = 4; // event type
 
-const SOLD = 2; // AbilitiesChanged change type
-const REJUV_PICKED_UP = 4; // RejuvStatus event type
-
-// Replay class name -> objective name
+// The replay's class names for the objectives
 const OBJECTIVES = {
-    CNPC_TrooperBoss: 'guardian',
-    CNPC_Boss_Tier2: 'walker',
-    CNPC_BarrackBoss: 'base_guardian',
-    CCitadel_Destroyable_Building: 'shrine',
-    CNPC_Boss_Tier3: 'patron',
+    CNPC_TrooperBoss: "guardian",
+    CNPC_Boss_Tier2: "walker",
+    CNPC_BarrackBoss: "base_guardian",
+    CCitadel_Destroyable_Building: "shrine",
+    CNPC_Boss_Tier3: "patron",
 };
 
 export class EventCollector {
@@ -42,6 +34,7 @@ export class EventCollector {
         }
     }
 
+    // player_slot is null when a non-hero did it, e.g. a trooper
     addEvent(event) {
         this.rows.push({
             game_time: this.state.gameTime(),
@@ -59,7 +52,7 @@ export class EventCollector {
     onHeroKilled(kill) {
         const victimTeam = toTeam(kill.victimTeamNumber);
         this.addEvent({
-            event_type: 'hero_kill',
+            event_type: "hero_kill",
             team: victimTeam === null ? null : 1 - victimTeam,
             player_slot: this.state.slotOfEntity(kill.entindexAttacker),
             target_slot: this.state.slotOfEntity(kill.entindexVictim),
@@ -74,13 +67,13 @@ export class EventCollector {
     onBossKilled(boss) {
         const killed = this.state.demo.getEntityByHandle(boss.entityKilled);
         const killer = this.state.demo.getEntityByHandle(boss.entityKiller);
-        const killerTeam = toTeam(killer?.getField('m_iTeamNum'));
+        const killerTeam = toTeam(killer?.getField("m_iTeamNum"));
         const killerSlot = killer ? this.state.slotOfEntity(killer.index) : null;
-        const className = killed?.class.name ?? 'unknown';
+        const className = killed?.class.name ?? "unknown";
 
-        if (className === 'CNPC_MidBoss') {
+        if (className === "CNPC_MidBoss") {
             this.addEvent({
-                event_type: 'mid_boss_killed',
+                event_type: "mid_boss_killed",
                 team: killerTeam,
                 player_slot: killerSlot,
                 souls: boss.killfeedGold,
@@ -88,9 +81,9 @@ export class EventCollector {
             return;
         }
 
-        const ownerTeam = toTeam(boss.objectiveTeam); // who the objective belonged to
+        const ownerTeam = toTeam(boss.objectiveTeam);
         this.addEvent({
-            event_type: 'objective_destroyed',
+            event_type: "objective_destroyed",
             team: ownerTeam === null ? killerTeam : 1 - ownerTeam,
             player_slot: killerSlot,
             souls: boss.killfeedGold,
@@ -102,7 +95,7 @@ export class EventCollector {
         if (rejuv.eventType !== REJUV_PICKED_UP) return;
         const pawn = this.state.demo.getEntityByHandle(rejuv.playerPawn);
         this.addEvent({
-            event_type: 'rejuv_pickup',
+            event_type: "rejuv_pickup",
             team: toTeam(rejuv.userTeam),
             player_slot: pawn ? this.state.slotOfEntity(pawn.index) : null,
         });
@@ -113,8 +106,8 @@ export class EventCollector {
         if (change.change !== SOLD || slot < 0) return;
         const seller = this.state.controllers().find((c) => c.index - 1 === slot);
         this.addEvent({
-            event_type: 'item_sold',
-            team: toTeam(seller?.getField('m_iTeamNum')),
+            event_type: "item_sold",
+            team: toTeam(seller?.getField("m_iTeamNum")),
             player_slot: slot,
             ability_id: change.abilityId,
         });

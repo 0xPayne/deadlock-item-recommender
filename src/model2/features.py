@@ -1,11 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Turn a purchase into the 343 numbers Model 2 reads: the item, the player,
-both teams and the last 2 minutes. Training and the website both use this.
-
-Example:
-    inputs = to_inputs(purchases, lookups)
-"""
+"""Turn purchases into the inputs Model 2 reads."""
 from functools import cache
 
 import numpy as np
@@ -20,13 +14,14 @@ TAGS = ["gun_damage", "spirit_damage", "fire_rate_ammo", "bullet_resist", "spiri
         "melee_resist", "health_shield", "healing_lifesteal", "anti_heal", "crowd_control",
         "cleanse", "resist_shred", "mobility", "cooldown_duration"]
 
+ITEM_COLUMNS = SLOTS + ["tier", "cost", "active"] + TAGS
+
 # Damage in the 2 minutes before the purchase, and how much of it was each type
 RECENT_COLUMNS = ["recent_gun_taken", "recent_spirit_taken", "recent_melee_taken",
                   "recent_damage_dealt"]
 SHARE_COLUMNS = ["recent_gun_share", "recent_spirit_share", "recent_melee_share"]
 
-# The item model only sees what a player would act on, sorted into these
-# groups (plus your build and the enemy heroes, see column_group)
+# The item model only sees what a player would act on, in these groups
 PLAYER_GROUPS = {
     "damage_taken": RECENT_COLUMNS[:3] + SHARE_COLUMNS,
     "enemy_builds": ["enemy_souls_weapon", "enemy_souls_spirit", "enemy_souls_vitality"],
@@ -43,14 +38,13 @@ PLAYER_GROUPS = {
 def column_names(lookups):
     """Every column's name, in order."""
     names = ["hero", "item"]
-    names += [f"item_{name}" for name in SLOTS + ["tier", "cost", "active"] + TAGS]
-    # the items you own
+    names += [f"item_{name}" for name in ITEM_COLUMNS]
     names += [f"items_{item_id}" for item_id in lookups["item_ids"]]
     names += [f"ally_hero_ids_{hero_id}" for hero_id in lookups["hero_ids"]]
     names += [f"enemy_hero_ids_{hero_id}" for hero_id in lookups["hero_ids"]]
     for who in ["my", "ally", "enemy"]:
-        names += [f"{who}_souls_{slot}" for slot in SLOTS] + \
-            [f"{who}_{tag}" for tag in TAGS]
+        names += [f"{who}_souls_{slot}" for slot in SLOTS]
+        names += [f"{who}_{tag}" for tag in TAGS]
     return names + list(NUMBER_COLUMNS) + RECENT_COLUMNS + SHARE_COLUMNS
 
 
@@ -70,7 +64,7 @@ def column_group(name):
 
 @cache
 def item_table(item_ids):
-    """One row per item: slot (3 flags), tier, cost, active and its 14 tags."""
+    """The ITEM_COLUMNS of every item, one row per item."""
     items = pl.read_csv(ASSETS_DIR / "item_tags.csv")
     rows = {row["item_id"]: row for row in items.iter_rows(named=True)}
     table = []
@@ -84,7 +78,9 @@ def item_table(item_ids):
 
 def summarize(counts, table):
     """Souls spent per slot and number of items per tag, for each row's items."""
-    slots, cost, tags = table[:, :3], table[:, 4:5], table[:, 6:]
+    slots = table[:, :len(SLOTS)]
+    cost = table[:, [ITEM_COLUMNS.index("cost")]]
+    tags = table[:, -len(TAGS):]
     return np.hstack([counts @ (slots * cost), counts @ tags])
 
 
@@ -96,8 +92,7 @@ def damage_shares(rows):
 
 
 def to_inputs(rows, lookups):
-    """The input matrix for rows with the purchases columns, the 4 recent
-    damage columns and item_id (the item to score)."""
+    """The input matrix for purchases, where item_id is the item to score."""
     arrays = encode(rows, lookups)
     widths = [len(lookups[ids]) for _, ids in FLAG_COLUMNS]
     hero, owned, ally_heroes, enemy_heroes, ally_items, enemy_items = np.split(
@@ -111,3 +106,8 @@ def to_inputs(rows, lookups):
              raw_numbers(rows), rows.select(RECENT_COLUMNS).to_numpy(), damage_shares(rows)]
     return sparse.hstack([sparse.csr_matrix(part.astype(np.float32)) for part in parts],
                          format="csr")
+
+
+def to_dicts(columns, matrix):
+    """Each row of the matrix as {column: value}."""
+    return [dict(zip(columns, row)) for row in matrix.tolist()]

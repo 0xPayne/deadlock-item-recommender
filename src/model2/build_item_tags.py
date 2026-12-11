@@ -1,25 +1,13 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Tag every item with what it does (spirit_resist, anti_heal, ...), so Model 2
-knows which items are alike.
-
-The tags come from the stats in the shop tooltip (Deadlock API). A few items
-are fixed by hand in EXTRA_TAGS and NOT_TAGS.
-
-Saves assets/item_tags.csv.
-
-Example:
-    uv run python src/model2/build_item_tags.py
-"""
+"""Tag every item with what it does, so Model 2 knows which items are alike."""
 import polars as pl
 
-from data_retrieval.common import ASSETS_DIR, ROOT_DIR, get_json, write_csv
+from data_retrieval.common import ASSETS_DIR, get_json, write_csv
 from data_retrieval.download_assets import ITEMS_URL
-from model1.model import load_model
+from model1.model import FINAL_MODEL, load_model
+from model2.features import TAGS
 
-# Tag -> tooltip stats that give it. A stat counts if it is shown and, when
-# a minimum is given, its size is at least that (so the small bonus stats
-# many items have, like +50 health, don't count).
+# The tooltip stats that give each tag, and how big they must be to count
 TAG_STATS = {
     "gun_damage": {"BaseAttackDamagePercent": 8, "BaseAttackDamagePercentAtMaxDuration": 0,
                    "BaseAttackDamagePercentBonus": 0,
@@ -67,41 +55,34 @@ TAG_STATS = {
                      "TechArmorGain": 0},
     "mobility": {"BonusMoveSpeed": 1.5, "BonusSprintSpeed": 1.5, "ActiveBonusMoveSpeed": 0,
                  "Stamina": 0, "AirMoveIncreasePercent": 0, "SlideScale": 0, "FlyMoveSpeed": 0},
-    # Ability boosts: cooldown, duration, charges, and big range increases
     "cooldown_duration": {"CooldownReduction": 0, "BonusAbilityDurationPercent": 0,
                           "BonusAbilityCharges": 0, "CooldownReductionOnChargedAbilities": 0,
                           "ItemCooldownReduction": 0, "UltimateCooldownReduction": 0,
                           "ImbuedCooldownMultiplier": 0, "CooldownReductionPerHit": 0,
                           "TechRangeMultiplier": 20},
 }
-TAGS = list(TAG_STATS)
 
-# Effects only in the description text, by item name
+# Effects the tooltip stats don't show
 EXTRA_TAGS = {
-    "Metal Skin": ["bullet_resist"],            # "Become immune to bullets"
-    # "Purge all non-ultimate negative effects"
+    "Metal Skin": ["bullet_resist"],  # immune to bullets
     "Dispel Magic": ["cleanse"],
-    "Divine Barrier": ["cleanse"],              # "Remove all non-stun debuffs"
-    # next stun/silence/... is cleansed
+    "Divine Barrier": ["cleanse"],
     "Indomitable": ["cleanse"],
-    "Cheat Death": ["cleanse"],                 # removes all non-stun debuffs
-    "Magic Carpet": ["mobility"],               # flies you away
-    "Warp Stone": ["mobility"],                 # teleport
-    "Majestic Leap": ["mobility"],              # launch into the air
-    "Phantom Strike": ["mobility"],             # teleport to an enemy
-    "Refresher": ["cooldown_duration"],         # resets all cooldowns
-    "Armor Piercer": ["resist_shred"],          # ignores bullet resist
-    "Tankbuster": ["resist_shred"],             # ignores spirit resist
-    # cuts the target's spirit damage
-    "Silencer": ["spirit_resist"],
-    # cuts the target's outgoing damage
-    "Inhibitor": ["bullet_resist"],
+    "Cheat Death": ["cleanse"],
+    "Magic Carpet": ["mobility"],
+    "Warp Stone": ["mobility"],
+    "Majestic Leap": ["mobility"],
+    "Phantom Strike": ["mobility"],
+    "Refresher": ["cooldown_duration"],
+    "Armor Piercer": ["resist_shred"],
+    "Tankbuster": ["resist_shred"],
+    "Silencer": ["spirit_resist"],  # cuts the target's spirit damage
+    "Inhibitor": ["bullet_resist"],  # cuts the target's damage
 }
-# Stats that are there but don't mean the tag, by item name
+
+# Stats that don't mean the tag
 NOT_TAGS = {
-    # reduces YOUR healing while death immune
-    "Cheat Death": ["anti_heal"],
-    # a spirit item; its weapon damage is minor
+    "Cheat Death": ["anti_heal"],  # cuts your own healing
     "Bullet Resist Shredder": ["gun_damage"],
 }
 
@@ -140,14 +121,15 @@ def item_tags(item):
 
 
 def main():
-    _, lookups = load_model(ROOT_DIR / "results" / "model1" / "final" / "model.pt")
+    _, lookups = load_model(FINAL_MODEL)
     model_items = set(lookups["item_ids"])
     api_items = {item["id"]: item for item in get_json(ITEMS_URL) if item["type"] == "upgrade"}
     items = pl.read_csv(ASSETS_DIR / "items.csv").filter(pl.col("item_id").is_in(model_items))
 
-    rows = [{**{key: row[key] for key in ["item_id", "name", "slot", "tier", "cost", "is_active"]},
-             **item_tags(api_items[row["item_id"]])}
-            for row in items.iter_rows(named=True)]
+    rows = []
+    for item in items.iter_rows(named=True):
+        row = {key: item[key] for key in ["item_id", "name", "slot", "tier", "cost", "is_active"]}
+        rows.append(row | item_tags(api_items[item["item_id"]]))
     write_csv(ASSETS_DIR / "item_tags.csv", rows)
     print(f"Saved {len(rows)} items to {ASSETS_DIR / 'item_tags.csv'}\n")
 

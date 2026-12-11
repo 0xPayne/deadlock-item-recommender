@@ -1,12 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Save the parser's JSON output as four Parquet files per match:
-<out_dir>/<table>/<match_id>.parquet for purchases, damage, events and
-snapshots.
-
-Every table also has match_id. game_time is seconds of in-game clock (pauses
-not counted), player_slot is 0-11 and teams are 0 and 1.
-"""
+"""Save the parser's JSON output as one Parquet file per table."""
 import json
 
 import polars as pl
@@ -37,8 +30,7 @@ SCHEMAS = {
         "health": NUMBER,
         "max_health": NUMBER,
         "items": pl.List(ID),
-        # Upgrade level of each ability: 0 locked, 1 unlocked, 2-4 upgrades.
-        # Same order as `slot` in assets/abilities.csv.
+        # 0 locked, 1 unlocked, 2-4 upgrades
         "ability_1": pl.Int8,
         "ability_2": pl.Int8,
         "ability_3": pl.Int8,
@@ -55,7 +47,7 @@ SCHEMAS = {
         "enemy_objectives_alive": NUMBER,
     },
     "damage": {
-        "game_time": NUMBER,  # whole seconds
+        "game_time": NUMBER,  # seconds
         "attacker_slot": SLOT,
         "attacker_type": pl.String,  # "hero" or e.g. "Trooper"
         "victim_slot": SLOT,
@@ -110,8 +102,7 @@ def tables_exist(out_dir, match_id):
 
 
 def write_tables(json_path, out_dir, match_id):
-    """Write each file as .tmp and rename them all at the end, so a crash
-    never leaves a half-written match behind."""
+    """Save each table as .tmp first, so a crash can't leave half a match behind."""
     with open(json_path) as f:
         parsed = json.load(f)
 

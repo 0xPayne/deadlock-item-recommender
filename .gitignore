@@ -15,6 +15,7 @@ node_modules/
 __pycache__/
 .DS_Store
 *.db
+/report/refs/
 /data/replays/
 /data/parquet/
 /data/combined/

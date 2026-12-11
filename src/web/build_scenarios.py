@@ -1,15 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Pick real moments from our matches for the website's scenario menu: 30
-random ones (10 each from the early, mid and late game), plus a few where
-Model 2 moves an item up, to show re-ranking. Those are rare, so they are
-marked "picked".
-
-Takes about 3 minutes. Saves assets/scenarios.json.
-
-Example:
-    uv run python src/web/build_scenarios.py
-"""
+"""Pick real moments from our matches for the website's scenario menu."""
 import json
 from collections import Counter
 
@@ -25,8 +15,8 @@ from web.app import ITEM_INFO, MAX_ITEMS, SHORT_LIST, model_recommendations
 PURCHASES = DATA_DIR / "parquet" / "purchases.parquet"
 DAMAGE = DATA_DIR / "parquet" / "damage.parquet"
 
-# Game phases in minutes: (name, from, to)
-PHASES = [("early", 0, 10), ("mid", 10, 25), ("late", 25, 1000)]
+# (name, from, to) in minutes
+PHASE_TIMES = [("early", 0, 10), ("mid", 10, 25), ("late", 25, 1000)]
 PER_PHASE = 10
 
 # Re-ranking examples
@@ -65,15 +55,18 @@ def items_at(purchases, game_time):
     return list(last["items"]) + [last["item_id"]]
 
 
-def make_scenario(row, match_rows, hero_names, shop_items):
-    """The website's scenario for one purchase, or None if it can't show it.
+def all_items(builds):
+    """The items of several players in one list."""
+    return [item for build in builds for item in build]
 
-    A purchase lists each team's items together, but the website shows them
-    per player. So every player's items are looked up, and must add up to the
-    team's list."""
+
+def make_scenario(row, match_rows, hero_names, shop_items):
+    """The website's scenario for one purchase, or None if it can't show it."""
     allies, enemies = row["ally_hero_ids"], row["enemy_hero_ids"]
     heroes = [row["hero_id"], *allies, *enemies]
-    if len(allies) != 5 or len(enemies) != 6 or len(set(heroes)) != 12 or not set(heroes) <= set(hero_names):
+    if len(allies) != 5 or len(enemies) != 6 or len(set(heroes)) != 12:
+        return None
+    if not set(heroes) <= set(hero_names):
         return None
 
     builds = [list(row["items"])]
@@ -83,20 +76,27 @@ def make_scenario(row, match_rows, hero_names, shop_items):
             return None
         builds.append(items_at(purchases, row["game_time"]))
 
-    if (Counter(sum(builds[1:6], [])) != Counter(row["ally_items"])
-            or Counter(sum(builds[6:], [])) != Counter(row["enemy_items"])):
+    # The website shows items per player, so the builds must add up to each team's list
+    if Counter(all_items(builds[1:6])) != Counter(row["ally_items"]):
         return None
-    if max(map(len, builds)) > MAX_ITEMS or not set(sum(builds, [row["item_id"]])) <= shop_items:
+    if Counter(all_items(builds[6:])) != Counter(row["enemy_items"]):
+        return None
+    if any(len(build) > MAX_ITEMS for build in builds):
+        return None
+    if not {row["item_id"], *all_items(builds)} <= shop_items:
         return None
 
-    minutes, seconds = divmod(round(row["game_time"]), 60)
-    numbers = {"game_minutes": round(row["game_time"] / 60, 4), **{name: row[name] for name in NUMBERS}}
+    numbers = {"game_minutes": round(row["game_time"] / 60, 4)}
+    for name in NUMBERS:
+        numbers[name] = row[name]
     numbers["health"] = round(100 * row["health"] / max(row["max_health"], 1))  # percent
+
+    minutes, seconds = divmod(round(row["game_time"]), 60)
     label = f"{minutes}:{seconds:02d} {hero_names[row['hero_id']]} ({row['net_worth']:,} net worth)"
     return {"match_id": row["match_id"], "label": label,
             "slots": [{"hero_id": hero, "items": build} for hero, build in zip(heroes, builds)],
             "numbers": numbers,
-            "bought": row["item_id"]}  # what the player really bought
+            "bought": row["item_id"]}
 
 
 def add_damage_numbers(scenarios, rows):
@@ -114,7 +114,7 @@ def random_scenarios():
     """PER_PHASE random moments from each phase of the game."""
     hero_names, shop_items = website_ids()
     scenarios, rows = [], []
-    for seed, (phase, start, end) in enumerate(PHASES):
+    for seed, (phase, start, end) in enumerate(PHASE_TIMES):
         # Extra moments, since the website can't show all of them
         moments = (pl.scan_parquet(PURCHASES)
                    .filter(pl.col("game_time") >= start * 60, pl.col("game_time") < end * 60)
@@ -147,10 +147,11 @@ def best_move(scenario):
         "hero_id": slots[0]["hero_id"], "items": slots[0]["items"],
         "ally_hero_ids": [slot["hero_id"] for slot in allies],
         "enemy_hero_ids": [slot["hero_id"] for slot in enemies],
-        "ally_items": sum((slot["items"] for slot in allies), []),
-        "enemy_items": sum((slot["items"] for slot in enemies), []),
+        "ally_items": all_items(slot["items"] for slot in allies),
+        "enemy_items": all_items(slot["items"] for slot in enemies),
         "game_time": numbers["game_minutes"] * 60, "max_health": 100}
-    ranked, _ = rerank(situation, [rec["item_id"] for rec in model_recommendations(situation)])
+    candidates = [rec["item_id"] for rec in model_recommendations(situation)]
+    ranked, _ = rerank(situation, candidates)
     moves = [rec for rec in ranked if rec["explanation"] and rec["rank"] <= SHORT_LIST]
     return max(moves, key=lambda rec: rec["lead"], default=None)
 
@@ -170,7 +171,11 @@ def rerank_scenarios():
                 rows.append(row)
     add_damage_numbers(scenarios, rows)
 
-    moves = [(move, scenario) for scenario in scenarios if (move := best_move(scenario))]
+    moves = []
+    for scenario in scenarios:
+        move = best_move(scenario)
+        if move:
+            moves.append((move, scenario))
     moves.sort(key=lambda pair: pair[0]["lead"], reverse=True)
 
     # The clearest moves, but not the same item twice or one reason too often
@@ -193,11 +198,13 @@ def main():
         count = Counter()
         for scenario in sorted(scenarios, key=lambda s: s["numbers"]["game_minutes"]):
             minutes = scenario["numbers"]["game_minutes"]
-            phase = next(name for name, start, end in PHASES if minutes < end)
+            phase = next(name for name, start, end in PHASE_TIMES if minutes < end)
             group = "picked" if picked else phase
             count[group] += 1
-            output.append({"id": f"{group}-{count[group]}", "phase": phase,
-                           **({"picked": True} if picked else {}), **scenario})
+            info = {"id": f"{group}-{count[group]}", "phase": phase}
+            if picked:
+                info["picked"] = True
+            output.append(info | scenario)
     output.sort(key=lambda s: s["numbers"]["game_minutes"])
     (ASSETS_DIR / "scenarios.json").write_text(json.dumps(output, indent=1))
     print(f"Saved {len(output)} scenarios")

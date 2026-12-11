@@ -1,6 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Helpers shared by the data retrieval scripts."""
+"""Helpers shared by the other scripts."""
 import csv
 import time
 from pathlib import Path
@@ -9,12 +8,12 @@ import requests
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data"
+TRAINING_DIR = DATA_DIR / "training"
 ASSETS_DIR = ROOT_DIR / "assets"
 
 
 def get_with_retries(url, params=None, stream=False, retries=5):
-    """GET a URL, waiting and trying again on network errors, 429 (too many
-    requests) and 5xx (server errors)."""
+    """GET a URL, trying again on network errors and when the server is busy."""
     for attempt in range(retries):
         try:
             response = requests.get(url, params=params, stream=stream, timeout=60)

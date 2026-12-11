@@ -1,17 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Remove purchases that weren't a real choice:
-
-    1. A component bought within a second of its upgrade (the player really
-       chose the upgrade).
-    2. A component the player got back by selling its upgrade.
-    3. An item sold again within 5 seconds (a misclick).
-
-Saves data/processed/purchases.parquet.
-
-Example:
-    uv run python src/model1/clean_purchases.py
-"""
+"""Remove purchases that weren't a real choice."""
 import polars as pl
 
 from data_retrieval.common import ASSETS_DIR, DATA_DIR

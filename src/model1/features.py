@@ -1,16 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Turn purchases into the arrays Model 1 reads. Training and the website
-both use this:
-
-    flags    your hero, your items, both teams' heroes and items
-    numbers  game time, souls, kills, levels, team leads (scaled)
-    label    the item that was bought (training only)
-    blocked  items you can't buy: the ones you own and their components
-
-Example:
-    arrays = encode(purchases, lookups)
-"""
+"""Turn purchases into the arrays Model 1 reads."""
 import numpy as np
 import polars as pl
 
@@ -69,8 +58,7 @@ def situation_row(situation):
 
 
 def all_components(item_id, built_from):
-    """Everything an item is built from, including components of components
-    (Boundless Spirit -> Improved Spirit -> Extra Spirit)."""
+    """Everything an item is built from, including components of components."""
     found = set()
     for component in built_from.get(item_id, []):
         found |= {component} | all_components(component, built_from)
@@ -78,8 +66,7 @@ def all_components(item_id, built_from):
 
 
 def make_lookups(purchases, components):
-    """The order of the items and heroes in the arrays, and each item's
-    components. Saved with the model."""
+    """The order of the items and heroes in the arrays, and each item's components."""
     item_ids = sorted(purchases["item_id"].unique().to_list())
     hero_ids = sorted(purchases["hero_id"].unique().to_list())
     index = {item_id: i for i, item_id in enumerate(item_ids)}
@@ -99,8 +86,7 @@ def raw_numbers(purchases):
 
 
 def add_scaling(lookups, numbers):
-    """Save each number's average and spread. encode() uses them to bring all
-    numbers to the same scale (mean 0, std 1)."""
+    """Save each number's mean and standard deviation, which encode() scales with."""
     lookups["number_mean"] = numbers.mean(axis=0).tolist()
     lookups["number_std"] = np.maximum(numbers.std(axis=0), 1e-6).tolist()
 
@@ -109,7 +95,8 @@ def count_ids(purchases, column, ids):
     """How often each id appears in each row's column, as a rows x ids array."""
     counts = np.zeros((purchases.height, len(ids)), np.uint8)
     values = pl.col(column)
-    if purchases.schema[column] == pl.UInt32:  # one id (hero_id), not a list
+    # hero_id is one id, not a list
+    if purchases.schema[column] == pl.UInt32:
         values = pl.concat_list(column)
     index = {id_: i for i, id_ in enumerate(ids)}
     found = (purchases

@@ -1,20 +1,14 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""The website. You pick the 12 heroes, everyone's items and the match state,
-and it recommends your next item (Model 1), then re-ranks the list (Model 2).
-
-Example:
-    uv run flask --app web.app run --debug
-"""
+"""The website, which recommends items with Model 1 and re-ranks them with Model 2."""
 import csv
 import json
 
 import torch
 from flask import Flask, abort, jsonify, render_template, request
 
-from data_retrieval.common import ASSETS_DIR, ROOT_DIR
+from data_retrieval.common import ASSETS_DIR
 from model1.features import SITUATION_SCHEMA, encode, situation_row
-from model1.model import load_model, recommend
+from model1.model import FINAL_MODEL, load_model, recommend
 from model2.features import RECENT_COLUMNS
 from model2.rerank import rerank
 
@@ -24,11 +18,11 @@ SLOTS = [("weapon", "Weapon"), ("vitality", "Vitality"), ("spirit", "Spirit")]
 TIERS = [(1, "I"), (2, "II"), (3, "III"), (4, "IV")]
 PHASES = [("early", "Early game"), ("mid", "Mid game"), ("late", "Late game")]
 TEAM_SIZE = 6
-MAX_ITEMS = 16  # 4 per slot type + 4 flex
+MAX_ITEMS = 12
 SHORT_LIST = 5
 MIN_SCORE = 0.01
 
-model, lookups = load_model(ROOT_DIR / "results" / "model1" / "final" / "model.pt")
+model, lookups = load_model(FINAL_MODEL)
 KNOWN_HEROES = set(lookups["hero_ids"])
 KNOWN_ITEMS = set(lookups["item_ids"])
 
@@ -129,8 +123,7 @@ def read_situation():
 
 
 def model_recommendations(situation):
-    """Model 1's items, best first: the top 5, and any others scoring at
-    least 1%."""
+    """Model 1's top 5 items, and any others scoring at least 1%."""
     arrays = encode(situation_row(situation), lookups)
     flags, numbers, blocked = (torch.from_numpy(arrays[key]) for key in ["flags", "numbers", "blocked"])
     with torch.no_grad():

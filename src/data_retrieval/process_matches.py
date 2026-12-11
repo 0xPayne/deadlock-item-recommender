@@ -1,14 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Download, parse and save every pending match in data/matches.db, oldest
-first. Failed matches are retried after all pending ones.
-
-Ctrl+C stops right away: running matches go back to pending without counting
-as an attempt. Run it again to continue where it left off.
-
-Example:
-    uv run python src/data_retrieval/process_matches.py --workers 6
-"""
+"""Download, parse and save every pending match in data/matches.db."""
 import argparse
 import os
 import sqlite3
@@ -40,7 +31,7 @@ def parse_args():
     return parser.parse_args()
 
 
-# ---------------------------------------------------------------- database
+# ---------- Database ----------
 
 def reset_interrupted(connection):
     """Matches left in_progress go back to pending; that try doesn't count."""
@@ -50,8 +41,7 @@ def reset_interrupted(connection):
 
 
 def claim_next_match(connection, max_attempts):
-    """Mark the next match to work on as in_progress and return its id (None
-    when nothing is left). Pending matches come before failed ones."""
+    """Mark the next match as in_progress and return its id, or None if none are left."""
     row = connection.execute(
         """SELECT match_id FROM matches
            WHERE status = 'pending' OR (status = 'failed' AND attempts < ?)
@@ -73,10 +63,10 @@ def save_result(connection, match_id, status, error):
 
 def count_by_status(connection):
     return dict(connection.execute(
-        "SELECT status, COUNT(*) FROM matches GROUP BY status"))
+        "SELECT status, COUNT(*) FROM matches GROUP BY status ORDER BY status"))
 
 
-# ---------------------------------------------------------------- one match
+# ---------- One match ----------
 
 def run_parser(replay_path, json_path):
     command = ["node", str(PARSER_SCRIPT), str(replay_path), str(json_path)]
@@ -95,8 +85,8 @@ def remove_leftover_files(replay_dir):
 
 
 def process_match(match_id, out_dir, replay_dir):
-    """Download, parse and save one match. Returns (status, error). Runs in a
-    worker thread, so it never touches the database."""
+    """Download, parse and save one match. Returns (status, error)."""
+    # Runs in a worker thread, so it can't use the database
     if tables_exist(out_dir, match_id):
         return "complete", None
 
@@ -116,7 +106,7 @@ def process_match(match_id, out_dir, replay_dir):
         json_path.unlink(missing_ok=True)
 
 
-# ---------------------------------------------------------------- main loop
+# ---------- Main loop ----------
 
 def reached_limit(started, limit):
     return limit is not None and started >= limit
@@ -125,7 +115,7 @@ def reached_limit(started, limit):
 def process_all(connection, pool, args):
     """Keep every worker busy until --limit is hit or no matches are left."""
     started = 0
-    running = {}  # future -> match_id
+    running = {}  # future: match_id
     while True:
         while len(running) < args.workers and not reached_limit(started, args.limit):
             match_id = claim_next_match(connection, args.max_attempts)
@@ -146,7 +136,7 @@ def process_all(connection, pool, args):
 
 
 def stop_now(connection, replay_dir):
-    """Ctrl+C: reset the running matches, delete their files and quit."""
+    """Reset the running matches, delete their files and quit."""
     reset_interrupted(connection)
     remove_leftover_files(replay_dir)
     print(f"\nStopped: {count_by_status(connection)}", flush=True)

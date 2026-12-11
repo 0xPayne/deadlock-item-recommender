@@ -1,14 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Save hero portraits and item icons from the Deadlock API as .webp files
-in src/web/static/images/, named by id so the website can look them up:
-
-    heroes/<hero_id>.webp   hero card portrait
-    items/<item_id>.webp    shop item icon (as shown in the in-game shop)
-
-Example:
-    uv run python src/data_retrieval/download_images.py
-"""
+"""Save hero portraits and item icons from the Deadlock API for the website."""
 from data_retrieval.common import ROOT_DIR, get_json, get_with_retries
 from data_retrieval.download_assets import (HEROES_URL, ITEMS_URL,
                                             is_playable, of_type)

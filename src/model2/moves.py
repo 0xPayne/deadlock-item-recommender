@@ -1,14 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Decide which items move up the list, and say why.
-
-An item only moves up if it scores clearly higher than the one above it and
-there is a real reason for it in this game, like "You're building gun, and
-this adds to it." SHAP values tell us what raised the score.
-
-Example:
-    order, moved = decide_order(item_ids, scores, shap, values)
-"""
+"""Decide which items move up the list, and say why."""
 import polars as pl
 
 from data_retrieval.common import ASSETS_DIR
@@ -56,10 +47,7 @@ def decide_order(item_ids, scores, shap, values):
 
 
 def best_reason(item_id, support, values):
-    """The true sentence that explains the most of an item's lead, as (how
-    much, sentence), or None. support: how much each input adds to the lead.
-
-    Example: (0.08, "You're building gun, and this adds to it.")"""
+    """The true reason that explains the most of an item's lead, as (how much, sentence)."""
     tags = ITEM_TAGS[item_id]
     gun, spirit = values["my_souls_weapon"], values["my_souls_spirit"]
     build = sum(amount for column, amount in support.items()

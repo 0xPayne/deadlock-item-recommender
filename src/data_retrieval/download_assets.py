@@ -1,11 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Save hero, item, ability, weapon and component lookups from the Deadlock
-API to assets/, so ids in the Parquet files can be turned into names.
-
-Example:
-    uv run python src/data_retrieval/download_assets.py
-"""
+"""Save hero, item, ability and weapon names from the Deadlock API to assets/."""
 from data_retrieval.common import ASSETS_DIR, get_json, write_csv
 
 HEROES_URL = "https://api.deadlock-api.com/v1/assets/heroes"
@@ -59,7 +53,8 @@ def ability_slots(heroes):
     """Ability class name -> (hero_id, slot 1-4 on that hero's ability bar)."""
     slots = {}
     for hero in heroes:
-        if not is_playable(hero):  # unreleased heroes reuse others' abilities
+        # Unreleased heroes reuse other heroes' abilities
+        if not is_playable(hero):
             continue
         bar = hero.get("items") or {}
         for slot in range(1, 5):
@@ -70,25 +65,27 @@ def ability_slots(heroes):
 
 
 def ability_rows(items, item_type, slots=None):
-    """Hero abilities or guns. With slots, each ability also gets its hero and
-    slot from the ability bar (matching ability_1-4 in purchases)."""
+    """Hero abilities or guns. With slots, each ability also gets its hero and slot."""
     rows = []
     for item in of_type(items, item_type):
         heroes = item.get("heroes") or []
         row = {"ability_id": item["id"],
                "name": item["name"],
                "class_name": item["class_name"],
-               # Empty when every hero has it (e.g. Mantle)
+               # Empty when every hero has it, e.g. Mantle
                "hero_id": heroes[0] if len(heroes) == 1 else None}
         if slots is not None:
-            row["hero_id"], row["slot"] = slots.get(item["class_name"],
-                                                    (row["hero_id"], None))
+            row["slot"] = None
+            if item["class_name"] in slots:
+                row["hero_id"], row["slot"] = slots[item["class_name"]]
         rows.append(row)
-    # By hero then slot, with the shared ones (no hero) at the end
-    return sorted(rows, key=lambda row: (row["hero_id"] is None,
-                                         row["hero_id"] or 0,
-                                         row.get("slot") or 9,
-                                         row["name"] or ""))
+    return sorted(rows, key=ability_order)
+
+
+def ability_order(row):
+    """Sorts by hero then slot, with the abilities every hero has at the end."""
+    no_hero = row["hero_id"] is None
+    return no_hero, row["hero_id"] or 0, row.get("slot") or 9, row["name"] or ""
 
 
 def main():

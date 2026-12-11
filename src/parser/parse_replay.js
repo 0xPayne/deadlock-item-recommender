@@ -1,23 +1,18 @@
 // CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+// Parse one replay into four tables and save them as JSON.
 
-// Parse one replay into four tables (purchases, damage, events, snapshots)
-// and save them as JSON. process_matches.py turns that into Parquet.
-//
-// Usage:
-//     node src/parser/parse_replay.js <replay.dem> <output.json>
+import { createReadStream, writeFileSync } from "node:fs";
+import { DemoPacketType, InterceptorStage, Parser } from "@deademx/deadlock";
 
-import { createReadStream, writeFileSync } from 'node:fs';
-import { DemoPacketType, InterceptorStage, Parser } from '@deademx/deadlock';
-
-import { GameState } from './game_state.js';
-import { PurchaseCollector } from './purchases.js';
-import { DamageCollector } from './damage.js';
-import { EventCollector } from './events.js';
-import { SnapshotCollector } from './snapshots.js';
+import { GameState } from "./game_state.js";
+import { PurchaseCollector } from "./purchases.js";
+import { DamageCollector } from "./damage.js";
+import { EventCollector } from "./events.js";
+import { SnapshotCollector } from "./snapshots.js";
 
 const [replayPath, outputPath] = process.argv.slice(2);
 if (!replayPath || !outputPath) {
-    console.error('Usage: node src/parser/parse_replay.js <replay.dem> <output.json>');
+    console.error("Usage: node src/parser/parse_replay.js <replay.dem> <output.json>");
     process.exit(2);
 }
 
@@ -59,17 +54,16 @@ writeFileSync(outputPath, JSON.stringify(result));
 await parser.dispose();
 
 const counts = Object.entries(result).map(([table, rows]) => `${table} ${rows.length}`);
-console.log(counts.join(', '));
+console.log(counts.join(", "));
 
-// The game folder looks like ".../citadel_v6883/citadel", where 6883 is the
-// game version (it changes with every patch).
+// The game folder looks like ".../citadel_v6883/citadel", where 6883 is the version
 function readGameVersion(header) {
-    const match = /citadel_v(\d+)/.exec(header.gameDirectory ?? '');
+    const match = /citadel_v(\d+)/.exec(header.gameDirectory ?? "");
     return match ? Number(match[1]) : null;
 }
 
 function checkReplay(state) {
     const playerCount = state.controllers().length;
     if (playerCount !== 12) throw new Error(`expected 12 players, found ${playerCount}`);
-    if (state.winningTeam() === null) throw new Error('replay has no winner');
+    if (state.winningTeam() === null) throw new Error("replay has no winner");
 }

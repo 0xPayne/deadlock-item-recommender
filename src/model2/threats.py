@@ -1,16 +1,9 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+"""Warn about what is unusual in this game. These are our own rules, not Model 2."""
 
-"""Warn about what is unusual in this game, like a lot of enemy healing, and
-point out the items that help. These are our own rules, not Model 2.
-
-Example:
-    threats = find_threats(values)  # {"anti_heal": "They have a lot of healing (14 items)."}
-"""
-
-# "Unusual" = about the top 20% of games. Item counts grow during a game, so
-# there is one number per 5 minutes: 0-5, 5-10, ..., 40+.
-HIGH_HEALING = [4, 6, 9, 12, 13, 14, 15, 15, 14]  # enemy healing items
-HIGH_CONTROL = [0, 1, 2, 4, 5, 6, 7, 8, 9]  # enemy slow / stun / silence items
+# About the top 20% of games is unusual. One number per 5 minutes: 0-5, ..., 40+
+HIGH_HEALING = [4, 6, 9, 12, 13, 14, 15, 15, 14]
+HIGH_CONTROL = [0, 1, 2, 4, 5, 6, 7, 8, 9]
 MIN_ENEMY_ITEMS = 3  # fewer than this is never "a lot"
 USUAL_DAMAGE = [539, 934, 1041, 1427, 1819, 2161, 2316, 2296, 2521]  # taken in 2 minutes
 
@@ -26,9 +19,7 @@ TIPS = {"bullet_resist": "protects you from their gun damage",
 
 
 def find_threats(values):
-    """{item tag that helps: warning}. values: one item's inputs (see moves.py).
-
-    Example: {"anti_heal": "They have a lot of healing (14 items)."}"""
+    """Warnings about this game, by the item tag that helps."""
     stage = min(int(values["game_minutes"] // 5), 8)
     healing, control = values["enemy_healing_lifesteal"], values["enemy_crowd_control"]
     threats = {}

@@ -1,16 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Build Model 2's training and test data, one row per purchase. Run
-build_outcomes.py first.
-
-Uses the same train/test matches as Model 1. Also saves Model 1's top 10 for
-some test rows, which evaluate.py needs.
-
-Saves data/training/model_2_train.npz and model_2_test.npz.
-
-Example:
-    uv run python src/model2/build_records.py
-"""
+"""Build Model 2's training and test data, one row per purchase."""
 import json
 
 import numpy as np
@@ -18,32 +7,31 @@ import polars as pl
 import torch
 from scipy import sparse
 
-from data_retrieval.common import DATA_DIR, ROOT_DIR
+from data_retrieval.common import DATA_DIR, TRAINING_DIR
 from model1.build_records import split_matches
 from model1.features import encode
-from model1.model import load_model, recommend
+from model1.model import TEST_MODEL, load_model, recommend
 from model2.build_outcomes import FORM_COLUMNS, PURCHASE
 from model2.features import RECENT_COLUMNS, to_inputs
 
-TRAINING_DIR = DATA_DIR / "training"
-# Trained on the training matches only
-MODEL1 = ROOT_DIR / "results" / "model1" / "mlp_1024-1024-512_lr0.0003_seed0" / "model.pt"
 SAMPLE_ROWS = 500_000
-CHUNK_ROWS = 250_000  # encoded a chunk at a time to keep memory down
+CHUNK_ROWS = 250_000  # to keep memory down
 
 
 def make_records(rows, lookups):
     chunks = [to_inputs(chunk, lookups) for chunk in rows.iter_slices(CHUNK_ROWS)]
     inputs = sparse.vstack(chunks, format="csr")
-    return {"data": inputs.data, "indices": inputs.indices, "indptr": inputs.indptr,
-            "shape": inputs.shape,
-            "form": rows.select(FORM_COLUMNS).to_numpy().astype(np.float32),
-            **{name: rows[name].to_numpy() for name in ["attack", "defence", "won", "match_id"]}}
+    records = {"data": inputs.data, "indices": inputs.indices, "indptr": inputs.indptr,
+               "shape": inputs.shape,
+               "form": rows.select(FORM_COLUMNS).to_numpy().astype(np.float32)}
+    for name in ["attack", "defence", "won", "match_id"]:
+        records[name] = rows[name].to_numpy()
+    return records
 
 
 def model1_top10(rows, lookups):
     """Model 1's 10 best items for each row, as item indexes."""
-    model, _ = load_model(MODEL1)
+    model, _ = load_model(TEST_MODEL)
     top = []
     for chunk in rows.iter_slices(100_000):
         arrays = encode(chunk, lookups)

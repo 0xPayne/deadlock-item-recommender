@@ -1,25 +1,12 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Score how the 2 minutes after each purchase went:
-
-    attack   kills + half the assists + damage dealt
-    defence  minus deaths and damage taken
-
-Also saves the damage from the 2 minutes before, and how well the player was
-doing in the match so far.
-
-Saves data/processed/outcomes.parquet.
-
-Example:
-    uv run python src/model2/build_outcomes.py
-"""
+"""Score how the 2 minutes after each purchase went."""
 import polars as pl
 
 from data_retrieval.common import DATA_DIR
 
 WINDOW_S = 120
 CLOCK_OFFSET_S = 79  # our game_time = the API's time - 78.7 s
-CHUNKS = 8  # matches are processed in 8 groups to keep memory down
+CHUNKS = 8  # groups of matches, to keep memory down
 
 DAMAGE_TYPES = ["gun", "spirit", "melee"]
 LOBBY_STATS = ["net_worth", "last_hits", "hero_damage", "objective_damage", "healing"]
@@ -32,10 +19,8 @@ PURCHASE = PLAYER + ["purchase_index"]
 
 
 def add_window_sums(rows, events, columns, start, end):
-    """Add each player's sum of the events columns between start and end
-    seconds from the row's game_time.
-
-    Uses running totals: the total at the end minus the total at the start."""
+    """Add each player's sum of the columns between start and end seconds from game_time."""
+    # The sum is the running total at the end minus the one at the start
     running = (events
                .with_columns(pl.col(key).cast(rows.schema[key]) for key in PLAYER)
                .with_columns(pl.col("time").cast(pl.Float64))
@@ -156,10 +141,10 @@ def main():
                               pl.scan_parquet(tables / "snapshots.parquet").filter(in_chunk)))
         print(f"  chunk {chunk + 1}/{CHUNKS} done", flush=True)
 
+    attack = pl.col("kills") + 0.5 * pl.col("assists") + scaled("damage_dealt")
+    defence = -pl.col("deaths") - scaled("damage_taken")
     outcomes = pl.concat(chunks).with_columns(
-        attack=(pl.col("kills") + 0.5 * pl.col("assists") +
-                scaled("damage_dealt")).cast(pl.Float32),
-        defence=(-pl.col("deaths") - scaled("damage_taken")).cast(pl.Float32)).sort(PURCHASE)
+        attack=attack.cast(pl.Float32), defence=defence.cast(pl.Float32)).sort(PURCHASE)
     outcomes.write_parquet(DATA_DIR / "processed" / "outcomes.parquet")
     print(f"Saved {outcomes.height:,} purchases")
 

@@ -92,6 +92,64 @@ Changing anything about the game sets the button back to Recommend.
    uv run python src/data_retrieval/combine_parquet.py --shard 1
    ```
 
+   Once both shards are in `data/parquet/`, merge them:
+
+   ```bash
+   uv run python src/data_retrieval/combine_parquet.py --merge
+   ```
+
+
+## Training the Models
+
+Both models are already trained and saved in `results/`, so this is only needed to train them again.
+It needs the combined match data from [Collecting data](#collecting-data).
+
+### Model 1
+
+Remove purchases that weren't a real choice, then build the training and test data:
+
+```bash
+uv run python src/model1/clean_purchases.py
+uv run python src/model1/build_records.py
+```
+
+Find the best settings (trains many models), then train the final model on all matches:
+
+```bash
+uv run python src/model1/sweep.py
+uv run python src/model1/train.py --name final --hidden 1024 1024 512 --lr 0.0003 --epochs 26
+```
+
+Compare the best model with recommending popular items:
+
+```bash
+uv run python src/model1/evaluate.py
+```
+
+### Model 2
+
+Tag the items, score how the 2 minutes after each purchase went, and build the training and test data:
+
+```bash
+uv run python src/model2/build_item_tags.py
+uv run python src/model2/build_outcomes.py
+uv run python src/model2/build_records.py
+```
+
+Train it, then check if it helps:
+
+```bash
+uv run python src/model2/train.py
+uv run python src/model2/evaluate.py
+```
+
+### Website scenarios
+
+Pick the real games in the scenario menu:
+
+```bash
+uv run python src/web/build_scenarios.py
+```
 
 ## Assets
 
@@ -106,6 +164,7 @@ Id to name lookups, so we don't need the API:
 
 ```bash
 uv run python src/data_retrieval/download_assets.py
+uv run python src/data_retrieval/download_images.py   # hero and item images for the website
 ```
 
 ## Output

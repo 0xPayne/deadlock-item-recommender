@@ -1,14 +1,9 @@
 /* CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers */
 
-/* 1950s New York look: ink background, brass trim, double rules, deco
-   headings. Colours and fonts match concept/draft-board/README.md. */
-
 :root {
     --ink: #120f0b;
-    /* page background, inputs */
     --panel: #1a1611;
     --raised: #1c1812;
-    /* slots, tiles */
     --line: #3a3226;
     --line-strong: #4a3f2e;
     --brass: #c9a45c;
@@ -22,13 +17,11 @@
     --enemy: #5b8fd6;
     --enemy-text: #7fa6e0;
     --enemy-portrait: #3f6fb8;
-    /* deeper blue for enemy portrait boxes */
     --weapon: #e0913f;
     --vitality: #7bb661;
     --spirit: #b088e0;
     --dead: #e07a5f;
 
-    /* Page title only; everything else is Quantico */
     --font-title: "New Rocker", Georgia, serif;
     --font-display: "Quantico", system-ui, sans-serif;
     --font-caps: "Quantico", system-ui, sans-serif;
@@ -189,7 +182,7 @@ p {
     background: #dcbb77;
 }
 
-/* The recommend button once Model 1 has answered: re-rank with Model 2 */
+/* The recommend button while it re-ranks */
 .btn-green {
     background: var(--vitality);
     color: #16120c;
@@ -276,7 +269,7 @@ p {
     box-shadow: 0 0 0 2px var(--brass-light);
 }
 
-/* Empty slot: dashed box. JS sets background-image to the hero portrait. */
+/* app.js sets the hero portrait as the background */
 .slot-portrait {
     width: 70px;
     height: 95px;
@@ -362,7 +355,7 @@ p {
     letter-spacing: .06em;
 }
 
-/* ---------- Board: picker + sidebar ---------- */
+/* ---------- Board ---------- */
 
 .board {
     display: grid;
@@ -599,7 +592,6 @@ p {
     min-height: 48px;
 }
 
-/* An owned item in the build strip; border colour = slot type */
 .build-item {
     width: 48px;
     height: 48px;
@@ -793,7 +785,6 @@ input[type="range"] {
     flex: 1 1 180px;
 }
 
-/* Alive / dead toggle styled as an outlined button */
 .toggle input {
     position: absolute;
     opacity: 0;
@@ -875,8 +866,7 @@ input[type="range"] {
     padding-right: 4px;
 }
 
-/* Diamond pips: radio 0 is a small "locked" pip, 1-4 fill up to the
-   checked level (JS adds .is-filled to the pips at or below it). */
+/* Ability level diamonds. The first small one means locked. */
 .pip {
     position: relative;
     width: 22px;
@@ -939,7 +929,7 @@ input[type="range"] {
     color: var(--enemy-text);
 }
 
-/* ---------- Recommendations + checklist ---------- */
+/* ---------- Recommendations and checklist ---------- */
 
 .recs {
     margin: 0;
@@ -991,8 +981,6 @@ input[type="range"] {
 
 /* ---------- Made by app.js ---------- */
 
-/* One recommended item: icon, name + cost, score bar. --rec-color is the
-   item's slot colour. */
 .rec {
     display: flex;
     flex-direction: column;
@@ -1037,7 +1025,6 @@ input[type="range"] {
     background: var(--rec-color);
 }
 
-/* Model 2's rank change and reason under a re-ranked item */
 .rank-change {
     margin-right: 8px;
     font-size: 12px;
@@ -1063,7 +1050,6 @@ input[type="range"] {
     color: var(--brass-light);
 }
 
-/* "+1,200 ahead" under each Team vs enemy label */
 .lead {
     display: block;
     font-size: 12px;
@@ -1078,7 +1064,7 @@ input[type="range"] {
     color: var(--enemy-text);
 }
 
-/* Recommend stays locked until the whole checklist is filled in */
+/* Locked until the checklist is filled in */
 .btn:disabled,
 .btn:disabled:hover {
     background: transparent;
@@ -1087,7 +1073,7 @@ input[type="range"] {
     cursor: not-allowed;
 }
 
-/* Already re-ranked: stays green until the game changes */
+/* Stays green after re-ranking */
 .btn-green:disabled,
 .btn-green:disabled:hover {
     border-color: var(--vitality);
@@ -1123,7 +1109,7 @@ input[type="range"] {
     cursor: not-allowed;
 }
 
-/* The open list uses normal colours so it's readable */
+/* Plain colors, so the open list is readable */
 .scenario-picker option,
 .scenario-picker optgroup {
     background: var(--panel);

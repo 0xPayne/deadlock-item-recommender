@@ -1,24 +1,22 @@
 // CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+// Collect the damage heroes deal and take, added up per second.
 
-// Damage table: hits where a hero is the attacker or victim, added up per
-// second, attacker, victim, damage type and ability/item.
+import { MessagePacketType } from "@deademx/deadlock";
 
-import { MessagePacketType } from '@deademx/deadlock';
-
-const DAMAGE_TYPES = { 1: 'gun', 2: 'spirit', 3: 'melee', 7: 'pure' };
+const DAMAGE_TYPES = { 1: "gun", 2: "spirit", 3: "melee", 7: "pure" };
 const HEAD = 1; // hit group of a headshot
 
 export class DamageCollector {
     constructor(state) {
         this.state = state;
-        this.groups = new Map(); // "second|attacker|victim|..." -> row
+        this.groups = new Map(); // "second|attacker|victim|...": row
     }
 
     onMessage(message) {
         if (!message.is(MessagePacketType.CITADEL_USER_MESSAGE_DAMAGE)) return;
         const hit = message.data;
         const gameTime = this.state.gameTime();
-        if (gameTime === null) return; // the game clock doesn't exist yet
+        if (gameTime === null) return;
 
         const attackerSlot = this.state.slotOfEntity(hit.entindexAttacker);
         const victimSlot = this.state.slotOfEntity(hit.entindexVictim);
@@ -30,11 +28,11 @@ export class DamageCollector {
             attacker_type: this.state.entityType(hit.entindexAttacker),
             victim_slot: victimSlot,
             victim_type: this.state.entityType(hit.entindexVictim),
-            damage_type: DAMAGE_TYPES[hit.citadelType] ?? 'other',
-            ability_id: hit.abilityId, // weapon, ability or item that did it
+            damage_type: DAMAGE_TYPES[hit.citadelType] ?? "other",
+            ability_id: hit.abilityId, // ability, item or weapon
         };
 
-        const key = Object.values(row).join('|');
+        const key = Object.values(row).join("|");
         if (!this.groups.has(key)) {
             this.groups.set(key, { ...row, damage: 0, damage_before_resist: 0, hits: 0, headshot_hits: 0 });
         }

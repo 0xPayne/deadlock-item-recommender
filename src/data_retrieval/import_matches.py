@@ -1,20 +1,12 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Import our shard of the match ids into data/matches.db, which tracks each
-match's status so processing can stop and pick up where it left off. A match
-belongs to shard match_id % num_shards. Matches already in the database are
-left alone, so running this again never loses progress.
-
-Example:
-    uv run python src/data_retrieval/import_matches.py \
-        --file data/match_ids.csv --shard 0
-"""
+"""Import our shard of the match ids into data/matches.db, which tracks each match's status."""
 import argparse
 import csv
 import sqlite3
 from pathlib import Path
 
 from data_retrieval.common import DATA_DIR
+from data_retrieval.process_matches import count_by_status
 
 # status: pending, in_progress, no_replay, failed (see error) or complete
 CREATE_TABLE = """
@@ -69,8 +61,7 @@ def main():
 
     print(f"{len(rows)} matches belong to shard {args.shard}, "
           f"{added} were new")
-    for status, count in connection.execute(
-            "SELECT status, COUNT(*) FROM matches GROUP BY status ORDER BY status"):
+    for status, count in count_by_status(connection).items():
         print(f"  {status:<12} {count}")
     connection.close()
 

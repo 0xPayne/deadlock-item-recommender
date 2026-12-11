@@ -8,6 +8,8 @@ dependencies = [
     "numpy>=2.5.5",
     "polars>=2.2.0",
     "requests>=2.34.2",
+    "scipy>=1.18.1",
+    # Not imported, but PyTorch and LightGBM crash together on Macs without it
     "shap>=0.54.1",
     "torch>=2.15.0",
     "zstandard>=0.25.0",

@@ -1,13 +1,5 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-"""Find matches that have a replay and save their ids to a CSV. About the
-same number of matches is taken from every hour, so they are spread evenly
-over the date range.
-
-Example:
-    uv run python src/data_retrieval/find_matches.py \
-        --start 2026-11-06 --end 2026-11-25 --max-matches 10000 --min-badge 91
-"""
+"""Find matches that have a replay, spread evenly over time, and save their ids to a CSV."""
 import argparse
 import math
 from datetime import datetime, timedelta, timezone

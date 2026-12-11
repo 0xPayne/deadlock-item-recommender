@@ -1,19 +1,15 @@
 // CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+// Collect every item bought, with the game state just before.
 
-// Purchases table: one row per item bought, with the game state just before.
-// A purchase is an AbilitiesChanged message with change = 0. It arrives
-// before the tick's state update, so the item isn't owned yet and the souls
-// aren't spent yet when we read the state.
+import { MessagePacketType } from "@deademx/deadlock";
 
-import { MessagePacketType } from '@deademx/deadlock';
-
-const PURCHASED = 0;
+const PURCHASED = 0; // change type
 
 export class PurchaseCollector {
     constructor(state) {
         this.state = state;
         this.rows = [];
-        this.purchaseCount = new Map(); // player slot -> purchases so far
+        this.purchaseCount = new Map(); // player slot: purchases so far
     }
 
     onMessage(message) {
@@ -21,6 +17,7 @@ export class PurchaseCollector {
         const { purchaserPlayerSlot: slot, abilityId: itemId, change } = message.data;
         if (change !== PURCHASED || slot < 0) return;
 
+        // The message comes before the state update, so the item isn't owned or paid for yet
         const players = this.state.allPlayerStates();
         const buyer = players.find((p) => p.player_slot === slot);
         if (!buyer) return;
@@ -34,7 +31,7 @@ export class PurchaseCollector {
         this.rows.push({
             game_time: this.state.gameTime(),
             player_slot: slot,
-            purchase_index: purchaseIndex, // 0 = this player's first purchase
+            purchase_index: purchaseIndex,
             item_id: itemId,
 
             hero_id: buyer.hero_id,
@@ -61,10 +58,10 @@ export class PurchaseCollector {
             ally_items: allies.flatMap((p) => p.items),
             enemy_items: enemies.flatMap((p) => p.items),
 
-            team_net_worth: sum([buyer, ...allies], 'net_worth'),
-            enemy_net_worth: sum(enemies, 'net_worth'),
-            team_kills: sum([buyer, ...allies], 'kills'),
-            enemy_kills: sum(enemies, 'kills'),
+            team_net_worth: sum([buyer, ...allies], "net_worth"),
+            enemy_net_worth: sum(enemies, "net_worth"),
+            team_kills: sum([buyer, ...allies], "kills"),
+            enemy_kills: sum(enemies, "kills"),
             team_objectives_alive: objectives[buyer.team],
             enemy_objectives_alive: objectives[1 - buyer.team],
         });

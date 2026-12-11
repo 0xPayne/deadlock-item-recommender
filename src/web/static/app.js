@@ -1,8 +1,5 @@
 // CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
-
-// Every click changes `state`, then render() redraws the page from it. The
-// match numbers stay in the form. The button first asks Model 1 for items
-// (/api/recommend), then has Model 2 re-rank them (/api/rerank).
+// Every click changes the state, then render() redraws the page from it.
 
 const DATA = JSON.parse(document.getElementById("game-data").textContent);
 const TEAM_SIZE = DATA.team_size;
@@ -27,7 +24,7 @@ function newState() {
         tab: "heroes",
         filter: "all",
         query: "",
-        scenario: null,  // the real scenario loaded, until something is changed
+        scenario: null,
     };
 }
 
@@ -40,11 +37,14 @@ function slotLabel(index) {
     return index < TEAM_SIZE ? `Ally ${index}` : `Enemy ${index - TEAM_SIZE + 1}`;
 }
 
+function countText(count, word) {
+    return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
 function formatNumber(n) {
     return Number(n || 0).toLocaleString("en-US");
 }
 
-// A new element, e.g. makeElement("p", "hint", "No items yet.")
 function makeElement(tag, className, text = "") {
     const element = document.createElement(tag);
     element.className = className;
@@ -59,17 +59,22 @@ function itemIcon(itemId) {
     return image;
 }
 
-// Every item an owned item is built from (components of components too)
+// Everything the owned items are built from, including components of components
 function blockedItems(owned) {
     const blocked = new Set();
-    const visit = (itemId) => (itemsById.get(itemId)?.components || []).forEach((component) => {
-        if (!blocked.has(component)) { blocked.add(component); visit(component); }
-    });
-    owned.forEach(visit);
+    function addComponents(itemId) {
+        const components = itemsById.get(itemId)?.components || [];
+        components.forEach((component) => {
+            if (blocked.has(component)) return;
+            blocked.add(component);
+            addComponents(component);
+        });
+    }
+    owned.forEach(addComponents);
     return blocked;
 }
 
-// The form's value for one field (the alive checkbox counts as 1/0)
+// The alive checkbox counts as 1 or 0
 function fieldValue(name) {
     const field = form.elements[name];
     if (field.type === "checkbox") return field.checked ? "1" : "0";
@@ -90,7 +95,7 @@ function pickHero(heroId) {
     if (slot.heroId !== heroId) slot.items = [];
     slot.heroId = heroId;
 
-    // Draft-style: move on to the next empty slot, then to your items
+    // Move on to the next empty slot, then to your items
     const next = state.slots.findIndex((other) => !other.heroId);
     if (next === -1) {
         state.active = 0;
@@ -127,7 +132,6 @@ function clearAll() {
     render();
 }
 
-// Load one of the real purchase moments from assets/scenarios.json
 function loadScenario(id) {
     const scenario = DATA.scenarios.find((s) => s.id === id);
     if (!scenario) return;
@@ -144,7 +148,7 @@ function loadScenario(id) {
     render();
 }
 
-// A loaded scenario stops being the real moment once anything is changed
+// Once anything changes, it's no longer the real match
 function leaveScenario() {
     state.scenario = null;
     scenarioSelect.value = "";
@@ -162,7 +166,6 @@ function render() {
     applyFilters();
 }
 
-// "In the real match, Haze bought Toxic Bullets next."
 function renderScenarioNote() {
     const note = document.getElementById("scenario-note");
     const scenario = state.scenario;
@@ -183,8 +186,7 @@ function renderSlots() {
         button.querySelector(".slot-portrait").style.backgroundImage =
             hero ? `url("${IMAGES}/heroes/${hero.hero_id}.webp")` : "";
         button.querySelector(".slot-name").textContent = hero ? hero.name : "Pick hero";
-        button.querySelector(".slot-count").textContent =
-            `${slot.items.length} item${slot.items.length === 1 ? "" : "s"}`;
+        button.querySelector(".slot-count").textContent = countText(slot.items.length, "item");
         button.setAttribute("aria-label", `${slotLabel(index)}: ${hero ? hero.name : "empty"}`);
     });
 }
@@ -265,7 +267,7 @@ function renderMatchState() {
         `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     document.getElementById("health-out").textContent = fieldValue("health");
 
-    // Fill each ability's pips up to its level
+    // Fill each ability's diamonds up to its level
     document.querySelectorAll(".pips").forEach((group) => {
         const level = Number(group.querySelector("input:checked")?.value || 0);
         group.querySelectorAll(".pip").forEach((pip) => {
@@ -274,13 +276,15 @@ function renderMatchState() {
         });
     });
 
-    // "+1,200 ahead" under each Team vs enemy row
+    // How far ahead or behind your team is
     document.querySelectorAll(".duel:not(.duel-head)").forEach((row) => {
         const [ours, theirs] = row.querySelectorAll("input");
         const lead = row.querySelector(".lead");
         const difference = (Number(ours.value) || 0) - (Number(theirs.value) || 0);
-        lead.textContent = difference === 0 ? "Even"
-            : `${difference > 0 ? "+" : "−"}${formatNumber(Math.abs(difference))} ${difference > 0 ? "ahead" : "behind"}`;
+        const amount = formatNumber(Math.abs(difference));
+        if (difference > 0) lead.textContent = `+${amount} ahead`;
+        else if (difference < 0) lead.textContent = `−${amount} behind`;
+        else lead.textContent = "Even";
         lead.classList.toggle("is-ahead", difference > 0);
         lead.classList.toggle("is-behind", difference < 0);
     });
@@ -299,20 +303,22 @@ const NUMBER_FIELDS = [
 const RECENT_FIELDS = ["recent_gun_taken", "recent_spirit_taken", "recent_melee_taken",
     "recent_damage_dealt"];
 
-// Each checklist row: [done?, detail text]
+// Each row of the checklist as [done, text]
 function checklist() {
     const you = heroesById.get(state.slots[0].heroId);
     const allies = state.slots.slice(1, TEAM_SIZE);
     const enemies = state.slots.slice(TEAM_SIZE);
-    const itemCount = (slots) => slots.reduce((total, slot) => total + slot.items.length, 0);
-    const numbersSet = NUMBER_FIELDS.filter((names) => names.every((name) => fieldValue(name) !== "")).length;
-    const recentSet = RECENT_FIELDS.filter((name) => fieldValue(name) !== "").length;
+    const itemCount = (slots) => slots.flatMap((slot) => slot.items).length;
+    const heroCount = (slots) => slots.filter((slot) => slot.heroId).length;
+    const isFilled = (name) => fieldValue(name) !== "";
+    const numbersSet = NUMBER_FIELDS.filter((names) => names.every(isFilled)).length;
+    const recentSet = RECENT_FIELDS.filter(isFilled).length;
 
     return {
         hero: [Boolean(you), you ? you.name : "—"],
         items: [true, `${state.slots[0].items.length} owned`],
-        allies: [allies.every((slot) => slot.heroId), `${allies.filter((slot) => slot.heroId).length} / ${allies.length}`],
-        enemies: [enemies.every((slot) => slot.heroId), `${enemies.filter((slot) => slot.heroId).length} / ${enemies.length}`],
+        allies: [heroCount(allies) === allies.length, `${heroCount(allies)} / ${allies.length}`],
+        enemies: [heroCount(enemies) === enemies.length, `${heroCount(enemies)} / ${enemies.length}`],
         ally_items: [true, `${itemCount(allies)} total`],
         enemy_items: [true, `${itemCount(enemies)} total`],
         numbers: [numbersSet === NUMBER_FIELDS.length, `${numbersSet} / ${NUMBER_FIELDS.length}`],
@@ -339,7 +345,7 @@ function renderChecks() {
     if (!recsList.children.length) recsHint.textContent = recommendationHint();
 }
 
-// Search box + category chips: hide tiles, tiers and columns that don't match
+// Hide everything that doesn't match the search box and category
 function applyFilters() {
     const query = state.query.trim().toLowerCase();
     const matches = (tile) => !query || tile.dataset.name.includes(query);
@@ -367,10 +373,9 @@ const recsToggle = document.getElementById("recs-toggle");
 const recsThreats = document.getElementById("recs-threats");
 const SHORT_LIST = 5;
 let showAllRecs = false;
-let model1Recs = [];  // Model 1's last answer
+let model1Recs = [];
 
-// The one button: "recommend" (Model 1), then "rerank" (Model 2), then
-// "reranked" (done). Any change to the game goes back to "recommend".
+// The button's three steps. Any change to the game goes back to the first.
 const BUTTON_TEXT = {
     recommend: "Recommend next item",
     rerank: "Rerank by expected impact",
@@ -407,7 +412,6 @@ function recommendationHint() {
         : "Fill in every row of the inputs checklist to get a recommendation.";
 }
 
-// Empty the list and show a message instead
 function clearRecommendations(message = recommendationHint()) {
     model1Recs = [];
     showThreats([]);
@@ -418,13 +422,11 @@ function clearRecommendations(message = recommendationHint()) {
     recsHint.textContent = message;
 }
 
-// What is unusual about this game, once above the list
 function showThreats(threats) {
     recsThreats.textContent = threats.join(" ");
     recsThreats.hidden = !threats.length;
 }
 
-// Model 1's list, or Model 2's re-ranked one
 function showRecommendations(recommendations) {
     const before = rowPositions();
     const topScore = Math.max(...recommendations.map((rec) => rec.score));
@@ -441,7 +443,6 @@ function recommendationRow(rec, rank, topScore) {
 
     const name = makeElement("strong", "rec-name", rec.name);
     if (rec.model1_rank) name.prepend(rankChange(rec.model1_rank - rank));
-    // Mark the item the player really bought
     if (rec.item_id === state.scenario?.bought) {
         row.classList.add("is-real-pick");
         name.append(makeElement("span", "real-pick", "Real pick"));
@@ -473,7 +474,7 @@ function recommendationRow(rec, rank, topScore) {
     return row;
 }
 
-// "▲ 3" in green (rose 3 ranks), "▼ 2" in red, "–" if it stayed
+// How many ranks Model 2 moved an item
 function rankChange(change) {
     const ranks = Math.abs(change);
     if (change === 0) {
@@ -482,12 +483,13 @@ function rankChange(change) {
         return badge;
     }
     const up = change > 0;
-    const badge = makeElement("span", `rank-change ${up ? "is-up" : "is-down"}`, `${up ? "▲" : "▼"} ${ranks}`);
-    badge.title = `${ranks} rank${ranks === 1 ? "" : "s"} ${up ? "higher" : "lower"} than Model 1`;
+    const badge = makeElement("span", "rank-change", `${up ? "▲" : "▼"} ${ranks}`);
+    badge.classList.add(up ? "is-up" : "is-down");
+    badge.title = `${countText(ranks, "rank")} ${up ? "higher" : "lower"} than Model 1`;
     return badge;
 }
 
-// Where each shown row is on screen, by item id
+// Where each row is on the screen, by item id
 function rowPositions() {
     const positions = new Map();
     [...recsList.children].forEach((row) => {
@@ -513,7 +515,7 @@ function slideFrom(before) {
 
 // ---------- Asking the server ----------
 
-// The whole game situation. Form fields are named like the models' columns.
+// The form's fields are named like the models' inputs
 function buildRequest() {
     const [you, ...allies] = state.slots.slice(0, TEAM_SIZE);
     const enemies = state.slots.slice(TEAM_SIZE);
@@ -529,7 +531,7 @@ function buildRequest() {
         request[name] = Number(fieldValue(name));
     });
     request.game_time = request.game_minutes * 60;
-    request.max_health = 100;  // the form's health is a percentage
+    request.max_health = 100; // the form's health is a percentage
     return request;
 }
 
@@ -578,21 +580,20 @@ async function rerank() {
 
 // ---------- Setup ----------
 
-// `step` on the number fields is only for the arrows: without this the
-// browser refuses to submit exact values like 1,234 souls
+// Otherwise the browser refuses exact values like 1,234 souls
 form.noValidate = true;
 
-// "No matches" messages for the search box
 function makeEmptyMessage(text, panel) {
     const message = makeElement("p", "hint", text);
     message.hidden = true;
     panel.append(message);
     return message;
 }
-const noHeroes = makeEmptyMessage("No heroes match that search.", document.querySelector('[data-panel="heroes"]'));
+
+const heroPanel = document.querySelector('[data-panel="heroes"]');
+const noHeroes = makeEmptyMessage("No heroes match that search.", heroPanel);
 const noItems = makeEmptyMessage("No items match that search.", document.querySelector(".shop"));
 
-// A lead line under each Team vs enemy label
 document.querySelectorAll(".duel:not(.duel-head) > span").forEach((label) => {
     label.append(makeElement("small", "lead"));
 });
@@ -638,7 +639,6 @@ scenarioSelect.addEventListener("change", () => {
     if (scenarioSelect.value) loadScenario(scenarioSelect.value);
 });
 
-// Any match-state change redraws the clock, pips, leads and checklist
 form.addEventListener("input", () => {
     leaveScenario();
     renderScenarioNote();
