@@ -14,7 +14,7 @@
 \begin{document}
 
 \title{Deadlock Item Recommendation Using Neural Networks and Gradient Boosted Trees%
-\thanks{CPSC 371 course project by Team Clanker Spankers.}}
+	\thanks{CPSC 371 course project by Team Clanker Spankers.}}
 
 \author{\IEEEauthorblockN{Joshua Payne}
 	\IEEEauthorblockA{\textit{Department of Computer Science} \\
@@ -45,13 +45,35 @@ Esports, or organized competitive video gaming, reached an estimated 335 million
 
 Deadlock is an upcoming 6v6 game from Valve that combines a MOBA with a hero shooter \cite{b3}. During a match, players earn a currency called Souls and spend it on items that strengthen their character, known as a hero. Aim and general knowledge of hero shooters are important, but knowing which item to buy in each situation can also influence the outcome of a match.
 
-Choosing an item has a steep learning curve and takes significant time and experience to master. A useful purchase depends on the hero being played, the items already owned, the heroes and items on both teams, and the state of the match. Players must also decide quickly. New players often follow the community's most popular recommendations, which may not suit the match they are in \cite{b1}. A recommender system that considers this context can support their decisions and ease the learning curve.
+Choosing an item has a steep learning curve and takes significant time and experience to master. A useful purchase depends on the hero being played, the items already owned, the heroes and items on both teams, and the state of the match. Players must also decide quickly \cite{b4}. New players often follow the community's most popular recommendations, which may not suit the match they are in \cite{b1}. A recommender system that considers this context can support their decisions and ease the learning curve.
 
 We built a recommender system for Deadlock that uses two models. The first is a multi-layer perceptron (MLP), a type of neural network, that learns which items players in high-ranked matches buy in similar situations. However, a common purchase is not always a helpful one. The second model therefore uses gradient boosted trees to estimate how much each item helps the player in fights over the next two minutes. It reranks the first model's top ten items, but only when there is a clear reason, which is then shown to the player. Both models are available through a website where a player can enter the current match state.
 
 We trained and tested the system on about 6.1 million purchases from 31,929 matches. In test matches, the item a player bought was in our first model's top five 88.4\% of the time, compared to 61.6\% when recommending the most popular items for the same hero and stage of the game. Items that the second model rated highly were linked to slightly better results in fights and a slightly higher win rate. However, it rarely changes the first model's order, and those changes had no clear effect on win rate.
 
-\section{Background}
+\section{Background and Related Work}
+
+\subsection{Deadlock}
+A standard match of Deadlock is played by two teams of six on a map with three lanes \cite{b3}. Each player controls a hero with a primary weapon and four unique abilities. The objective is to push the team's army, known as Troopers, down the lanes, destroy the structures that defend them, and defeat the Patron in the enemy base.
+
+Players earn Souls by completing objectives, farming camps, clearing Troopers, and defeating enemy heroes. Souls are spent at a shop on items, which fall into three categories:
+\begin{itemize}
+	\item Weapon items improve the hero's primary weapon, such as its damage, fire rate, or ammunition.
+	\item Spirit items improve the hero's abilities, such as their damage or cooldowns. Some also add new capabilities, such as crowd control, which slows, stuns, or silences enemies.
+	\item Vitality items mainly improve health and defense, but some offer utility for specific situations.
+\end{itemize}
+A standard match offers 156 purchasable items in four price tiers, from 800 to 6,400 Souls \cite{b3}. Some items are components, which are used up when the player buys a more expensive item built from them. Inventory space is also limited, so players must choose their items carefully.
+
+The best item therefore changes from match to match. Most damage in Deadlock comes from guns or spirit abilities, and each type is reduced by its own resistance, so a useful item depends on what the enemies have bought. It also depends on net worth, the total value of a player's Souls and items, which shows how far ahead or behind they are. In addition, game updates change the strength of heroes and items, which can make a recommender outdated \cite{b4}.
+
+\subsection{Related Work}
+Machine learning has been applied to several problems in MOBA games, including item recommendation and win prediction. Araujo et al. \cite{b1} studied item recommendation in League of Legends using 184,070 ranked matches. Given a player's character and the enemy team, their system recommends a set of finished items. They compared association rules, decision trees, logistic regression, and an artificial neural network with two hidden layers. The neural network performed best, while recommending the most popular items for each character performed poorly. This suggests that item choices depend on the match, and that neural networks can learn them.
+
+Dallmann et al. \cite{b4} predicted the next item that a Dota 2 player would buy, based on the items the player had already bought. An MLP outperformed logistic regression and a baseline that always recommends the most popular items. Recurrent neural networks, which also use the order of the purchases, performed best. However, their models did not use other information about the match, such as the enemy heroes.
+
+Viggiato and Bezemer \cite{b2} used machine learning to predict the winner of professional Dota 2 matches from information available before the match. Gradient boosted trees outperformed random forests and logistic regression. They then used Shapley additive explanations (SHAP) to find which factors were most important to the prediction. Their work shows that boosted trees can outperform other common models on MOBA data and that their predictions can be explained.
+
+Our work builds on these ideas. Like Araujo et al. and Dallmann et al., we use a neural network to learn from the purchases of past players. We also recommend the next item instead of a complete set, but we consider the state of the match at that moment, including the heroes and items of all twelve players. Like Viggiato and Bezemer, we use boosted trees and SHAP, but we score and explain individual items instead of predicting the winner.
 
 \section{Proposed Approach}
 \section{Dataset and Preprocessing}
@@ -64,6 +86,7 @@ We trained and tested the system on about 6.1 million purchases from 31,929 matc
 	\bibitem{b1} V. Araujo, F. Rios, and D. Parra, ``Data mining for item recommendation in MOBA games,'' in Proc. 13th ACM Conf. Recommender Syst., 2019, pp. 393--397.
 	\bibitem{b2} M. Viggiato and C.-P. Bezemer, ``Trouncing in Dota 2: an investigation of blowout matches,'' in Proc. AAAI Conf. Artif. Intell. Interact. Digit. Entertain., vol. 16, no. 1, 2020, pp. 294--300.
 	\bibitem{b3} ``Deadlock Wiki.'' Accessed: Dec. 10, 2026. [Online]. Available: https://deadlock.wiki
+	\bibitem{b4} A. Dallmann, J. Kohlmann, D. Zoller, and A. Hotho, ``Sequential item recommendation in the MOBA game Dota 2,'' in Proc. Int. Conf. Data Mining Workshops (ICDMW), 2021, pp. 10--17.
 \end{thebibliography}
 
 \end{document}
