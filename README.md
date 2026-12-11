@@ -25,12 +25,14 @@ npm ci       # installs the replay parser from package-lock.json
 
 After pulling changes that touch the lock files, rerun `uv sync` / `npm ci`.
 
-## Running the website
-The site is built in python using flask, after completing setup requirements, start it from the  project root:
+## Running the Website
+
+The site is built in Python using Flask. After completing [Setup](#setup), start it from the  project root:
 
 ```bash
 uv run flask --app web.app run --debug
 ```
+Then 
 ## Using the Models
 
 The site uses two different AI models:
