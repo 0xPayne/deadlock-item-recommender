@@ -41,16 +41,15 @@
 
 \section{Introduction}
 
-Deadlock is an early access 6v6 hero shooter and multiplayer online battle arena (MOBA) game. The objective is to push the team's army, known as Troopers, into the enemy base and destroy the enemy Patron. During a match, players earn a currency called Souls and spend it on items that strengthen their character, known as a hero \cite{b1}.
+Esports, or organized competitive video gaming, reached an estimated 335 million spectators in 2018 \cite{b1}. Multiplayer online battle arena (MOBA) games are among its most popular genres. In these games, two teams compete to destroy the other's base, and the largest titles, such as Dota 2 and League of Legends, offer multi-million dollar tournaments \cite{b2}.
 
-Aim and general knowledge of hero shooters are important, but knowing which item to buy in each situation can also influence the outcome of a match. This skill has a steep learning curve and takes significant time and experience to master. A useful purchase depends on the hero being played, the items already owned, the heroes and items on both teams, and the state of the match. Players must also decide quickly. New players may rely on popular builds, which do not adapt to the match being played.
+Deadlock is an upcoming 6v6 game from Valve that combines a MOBA with a hero shooter \cite{b3}. During a match, players earn a currency called Souls and spend it on items that strengthen their character, known as a hero. Aim and general knowledge of hero shooters are important, but knowing which item to buy in each situation can also influence the outcome of a match.
 
+Choosing an item has a steep learning curve and takes significant time and experience to master. A useful purchase depends on the hero being played, the items already owned, the heroes and items on both teams, and the state of the match. Players must also decide quickly. New players often follow the community's most popular recommendations, which may not suit the match they are in \cite{b1}. A recommender system that considers this context can support their decisions and ease the learning curve.
 
-We built a recommender system that uses the current match state to suggest what to buy next. It has two models. The first is a multi-layer perceptron (MLP), a type of neural network, that learns which items players in high-ranked matches buy in similar situations. We started from their choices because they reflect game knowledge that new players lack. However, a common purchase is not always a helpful one. The second model therefore uses gradient boosted trees to estimate how much each item helps the player in fights over the next two minutes. It uses these estimates to rerank the first model's top ten items, but only when there is a clear reason, which is then shown to the player. Both models are available through a website where a player can enter the current match state and receive recommendations.
+We built a recommender system for Deadlock that uses two models. The first is a multi-layer perceptron (MLP), a type of neural network, that learns which items players in high-ranked matches buy in similar situations. However, a common purchase is not always a helpful one. The second model therefore uses gradient boosted trees to estimate how much each item helps the player in fights over the next two minutes. It reranks the first model's top ten items, but only when there is a clear reason, which is then shown to the player. Both models are available through a website where a player can enter the current match state.
 
-We trained and tested the system on about 6.1 million purchases from 31,929 matches. In test matches, the item a player bought was in our first model's top five 88.4\% of the time, compared to 61.6\% when recommending the most popular items for the same hero and stage of the game.
-
-To test the second model, we checked whether the items it rated highly were linked to better results. Among the first model's top ten items, players who bought one of the second model's three highest-rated items won 0.89 percentage points more often than players who bought one of its three lowest-rated items, after accounting for the state of the match. This is a small difference, and it does not prove that the items caused the extra wins. In practice, the second model rarely changes the first model's order, and the changes it made had no clear effect on win rate.
+We trained and tested the system on about 6.1 million purchases from 31,929 matches. In test matches, the item a player bought was in our first model's top five 88.4\% of the time, compared to 61.6\% when recommending the most popular items for the same hero and stage of the game. Items that the second model rated highly were linked to slightly better results in fights and a slightly higher win rate. However, it rarely changes the first model's order, and those changes had no clear effect on win rate.
 
 \section{Background}
 
@@ -62,7 +61,9 @@ To test the second model, we checked whether the items it rated highly were link
 
 
 \begin{thebibliography}{00}
-	\bibitem{b1} ``Deadlock Wiki.'' Accessed: Dec. 10, 2026. [Online]. Available: https://deadlock.wiki
+	\bibitem{b1} V. Araujo, F. Rios, and D. Parra, ``Data mining for item recommendation in MOBA games,'' in Proc. 13th ACM Conf. Recommender Syst., 2019, pp. 393--397.
+	\bibitem{b2} M. Viggiato and C.-P. Bezemer, ``Trouncing in Dota 2: an investigation of blowout matches,'' in Proc. AAAI Conf. Artif. Intell. Interact. Digit. Entertain., vol. 16, no. 1, 2020, pp. 294--300.
+	\bibitem{b3} ``Deadlock Wiki.'' Accessed: Dec. 10, 2026. [Online]. Available: https://deadlock.wiki
 \end{thebibliography}
 
 \end{document}
