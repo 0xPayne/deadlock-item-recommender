@@ -140,7 +140,7 @@ def item_tags(item):
 
 
 def main():
-    _, lookups = load_model(ROOT_DIR / "results" / "final" / "model.pt")
+    _, lookups = load_model(ROOT_DIR / "results" / "model1" / "final" / "model.pt")
     model_items = set(lookups["item_ids"])
     api_items = {item["id"]: item for item in get_json(ITEMS_URL) if item["type"] == "upgrade"}
     items = pl.read_csv(ASSETS_DIR / "items.csv").filter(pl.col("item_id").is_in(model_items))

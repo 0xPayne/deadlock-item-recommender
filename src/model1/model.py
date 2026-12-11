@@ -1,15 +1,18 @@
 # CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
 
-"""Model 1: a neural network (MLP) that scores all 156 items for one
-purchase moment. 619 inputs (600 flags + 19 numbers) -> hidden layers ->
-one score per item.
+"""Model 1: a neural network that looks at a game situation and gives each of
+the 156 items a score for how likely a player is to buy it next.
+
+Example:
+    model, lookups = load_model("results/model1/final/model.pt")
+    probabilities, items = recommend(model, flags, numbers, blocked, k=5)
 """
 import torch
 from torch import nn
 
 
 class ItemMLP(nn.Module):
-    def __init__(self, num_inputs, num_items, hidden_sizes=(512, 256), dropout=0.2):
+    def __init__(self, num_inputs, num_items, hidden_sizes, dropout):
         super().__init__()
         layers = []
         size = num_inputs
@@ -24,9 +27,8 @@ class ItemMLP(nn.Module):
 
 
 def masked_scores(model, flags, numbers, blocked):
-    """Item scores, with blocked items (owned, or a component of something
-    owned) set to -inf so they can never be picked."""
-    x = torch.cat([flags.float(), numbers], dim=1)  # the 619 inputs
+    """Every item's score. Blocked items get -infinity, so they're never picked."""
+    x = torch.cat([flags.float(), numbers], dim=1)
     return model(x).masked_fill(blocked, float("-inf"))
 
 
@@ -36,11 +38,11 @@ def recommend(model, flags, numbers, blocked, k=5):
     return probabilities.topk(k, dim=1)
 
 
-def load_model(path, device="cpu"):
+def load_model(path):
     """Load a model saved by train.py. Returns (model, lookups)."""
-    saved = torch.load(path, map_location=device)
+    saved = torch.load(path, map_location="cpu")
     model = ItemMLP(saved["num_inputs"], len(saved["lookups"]["item_ids"]),
                     saved["hidden"], saved["dropout"])
     model.load_state_dict(saved["weights"])
     model.eval()  # turns dropout off
-    return model.to(device), saved["lookups"]
+    return model, saved["lookups"]

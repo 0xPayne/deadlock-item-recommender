@@ -26,8 +26,8 @@ from model2.build_outcomes import FORM_COLUMNS, PURCHASE
 from model2.features import RECENT_COLUMNS, to_inputs
 
 TRAINING_DIR = DATA_DIR / "training"
-MODEL1 = ROOT_DIR / "results" / "mlp_1024-1024-512_lr0.0003_seed0" / \
-    "model.pt"  # train matches only
+# Trained on the training matches only
+MODEL1 = ROOT_DIR / "results" / "model1" / "mlp_1024-1024-512_lr0.0003_seed0" / "model.pt"
 SAMPLE_ROWS = 500_000
 CHUNK_ROWS = 250_000  # encoded a chunk at a time to keep memory down
 
@@ -61,8 +61,7 @@ def main():
                                columns=PURCHASE + FORM_COLUMNS + RECENT_COLUMNS
                                + ["attack", "defence"])
 
-    for name, rows in zip(["train", "test"],
-                          split_matches(purchases, lookups["test_share"], lookups["seed"])):
+    for name, rows in zip(["train", "test"], split_matches(purchases)):
         rows = rows.join(outcomes, on=PURCHASE).sort(PURCHASE)
         records = make_records(rows, lookups)
         if name == "test":

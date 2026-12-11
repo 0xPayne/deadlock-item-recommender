@@ -26,7 +26,7 @@ from model2.moves import decide_order
 from model2.threats import counter_tip, find_threats
 
 MODEL = lgb.Booster(model_file=ROOT_DIR / "results" / "model2" / "v3" / "model.txt")
-_, LOOKUPS = load_model(ROOT_DIR / "results" / "final" / "model.pt")
+_, LOOKUPS = load_model(ROOT_DIR / "results" / "model1" / "final" / "model.pt")
 COLUMNS = MODEL.feature_name()
 USED = [column_names(LOOKUPS).index(name) for name in COLUMNS]
 

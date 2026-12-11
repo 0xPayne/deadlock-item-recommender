@@ -27,7 +27,7 @@ MAX_ITEMS = 16  # 4 per slot type + 4 flex
 SHORT_LIST = 5
 MIN_SCORE = 0.01
 
-model, lookups = load_model(ROOT_DIR / "results" / "final" / "model.pt")
+model, lookups = load_model(ROOT_DIR / "results" / "model1" / "final" / "model.pt")
 KNOWN_HEROES = set(lookups["hero_ids"])
 KNOWN_ITEMS = set(lookups["item_ids"])
 
