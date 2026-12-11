@@ -132,6 +132,32 @@ Each purchase becomes 619 inputs. The first 600 describe the player's hero and i
 Model 2 scores one item at a time, so its 343 inputs also describe the item, including its category, cost, and 14 tags such as healing or crowd control. They also include the Souls each team spent in each category and the damage the player dealt and took in the two minutes before the purchase. The label is based on a fight score for the two minutes after the purchase. Kills, assists, and damage dealt raise the score, while deaths and damage taken lower it. We removed purchases made in the last two minutes of a match, because this score could not be measured in full. This left 5,878,989 purchases.
 
 \subsection{Model 1: Next-Item Prediction}
+Model 1 predicts which item a skilled player would buy next in a given situation. It is an MLP, built in PyTorch, that treats each of the 156 items as a class. Fig.~\ref{fig:model1} shows the network.
+
+\begin{figure}[t]
+	\centering
+	\input{figures/model1}
+	\caption{Model 1. The second item is masked here as an example of one the player already owns.}
+	\label{fig:model1}
+\end{figure}
+
+\subsubsection{Inputs}
+Heroes and items are categories, so each one gets its own input instead of a single ID number. The player's hero is one-hot encoded: one of the 44 hero inputs is one and the rest are zero. The player's items, the five allied heroes, and the six enemy heroes are multi-hot encoded, so several inputs can be one at the same time. Because several allies or enemies can own the same item, the ally and enemy item inputs count how many of them own it. For example, if three enemies own an item, its enemy input is three. The last 19 inputs are the standardized numbers, with Souls and net worth first put on a logarithmic scale because they grow so much during a match.
+
+\subsubsection{Network}
+The inputs pass through three fully connected hidden layers with 1024, 1024, and 512 neurons. Each one is followed by the ReLU activation function. Dropout \cite{b7} then sets 20\% of the layer's outputs to zero at random during training, which reduces overfitting. The output layer gives one score $z_i$ for each item. In total, the network has about 2.3 million trainable parameters.
+
+\subsubsection{Masking}
+Some items cannot be a useful recommendation, because the player already owns them or they are components of an item the player owns. We set the scores of these items to $-\infty$. The softmax function then turns the scores into probabilities that add up to one:
+\begin{equation*}
+	p_i = \frac{e^{z_i}}{\sum_{j=0}^{155} e^{z_j}}
+	\label{eq:softmax}
+\end{equation*}
+A masked item therefore always has a probability of zero. The items with the highest probabilities are recommended and are then passed to Model 2. The same mask is used in training, so the network only learns to choose between the remaining items. We left out the 168 purchases of a masked item.
+
+\subsubsection{Training}
+The network was trained to minimize the cross-entropy loss, which is $-\log p_i$ for the item $i$ that the player bought. The loss is small when the model gave that item a high probability. The weights were updated after every 4,096 purchases using the AdamW optimizer.
+
 \subsection{Model 2: Re-Ranking and Explanations}
 \subsection{Experimental Setup}
 
@@ -151,6 +177,7 @@ Model 2 scores one item at a time, so its 343 inputs also describe the item, inc
 	\bibitem{b4} A. Dallmann, J. Kohlmann, D. Zoller, and A. Hotho, ``Sequential item recommendation in the MOBA game Dota 2,'' in Proc. Int. Conf. Data Mining Workshops (ICDMW), 2021, pp. 10--17.
 	\bibitem{b5} ``Deadlock API.'' Accessed: Dec. 10, 2026. [Online]. Available:\hfill\\ \mbox{\url{https://deadlock-api.com}}
 	\bibitem{b6} ``@deademx/deadlock,'' version 5.0.0. npm. Accessed: Dec. 10, 2026. [Online]. Available: \url{https://www.npmjs.com/package/@deademx/deadlock}
+	\bibitem{b7} N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, and R. Salakhutdinov, ``Dropout: A simple way to prevent neural networks from overfitting,'' J. Mach. Learn. Res., vol. 15, no. 56, pp. 1929--1958, 2014.
 \end{thebibliography}
 
 \end{document}
