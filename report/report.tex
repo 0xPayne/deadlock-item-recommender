@@ -39,39 +39,26 @@
 \maketitle
 
 \begin{abstract}
-	...
+	In Deadlock, a multiplayer online battle arena (MOBA) game from Valve, choosing among 156 items is a complex decision that depends on the match. New players often follow popular recommendations that do not consider this context. We present a system that recommends the next item based on the heroes and items of both teams and the state of the match. A multi-layer perceptron predicts what a skilled player would buy, and gradient boosted trees then rerank these items by their expected benefit in fights. In preliminary tests, the first model ranked the item a player bought in its top five 88.4\% of the time, compared with 61.6\% for a popularity baseline matched by hero and game time. The second model's scores were linked to slightly better fights, but its changes had no clear effect on win rate.
 \end{abstract}
 
 \begin{IEEEkeywords}
-	...
+	Recommender Systems, MOBAs, Multi-Layer Perceptron, Gradient Boosted Trees
 \end{IEEEkeywords}
 
 \section{Introduction}
 
-Esports, or organized competitive video gaming, reached an estimated 335 million spectators in 2018 \cite{b1}. Multiplayer online battle arena (MOBA) games are among its most popular genres. In these games, two teams compete to destroy the other's base, and the largest titles, such as Dota 2 and League of Legends, offer multi-million dollar tournaments \cite{b2}.
+Esports, or organized competitive video gaming, reached an estimated 335 million spectators in 2018 \cite{b1}. Multiplayer online battle arena (MOBA) games, in which two teams compete to destroy the other's base, are among its most popular genres. The largest titles, such as Dota 2 and League of Legends, offer multi-million dollar tournaments \cite{b2}.
 
-Deadlock is an upcoming 6v6 game from Valve that combines a MOBA with a hero shooter \cite{b3}. During a match, players earn a currency called Souls and spend it on items that strengthen their character, known as a hero. Aim and general knowledge of hero shooters are important, but knowing which item to buy in each situation can also influence the outcome of a match.
+Deadlock, a 6v6 game in early development by Valve, combines a MOBA with a hero shooter \cite{b3}. Players earn a currency called Souls and spend it on items that strengthen their character, known as a hero. Aim is important, but knowing which item to buy in each situation can also influence the outcome of a match.
 
-Choosing an item has a steep learning curve and takes significant time and experience to master. A useful purchase depends on the hero being played, the items already owned, the heroes and items on both teams, and the state of the match. Players must also decide quickly \cite{b4}. New players often follow the community's most popular recommendations, which may not suit the match they are in \cite{b1}. A recommender system that considers this context can support their decisions and ease the learning curve.
+Choosing an item has a steep learning curve. A useful purchase depends on the player's hero and items, the heroes and items on both teams, and the state of the match, and players must decide quickly \cite{b4}. New players often follow the community's most popular recommendations, which may not suit the match they are in \cite{b1}. A recommender system that considers this context can support their decisions.
 
-We built a recommender system for Deadlock that uses two models. The first is a multi-layer perceptron (MLP), a type of neural network, that learns which items players in high-ranked matches buy in similar situations. However, a common purchase is not always a helpful one. The second model therefore uses gradient boosted trees to estimate how much each item helps the player in fights over the next two minutes. It reranks up to ten of the first model's items, but only when there is a clear reason, which is then shown to the player. Both models are available through a website where a player can enter the current match state.
+We built a recommender system for Deadlock that uses two models. The first is a multi-layer perceptron (MLP), a type of neural network, that learns which items players in high-ranked matches buy in similar situations. However, a common purchase is not always a helpful one. The second model therefore uses gradient boosted trees to estimate how much each item helps in fights over the next two minutes. It reranks up to ten of the first model's items, but only when there is a clear reason, which is shown to the player. Both models are available through a website.
 
-We trained and tested the system on about 6.1 million purchases from 31,929 matches. In test matches, the item a player bought was in our first model's top five 88.4\% of the time, compared to 61.6\% when recommending the most popular items for the same hero and stage of the game. Items that the second model rated highly were linked to slightly better results in fights and a slightly higher win rate. However, it rarely changes the first model's order, and those changes had no clear effect on win rate.
+We trained and tested the system on about 6.1 million purchases from 31,929 matches. In test matches, the item a player bought was in the first model's top five 88.4\% of the time, compared to 61.6\% when recommending the most popular items for the same hero and stage of the game. Items that the second model rated highly were linked to slightly better fights and a slightly higher win rate, but its changes to the list had no clear effect on win rate.
 
 \section{Background and Related Work}
-
-\subsection{Deadlock}
-A standard match of Deadlock is played by two teams of six on a map with three lanes \cite{b3}. Each player controls a hero with a primary weapon and four unique abilities. The objective is to push the team's army, known as Troopers, down the lanes, destroy the structures that defend them, and defeat the Patron in the enemy base.
-
-Players earn Souls by completing objectives, farming camps, clearing Troopers, and defeating enemy heroes. Souls are spent at a shop on items, which fall into three categories:
-\begin{itemize}
-	\item Weapon items improve the hero's primary weapon, such as its damage, fire rate, or ammunition.
-	\item Spirit items improve the hero's abilities, such as their damage or cooldowns. Some also add new capabilities, such as crowd control, which slows, stuns, or silences enemies.
-	\item Vitality items mainly improve health and defense, but some offer utility for specific situations.
-\end{itemize}
-A standard match offers 156 purchasable items in four price tiers, from 800 to 6,400 Souls \cite{b3}. Some items are components, which are used up when the player buys a more expensive item built from them. Inventory space is also limited, so players must choose their items carefully.
-
-The best item therefore changes from match to match. Most damage in Deadlock comes from guns or spirit abilities, and each type is reduced by its own resistance, so a useful item depends on what the enemies have bought. It also depends on net worth, the total value of a player's Souls and items, which shows how far ahead or behind they are. In addition, game updates change the strength of heroes and items, which can make a recommender outdated \cite{b4}.
 
 \begin{figure*}[t]
 	\centering
@@ -80,27 +67,38 @@ The best item therefore changes from match to match. Most damage in Deadlock com
 	\label{fig:pipeline}
 \end{figure*}
 
+\subsection{Deadlock}
+A standard match of Deadlock is played by two teams of six on a map with three lanes \cite{b3}. Each player controls a hero with a primary weapon and four unique abilities. The objective is to push the team's army, known as Troopers, down the lanes, destroy the enemy's structures, and defeat the Patron in their base.
+
+Players earn Souls by completing objectives, farming camps, clearing Troopers, and defeating enemy heroes. Souls are spent on items, which fall into three categories:
+\begin{itemize}
+	\item Weapon items improve the hero's primary weapon, such as its damage, fire rate, or ammunition.
+	\item Spirit items improve the hero's abilities, such as their damage or cooldowns. Some also add crowd control, which slows, stuns, or silences enemies.
+	\item Vitality items mainly improve health and defense.
+\end{itemize}
+A standard match offers 156 purchasable items in four price tiers, from 800 to 6,400 Souls \cite{b5}. Some items are components, which are used up when the player buys a more expensive item built from them. Inventory space is limited, so players must choose their items carefully.
+
+The best item also changes from match to match. Most damage comes from guns or spirit abilities, and each type is reduced by its own resistance, so a useful item depends on what the enemies have bought. It also depends on net worth, the total value of a player's Souls and items, which shows how far ahead or behind they are. Finally, game updates change the strength of heroes and items \cite{b4}, which can make a recommender outdated.
+
 \subsection{Related Work}
-Machine learning has been applied to several problems in MOBA games, including item recommendation and win prediction. Araujo et al. \cite{b1} studied item recommendation in League of Legends using 184,070 ranked matches. Given a player's character and the enemy team, their system recommends a set of finished items. They compared association rules, decision trees, logistic regression, and an artificial neural network with two hidden layers. The neural network performed best, while recommending the most popular items for each character performed poorly. This suggests that item choices depend on the match, and that neural networks can learn them.
+Several studies have applied machine learning to MOBA games. Araujo et al. \cite{b1} used 184,070 ranked League of Legends matches to recommend a set of finished items, given a player's character and the enemy team. A neural network with two hidden layers outperformed association rules, decision trees, and logistic regression, while recommending each character's most popular items performed poorly. This suggests that item choices depend on the match, and that neural networks can learn them.
 
-Dallmann et al. \cite{b4} predicted the next item that a Dota 2 player would buy, based on the items the player had already bought. An MLP outperformed logistic regression and a baseline that always recommends the most popular items. Recurrent neural networks, which also use the order of the purchases, performed best. However, their models did not use other information about the match, such as the enemy heroes.
+Dallmann et al. \cite{b4} predicted the next item that a Dota 2 player would buy, based on the items they had already bought. An MLP outperformed logistic regression and recommending the most popular items. Recurrent neural networks, which also use the order of the purchases, performed best. However, their models did not use other information about the match, such as the enemy heroes.
 
-Viggiato and Bezemer \cite{b2} used machine learning to predict the winner of professional Dota 2 matches from information available before the match. Gradient boosted trees outperformed random forests and logistic regression. They then used Shapley additive explanations (SHAP) to find which factors were most important to the prediction. Their work shows that boosted trees can outperform other common models on MOBA data and that their predictions can be explained.
+Viggiato and Bezemer \cite{b2} predicted the winner of professional Dota 2 matches from information available before the match. Gradient boosted trees outperformed random forests and logistic regression. They then used Shapley additive explanations (SHAP) to find which factors were most important to the prediction.
 
-Our work builds on these ideas. Like Araujo et al. and Dallmann et al., we use a neural network to learn from the purchases of past players. We also recommend the next item instead of a complete set, but we consider the state of the match at that moment, including the heroes and items of all twelve players. Like Viggiato and Bezemer, we use boosted trees and SHAP, but we score and explain individual items instead of predicting the winner.
+Our work builds on these ideas. Like Dallmann et al., we predict the next item with a neural network, but we also consider the state of the match, including the heroes and items of all twelve players. Like Viggiato and Bezemer, we use boosted trees and SHAP, but to score and explain individual items instead of predicting the winner.
 
 \section{Methodology}
 
 \subsection{Dataset and Preprocessing}
-Fig.~\ref{fig:pipeline} shows how a match replay becomes a recommendation. We built the dataset from replays because they contain the full state of the game at every purchase.
+Fig.~\ref{fig:pipeline} shows the four stages of our system. We built the dataset from match replays because they contain the full state of the game at every purchase.
 
 \subsubsection{Finding Matches}
-We used the Deadlock API \cite{b5} to find ranked matches played between November 6 and December 2, 2026. We kept matches that lasted at least 15 minutes and had an average rank of Phantom or higher, which is the third-highest of the game's ranks. Taking a similar number from every hour spread the matches evenly over the period and gave us 47,322 match IDs.
+We used the Deadlock API \cite{b5} to find ranked matches played between November 6 and December 2, 2026. We kept matches that lasted at least 15 minutes and had an average rank of at least Phantom, the third-highest rank. Taking a similar number from every hour of this period gave us 47,322 match IDs.
 
 \subsubsection{Processing Replays}
-To share the work between two computers, we split the matches into two shards based on whether the match ID was even or odd. Each computer kept a SQLite database with the status of every match in its shard, so that processing could be stopped and continued, and failed matches could be retried. For each match, a script downloaded the replay from Valve's servers, parsed it, saved the results, and deleted the replay. We parsed the replays in JavaScript with the deademx library \cite{b6}, which reads files from the Source 2 engine that Deadlock runs on. We stopped after 31,929 matches.
-
-Each replay was saved as the four Parquet tables in Table~\ref{tab:tables}. Finally, we merged the files from both computers into one file per table.
+We split the matches between two computers by even and odd match ID. Each computer tracked its matches in a SQLite database, so that processing could be stopped and continued, and failed matches could be retried. For each match, a script downloaded the replay from Valve's servers, parsed it in JavaScript with the deademx library \cite{b6} for Source 2 games, and saved the four Parquet tables in Table~\ref{tab:tables}. We stopped after 31,929 matches and merged the tables from both computers.
 
 \begin{table}[t]
 	\caption{Tables Extracted from Each Replay}
@@ -123,13 +121,13 @@ Each replay was saved as the four Parquet tables in Table~\ref{tab:tables}. Fina
 \end{table}
 
 \subsubsection{Cleaning}
-Some recorded purchases were not real decisions. We removed components that were bought within one second of their upgrade, components that were returned when an upgrade was sold, and items that were sold again within five seconds. This removed 5.7\% of the purchases and left 6,111,422. We then split the matches randomly into 80\% for training and 20\% for testing. Splitting by match keeps purchases from the same match out of both sets.
+Some recorded purchases were not real decisions. We removed components bought within one second of their upgrade, components returned when an upgrade was sold, and items sold again within five seconds. This removed 5.7\% of the purchases and left 6,111,422. We then split the matches randomly into 80\% for training and 20\% for testing, so that no match is in both sets.
 
 \subsubsection{Model 1 Inputs}
-Each purchase becomes 619 inputs. The first 600 describe the player's hero and items, the heroes on both teams, and how many allies and enemies own each item. The other 19 are numbers, such as game time, Souls, net worth, kills, ability levels, and each team's remaining objectives. Because these numbers have very different ranges, we standardized each one using its mean and standard deviation in the training matches. The label is the item bought.
+Each purchase becomes 619 inputs, and the label is the item bought. The first 600 inputs describe the heroes and items of all twelve players. The other 19 are numbers, such as game time, Souls, net worth, kills, ability levels, and each team's remaining objectives. Because these numbers have very different ranges, we standardized each one using its mean and standard deviation in the training matches.
 
 \subsubsection{Model 2 Inputs}
-Model 2 scores one item at a time, so each row describes one item and the situation it was bought in. Table~\ref{tab:inputs} lists the inputs. Some are used by Model 2 itself, and some by the expected-score model that helps train it, which is explained in Section~\ref{sec:model2}. The item is described by its ID, category, tier, cost, whether it is an active item, and 14 tags for what it does, such as healing or crowd control. The situation covers the player, both teams, and the state of the match. Unlike Model 1, Model 2 does not see every item that the allies and enemies own. Instead, each team's items are summarized by the Souls spent in each category and the number of items with each tag. Recent damage is the damage the player dealt and took in the two minutes before the purchase.
+Model 2 scores one item at a time, so each row describes one item and the situation it was bought in. The item is described by its ID, category, tier, cost, whether it is an active item, and 14 tags for what it does, such as healing or crowd control. Unlike in Model 1, the items of the allies and enemies are summarized by the Souls spent in each category and the number of items with each tag. Recent damage is the damage the player dealt and took in the two minutes before the purchase.
 
 \begin{table}[b]
 	\caption{Number of Inputs Used by Each Model}
@@ -161,7 +159,7 @@ Model 2 scores one item at a time, so each row describes one item and the situat
 	\end{tabular}
 \end{table}
 
-The label is based on a fight score for the two minutes after the purchase. Kills, assists, and damage dealt raise the score, while deaths and damage taken lower it. We removed purchases made in the last two minutes of a match, because this score could not be measured in full. This left 5,878,989 purchases.
+The label is based on how the player's fights went in the two minutes after the purchase. We removed purchases made in the last two minutes of a match, because these fights could not be measured in full. This left 5,878,989 purchases. Table~\ref{tab:inputs} lists the inputs of Model 2 and of the expected-score model, which helps train it and is explained in Section~\ref{sec:model2}.
 
 \subsection{Model 1: Next-Item Prediction}
 Model 1 predicts which item a skilled player would buy next in a given situation. It is an MLP, built in PyTorch, that treats each of the 156 items as a class. Fig.~\ref{fig:model1} shows the network.
@@ -174,32 +172,34 @@ Model 1 predicts which item a skilled player would buy next in a given situation
 \end{figure}
 
 \subsubsection{Inputs}
-Heroes and items are categories, so each one gets its own input instead of a single ID number. The player's hero is one-hot encoded: one of the 44 hero inputs is one and the rest are zero. The player's items, the five allied heroes, and the six enemy heroes are multi-hot encoded, so several inputs can be one at the same time. Because several allies or enemies can own the same item, the ally and enemy item inputs count how many of them own it. For example, if three enemies own an item, its enemy input is three. The last 19 inputs are the standardized numbers, with Souls and net worth first put on a logarithmic scale because they grow so much during a match.
+Each hero and item gets its own input instead of a single ID number. The player's hero is one-hot encoded: one of the 44 hero inputs is one and the rest are zero. The player's items and the heroes of both teams are multi-hot encoded, so several inputs can be one at the same time. The item inputs of the allies and enemies count how many of them own each item. For example, if three enemies own an item, its enemy input is three. Souls and net worth are put on a logarithmic scale before they are standardized, because they grow so much during a match.
 
 \subsubsection{Network}
-The inputs pass through three fully connected hidden layers with 1024, 1024, and 512 neurons. Each one is followed by the ReLU activation function. Dropout \cite{b7} then sets 20\% of the layer's outputs to zero at random during training, which reduces overfitting. The output layer gives one score $z_i$ for each item. In total, the network has about 2.3 million trainable parameters.
+The inputs pass through three fully connected hidden layers with 1024, 1024, and 512 neurons. Each layer is followed by the rectified linear unit (ReLU) activation function and by dropout \cite{b7}, which sets 20\% of the outputs to zero at random during training to reduce overfitting. The output layer gives one score $z_i$ for each item. In total, the network has about 2.3 million trainable parameters.
 
 \subsubsection{Masking}
-Some items cannot be a useful recommendation, because the player already owns them or they are components of an item the player owns. We set the scores of these items to $-\infty$. The softmax function then turns the scores into probabilities that add up to one:
+The model should not recommend items that the player already owns or components of those items. We set the scores of these items to $-\infty$. The softmax function then turns the scores into probabilities that add up to one:
 \begin{equation*}
 	p_i = \frac{e^{z_i}}{\sum_{j=0}^{155} e^{z_j}}
 	\label{eq:softmax}
 \end{equation*}
-A masked item therefore always has a probability of zero. The items with the highest probabilities are recommended and are then passed to Model 2. The same mask is used in training, so the network only learns to choose between the remaining items. We left out the 168 purchases of a masked item.
+A masked item therefore always has a probability of zero. The items with the highest probabilities are recommended and then passed to Model 2. The same mask is used in training.
 
 \subsubsection{Training}
-The network was trained to minimize the cross-entropy loss, which is $-\log p_i$ for the item $i$ that the player bought. The loss is small when the model gave that item a high probability. The weights were updated after every 4,096 purchases using the AdamW optimizer.
+The network was trained to minimize the cross-entropy loss, which is $-\log p_i$ for the item $i$ that the player bought. The loss is small when that item was given a high probability. The weights were updated after every 4,096 purchases using the AdamW optimizer.
 
 \subsection{Model 2: Reranking and Explanations}
 \label{sec:model2}
-Model 1 learns what players usually buy, but not whether the purchase helped them. Model 2 adds this. It takes up to ten of Model 1's best items, scores how much each one is expected to help in fights over the next two minutes, and moves an item up only if it has a clear lead and a reason. Fig.~\ref{fig:model2} shows how it learns and how it is used.
+Model 1 learns what players usually buy, but not whether the purchase helped them. Model 2 takes up to ten of Model 1's best items and scores how much each one is expected to help in fights over the next two minutes. It moves an item up only if it has a clear lead and a reason.
 
 \subsubsection{Training}
-For every past purchase, we ask whether the player then did better or worse than expected. This takes three steps. First, we measure how the next two minutes went with a fight score:
+For every past purchase, we ask whether the player then did better or worse than expected. This takes three steps. First, a fight score measures how the next two minutes went:
 \begin{equation*}
 	f = \left(K + \tfrac{1}{2}A + G\right) - \left(D + T\right)
 \end{equation*}
 where $K$, $A$, and $D$ are the player's kills, assists, and deaths, and $G$ and $T$ are the damage given to and taken from enemy heroes. Damage grows during a match, so $G$ and $T$ are divided by their standard deviation in the same minute of the game.
+
+Second, we estimate the score the player was expected to get. A player who is far ahead usually does well no matter what they buy, so a high fight score does not mean that the item was good. We therefore train a separate expected-score model, which sees the situation but not which item was bought. It predicts how well a player in that situation usually does. Each half of the training matches is predicted by a version trained on the other half, so no purchase is predicted by a version that has already seen it. This model is only used to train and evaluate Model 2, not to make recommendations.
 
 \begin{figure}[t]
 	\centering
@@ -208,36 +208,120 @@ where $K$, $A$, and $D$ are the player's kills, assists, and deaths, and $G$ and
 	\label{fig:model2}
 \end{figure}
 
-Second, we estimate the score the player was expected to get. A player who is far ahead usually does well no matter what they buy, so a high fight score does not mean that the item was good. We therefore train a separate expected-score model. It sees the situation, such as both teams and the player's recent kills, but not which item was bought. Its prediction is how well a player in that situation usually does. Each half of the training matches is predicted by a version trained on the other half, so it never predicts a purchase it has already seen. This model is only used to train and evaluate Model 2, not to make recommendations.
-
-Third, we subtract the expected score $\hat{f}$ from the real one to get the label $y = f - \hat{f}$. For example, a player who was expected to score 1.0 but scored 1.5 gets a label of $+0.5$. Model 2 learns to predict this difference from the item and the situation.
+Third, we subtract the expected score $\hat{f}$ from the real one to get the label $y = f - \hat{f}$. For example, a player who was expected to score 1.0 but scored 1.5 gets a label of $+0.5$. Model 2 learns to predict this label from the item and the situation.
 
 \subsubsection{Gradient Boosted Trees}
-Both the expected-score model and Model 2 are gradient boosted trees \cite{b8}, built with LightGBM. A decision tree asks a series of yes or no questions about the inputs, such as whether the item costs more than 1,600 Souls, and gives a number at the end of each path. One small tree is not accurate, so many are added together:
+Both the expected-score model and Model 2 are gradient boosted trees \cite{b8}, built with LightGBM. A decision tree asks a series of yes or no questions about the inputs, such as whether the item costs more than 1,600 Souls, and ends in a number. One small tree is not accurate, so many are added together:
 \begin{equation*}
 	F_m(x) = F_{m-1}(x) + \eta\, h_m(x)
 \end{equation*}
-where $F_m$ is the prediction after $m$ trees and $h_m$ is the newest tree. Each new tree is trained on the errors that the trees before it still make. The learning rate $\eta$ keeps each step small, which reduces overfitting \cite{b8}. Model 2 has 392 trees with up to 63 leaves each and $\eta = 0.05$.
+where $F_m$ is the prediction after $m$ trees. Each new tree $h_m$ is trained on the errors that the trees before it still make, and the learning rate $\eta$ keeps each step small to reduce overfitting. Model 2 has 392 trees with up to 63 leaves each and $\eta = 0.05$. Fig.~\ref{fig:model2} shows how it is trained and used.
 
 \subsubsection{Inputs}
-Model 2 does not need every input, because the expected-score model already accounts for how well the player is doing. It uses the item and only the parts of the situation that a player would base a purchase on, such as their own items and the enemy team's items (Table~\ref{tab:inputs}). Each branch of a tree can combine the item with only one group of inputs, such as the player's own items, so the effect of each group can be explained separately.
+Model 2 does not need every input, because the expected-score model already accounts for how well the player is doing. It uses the item and only what a player would base a purchase on, such as their own items and the enemy team's items (Table~\ref{tab:inputs}). Each branch of a tree can combine the item with only one group of inputs, so the effect of each group can be explained separately.
 
 \subsubsection{Reranking}
-To rank a list, Model 2 scores every item in the same situation. It then works down Model 1's order. An item passes the one above it only if its score is at least 0.24 higher and a reason for the move qualifies. In Fig.~\ref{fig:model2}(b), Spirit Snatch scores 0.30 higher than Lifestrike, so it can move up. Four items that are bought to earn Souls always keep their place, because a fight score cannot measure their value.
+Model 2 scores every item on Model 1's list and then works down the list. An item passes the one above it only if its score is at least 0.24 higher and a reason for the move qualifies. In Fig.~\ref{fig:model2}(b), Spirit Snatch scores 0.30 higher than Lifestrike, so it can move up. Four items that are bought to earn Souls always keep their place, because a fight score cannot measure their value.
 
 \subsubsection{Explanations}
-We wrote a short list of possible reasons, such as ``You're building spirit, and this adds to it.'' A reason qualifies if it is true in the current match and supported by the model. To check the support, we use SHAP \cite{b9}, which splits a score into the amount that each input added to it. The inputs behind the reason must add at least 0.03 to the item's lead. In the example, the player's own items add 0.03 to the lead of Spirit Snatch, but only 0.02 to the lead of Rapid Recharge. A reason therefore explains only part of a lead, and the rest can come from the item being strong in general.
+We wrote a short list of possible reasons, such as ``You're building spirit, and this adds to it.'' A reason qualifies if it is true in the current match and supported by the model. To check the support, we use SHAP \cite{b9}, which splits a score into the amount that each input added to it. The inputs behind the reason must add at least 0.03 to the item's lead. In the example, the player's own items add 0.03 to the lead of Spirit Snatch, but only 0.02 to the lead of Rapid Recharge. The rest can come from the item being strong in general.
 
 \subsection{Experimental Setup}
+Both models use the same training and test matches. There was no separate validation set, so the test matches also helped choose the settings. After testing, we trained the final version of both models on all matches.
+
+\subsubsection{Choosing Model 1's Settings}
+We trained 12 networks in two rounds. The first round tested hidden layers of 256, 512-256, and 1024-512 neurons, each with learning rates of 0.001 and 0.0003. The second round tested two larger networks, 2048-1024 and 1024-1024-512, with the learning rate of the best network from the first round. In each round, the two best setups were trained again with a different random seed, so that a lucky run could not win.
+
+\begin{table}[t]
+	\caption{Model 1 Results on the Test Matches}
+	\label{tab:model1}
+	\centering
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabular}{|l|r|r|r|r|}
+		\hline
+		\textbf{Method} & \textbf{Top 1} & \textbf{Top 5} & \textbf{Top 10} & \textbf{Macro F1} \\
+		\hline
+		Popular for hero & 16.6\% & 47.5\% & 65.3\% & 0.079 \\
+		\hline
+		Popular for hero and time & 26.1\% & 61.6\% & 78.0\% & 0.168 \\
+		\hline
+		\textbf{Model 1} & \textbf{57.8\%} & \textbf{88.4\%} & \textbf{95.1\%} & \textbf{0.508} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+After every pass over the training matches, we measured the macro F1 score on the test matches. This is the average F1 score of all items, so rare items count as much as popular ones. Training stopped once three passes in a row did not raise the best score by at least 0.001, or after 50 passes. The network with the highest average score was chosen.
+
+\subsubsection{Choosing Model 2's Settings}
+On earlier versions of Model 2, we tested trees with 63, 255, and 1023 leaves, learning rates of 0.1 and 0.05, and a minimum of 200 or 1000 purchases per leaf. We kept 63 leaves, a learning rate of 0.05, and a minimum of 1000 purchases. For the version described here, we split the test matches into two halves and added trees until the error on the first half stopped improving. The expected-score model was stopped in the same way. We set the cutoffs of 0.24 and 0.03 by hand.
+
+\subsubsection{Measuring the Results}
+For Model 1, we counted how often the item that the player bought was in the model's top one, five, and ten items. We compared this with two baselines that recommend the most popular items, either for the player's hero or for the hero in the same five minutes of the match. Like Model 1, they never recommend masked items.
+
+For Model 2, we cannot know what would have happened if a player had bought a different item, so we compared purchases that were really made. We used a random sample of 250,689 purchases from the second half of the test matches. We checked whether items that Model 2 ranked 1--3 did better than those it ranked 8--10, and whether items it moved up did better than those it moved down. The results are the fight score and the win rate, minus what was expected in each situation. Small differences can appear by chance, so we give each one a margin ($\pm$) of two standard errors. A difference larger than its margin is unlikely to be chance alone. 
 
 \section{Results and Discussion}
 
 \subsection{Model 1}
+Model 1 was clearly the best method (Table~\ref{tab:model1}). Its first choice was the item that the player really bought 57.8\% of the time, and that item was in its top five 88.4\% of the time. The better baseline reached 26.1\% and 61.6\%. These results are preliminary and may be slightly optimistic, because the test matches also helped choose the settings. Ideally, the settings would be chosen on a validation set, with a separate test set kept for the final evaluation.
+
+These results suggest that the model captures purchase patterns beyond those reflected in popularity alone. It chooses from 156 items, and there is often more than one reasonable purchase. In practice, a player who looks at five suggestions would see the item that a high-ranked player bought almost nine times out of ten. The better baseline already knows the hero and the time, so much of the improvement likely comes from the rest of the match. This agrees with Araujo et al. \cite{b1}, who also found that popular items alone are a weak recommendation.
+
+\begin{table}[t]
+	\caption{Model 2 Results on the Test Matches}
+	\label{tab:results2}
+	\centering
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabular}{|l|r|r|}
+		\hline
+		\textbf{Comparison} & \textbf{Fight score} & \textbf{Win rate (points)} \\
+		\hline
+		Ranked 1--3 vs. 8--10 & $+0.154 \pm 0.019$ & $+0.89 \pm 0.51$ \\
+		\hline
+		Moved up vs. moved down & $+0.307 \pm 0.231$ & $-0.88 \pm 5.54$ \\
+		\hline
+	\end{tabular}
+\end{table}
+
+The model is less reliable for items that are rarely bought. This is why its macro F1 score of 0.508 is lower than its top one result, although it is still three times that of the better baseline. A correct prediction also only means that the model agrees with the player, not that the purchase was a good one. There is some evidence that it often was: purchases in Model 1's top five had a win rate $1.39 \pm 0.62$ percentage points higher than other purchases, measured as for Model 2.
+
+The size of the network mattered little once it was large enough. The chosen network, 1024-1024-512 with a learning rate of 0.0003, had an average macro F1 score of 0.507, the 2048-1024 network 0.506, and the smallest 0.47. The chosen network stopped improving after 28 and 25 passes with the two seeds, so we trained the final model for 26.
+
 \subsection{Model 2}
+Model 2's scores are linked to better results, but the effect is small (Table~\ref{tab:results2}). Items that it ranked 1--3 were followed by a fight score 0.154 higher than items it ranked 8--10, and by a win rate 0.89 percentage points higher. Both differences are larger than their margins. However, 0.154 is only worth as much as one extra kill in every six or seven purchases, which a player would hardly notice. This is not surprising, because one item is only a small part of what decides a fight.
+
+The changes that Model 2 makes are harder to judge, because it changed only 3.9\% of the lists. The items it moved up did better in fights than those it moved down, but the margin is wide. For win rate, the margin is much larger than the difference, so we cannot say whether they help a player win.
+
+Overall, Model 1 does most of the work, and Model 2 is best seen as a careful second opinion that can explain itself. Players also chose these items themselves, so our results show a link between an item and what happened next, not that the item was the cause.
+
 \subsection{Example Recommendation}
+Both models can be used through a website, where a player enters the match state or loads a moment from a real match (Fig.~\ref{fig:website}). In the example from Fig.~\ref{fig:model2}(b), Model 1 recommends Lifestrike first, and Model 2 then moves up Spirit Snatch, the item that the player really bought, and explains why (Fig.~\ref{fig:example}).
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.9\columnwidth]{images/full.png}
+	\caption{The website, with a moment from a real match loaded.}
+	\label{fig:website}
+\end{figure}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.9\columnwidth]{images/m1.png}\\[2pt]
+	(a) Model 1\\[6pt]
+	\includegraphics[width=0.9\columnwidth]{images/m2.png}\\[2pt]
+	(b) After Model 2
+	\caption{Recommendations for the moment in Fig.~\ref{fig:website}. ``Real pick'' marks the item that the player bought. }
+	\label{fig:example}
+\end{figure}
 
 \section{Conclusion and Future Work}
+We built a system that recommends the next item to buy in Deadlock and explains some of its choices. Model 1 learned the purchases of high-ranked players well: the item a player bought was in its top five 88.4\% of the time, far more often than with popular items alone. Model 2's scores were linked to slightly better fights and a slightly higher win rate, but we could not show that its changes to the list help a player win.
 
+More data would help both models. Model 2 changes few lists, so more matches would give a clearer answer about those changes. They would also give Model 1 more examples of rarely bought items, and matches from new game updates would keep both models current.
+
+Other forms of learning may also suit Model 2 better. Causal forests \cite{b10} are designed to estimate the effect of a choice, rather than only a link between the choice and the result. Offline reinforcement learning, which has been tested on data from the MOBA game Honor of Kings \cite{b11}, could consider a whole series of purchases instead of only the next two minutes.
+
+Finally, we originally planned for the system to run during a live match, but we ran out of time. Our website needs the match state to be entered by hand. A game mod, or computer vision that reads the screen, could fill it in automatically.
 
 \begin{thebibliography}{00}
 	\bibitem{b1} V. Araujo, F. Rios, and D. Parra, ``Data mining for item recommendation in MOBA games,'' in Proc. 13th ACM Conf. Recommender Syst., 2019, pp. 393--397.
@@ -249,6 +333,8 @@ We wrote a short list of possible reasons, such as ``You're building spirit, and
 	\bibitem{b7} N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, and R. Salakhutdinov, ``Dropout: A simple way to prevent neural networks from overfitting,'' J. Mach. Learn. Res., vol. 15, no. 56, pp. 1929--1958, 2014.
 	\bibitem{b8} J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' Ann. Statist., vol. 29, no. 5, pp. 1189--1232, 2001.
 	\bibitem{b9} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in Proc. Adv. Neural Inf. Process. Syst., vol. 30, 2017, pp. 4765--4774.
+	\bibitem{b10} S. Athey and S. Wager, ``Estimating treatment effects with causal forests: An application,'' Observational Stud., vol. 5, no. 2, pp. 37--51, 2019.
+	\bibitem{b11} Y. Qu et al., ``Hokoff: Real game dataset from Honor of Kings and its offline reinforcement learning benchmarks,'' in Proc. Adv. Neural Inf. Process. Syst., vol. 36, 2023, pp. 22166--22190.
 \end{thebibliography}
 
 \end{document}
