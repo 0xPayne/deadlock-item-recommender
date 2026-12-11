@@ -18,6 +18,7 @@ CPSC 371 course project by **Team Clanker Spankers**: Joshua Payne and Evan John
 - [Requirements](#requirements)
 - [Using the Website](#using-the-website)
 - [Project Structure](#project-structure)
+- [Downloading the Data](#downloading-the-data)
 - [Collecting the Data](#collecting-the-data)
 - [Training the Models](#training-the-models)
 - [Data Format](#data-format)
@@ -93,15 +94,39 @@ src/
   model2/           scores each purchase, then trains and tests Model 2, and reranks items
   web/              the website
 assets/             hero, item and ability names, item tags and the website's scenarios
-data/               the match ids; all collected data is saved here
+data/               the match ids; the downloaded or collected data goes here
 results/            the trained models and the results of every experiment
+```
+
+## Downloading the Data
+
+The website doesn't need this. It is only for testing or training the models again.
+
+The data is too large for the zip (about 13 GB), so it is on OneDrive:
+**[Download the data](https://gounbc-my.sharepoint.com/:f:/g/personal/paynej0_unbc_ca/IgDIdMN2flH3Trjh9gmERmIGATwtP1pXOyLMD1lFaAQ63S0?e=R6C4kr)**
+
+Its folders match this project, so put each one in the same place here. Copy the folders below one at a time,
+because replacing all of `results/` would delete the included models:
+
+| Folder | Contents |
+|---|---|
+| `data/parquet/` | Every purchase, damage, event and snapshot from the 31,929 matches |
+| `data/processed/` | The cleaned purchases, and how the 2 minutes after each one went |
+| `data/training/` | The training and test data for both models |
+| `results/model1/mlp_1024-1024-512_lr0.0003_seed0/` | The Model 1 we tested |
+
+Then test the models without training anything:
+
+```bash
+uv run python src/model1/evaluate.py
+uv run python src/model2/evaluate.py
 ```
 
 ## Collecting the Data
 
-This is only needed to train the models again. The match data is not included, because the combined tables
-alone are about 4 GB. Collecting it means downloading and parsing tens of thousands of replays. Valve deletes
-old replays, so some of the matches in `data/match_ids.csv` can no longer be downloaded.
+This is how we collected the data, and is only needed to collect it again. It means downloading and parsing
+tens of thousands of replays. Valve deletes old replays, so some of the matches in `data/match_ids.csv` can no
+longer be downloaded.
 
 Run everything from the project folder.
 
@@ -151,7 +176,7 @@ uv run python src/data_retrieval/download_images.py
 
 ## Training the Models
 
-This needs the match data from [Collecting the Data](#collecting-the-data). Run the steps in order, because
+This needs `data/parquet/` from [Downloading the Data](#downloading-the-data). Run the steps in order, because
 Model 2 uses Model 1's files. Training replaces the saved models in `results/`.
 
 ### Model 1
