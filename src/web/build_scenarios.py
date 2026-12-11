@@ -20,7 +20,7 @@ from data_retrieval.common import ASSETS_DIR, DATA_DIR
 from model2.build_outcomes import add_recent_damage, hero_damage
 from model2.features import RECENT_COLUMNS
 from model2.rerank import rerank
-from web.app import ITEM_INFO, SHORT_LIST, model_recommendations
+from web.app import ITEM_INFO, MAX_ITEMS, SHORT_LIST, model_recommendations
 
 PURCHASES = DATA_DIR / "parquet" / "purchases.parquet"
 DAMAGE = DATA_DIR / "parquet" / "damage.parquet"
@@ -28,7 +28,6 @@ DAMAGE = DATA_DIR / "parquet" / "damage.parquet"
 # Game phases in minutes: (name, from, to)
 PHASES = [("early", 0, 10), ("mid", 10, 25), ("late", 25, 1000)]
 PER_PHASE = 10
-MAX_ITEMS = 16
 
 # Re-ranking examples
 MATCHES_TO_SEARCH = 800

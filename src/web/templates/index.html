@@ -25,14 +25,14 @@ Input names match the purchases columns Model 1 reads (features.py). #}
             </div>
             <div class="actions">
                 <button type="button" class="btn" id="clear">Clear</button>
-                {# Real moments from data/purchases.parquet (build_scenarios.py) #}
+                {# Real moments from our matches (build_scenarios.py) #}
                 <label class="scenario-picker">
                     <span class="sr-only">Load a real scenario</span>
-                    <select id="scenario" {% if not scenarios %}disabled{% endif %}>
-                        <option value="">{{ "Load a real scenario…" if scenarios else "No scenarios built yet" }}</option>
-                        {% for group in scenario_menu %}
-                        <optgroup label="{{ group.title }}">
-                            {% for scenario in group.scenarios %}
+                    <select id="scenario">
+                        <option value="">Load a real scenario…</option>
+                        {% for phase, title in phases %}
+                        <optgroup label="{{ title }}">
+                            {% for scenario in scenarios if scenario.phase == phase %}
                             <option value="{{ scenario.id }}">{{ scenario.label }}</option>
                             {% endfor %}
                         </optgroup>
@@ -80,8 +80,8 @@ Input names match the purchases columns Model 1 reads (features.py). #}
         </section>
 
         <div class="board">
-            <section class="panel checklist" aria-label="Model 1 inputs">
-                <p class="eyebrow">Model 1 inputs</p>
+            <section class="panel checklist" aria-label="Inputs">
+                <p class="eyebrow">Inputs</p>
                 <ul class="checks" id="checks">
                     <li data-check="hero">Your hero <span>—</span></li>
                     <li data-check="items">Your items <span>0 owned</span></li>
@@ -147,7 +147,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                         {% for column in shop %}
                         <div class="shop-column slot-{{ column.slot }}" data-slot-type="{{ column.slot }}">
                             <h3 class="shop-title">{{ column.title }}</h3>
-                            {% for tier in column.tiers if tier["items"] %}
+                            {% for tier in column.tiers %}
                             <div class="tier">
                                 <p class="tier-label">Tier {{ tier.numeral }}, {{ "{:,}".format(tier.cost) }} souls</p>
                                 <div class="tier-items">
@@ -174,7 +174,7 @@ Input names match the purchases columns Model 1 reads (features.py). #}
                 {# What is unusual about this game, after a re-rank #}
                 <p class="hint" id="recs-threats" hidden></p>
                 <ol class="recs" id="recs"></ol>
-                <button type = "button" class = "btn" id = "recs-toggle" hidden>Show More +</button>
+                <button type="button" class="btn" id="recs-toggle" hidden>Show More +</button>
                 <p class="hint" id="recs-empty">Pick your hero, then press Recommend.</p>
                 {# Shown while a real scenario is loaded and unchanged #}
                 <p class="scenario-note" id="scenario-note" hidden></p>

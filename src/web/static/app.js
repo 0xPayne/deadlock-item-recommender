@@ -1,9 +1,8 @@
 // CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
 
-// Draft board: every click changes `state`, then render() redraws the page
-// from it. The match numbers live in the form itself, and buildRequest()
-// turns both into the request for /api/recommend. After Model 1 answers, the
-// same button re-ranks its items with Model 2 (/api/rerank).
+// Every click changes `state`, then render() redraws the page from it. The
+// match numbers stay in the form. The button first asks Model 1 for items
+// (/api/recommend), then has Model 2 re-rank them (/api/rerank).
 
 const DATA = JSON.parse(document.getElementById("game-data").textContent);
 const TEAM_SIZE = DATA.team_size;
@@ -12,7 +11,6 @@ const SLOT_COLORS = { weapon: "var(--weapon)", vitality: "var(--vitality)", spir
 
 const heroesById = new Map(DATA.heroes.map((hero) => [hero.hero_id, hero]));
 const itemsById = new Map(DATA.items.map((item) => [item.item_id, item]));
-const itemsByName = new Map(DATA.items.map((item) => [item.name, item]));
 
 const form = document.getElementById("match-state");
 const search = document.getElementById("search");
@@ -44,6 +42,21 @@ function slotLabel(index) {
 
 function formatNumber(n) {
     return Number(n || 0).toLocaleString("en-US");
+}
+
+// A new element, e.g. makeElement("p", "hint", "No items yet.")
+function makeElement(tag, className, text = "") {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
+}
+
+function itemIcon(itemId) {
+    const image = document.createElement("img");
+    image.src = `${IMAGES}/items/${itemId}.webp`;
+    image.alt = "";
+    return image;
 }
 
 // Every item an owned item is built from (components of components too)
@@ -222,25 +235,18 @@ function renderBuild() {
     document.getElementById("build-count").textContent = items.length;
     strip.replaceChildren();
     if (!items.length) {
-        const empty = document.createElement("p");
-        empty.className = "hint";
-        empty.textContent = "No items yet.";
-        strip.append(empty);
+        strip.append(makeElement("p", "hint", "No items yet."));
         return;
     }
     items.forEach((itemId) => {
         const item = itemsById.get(itemId);
-        const button = document.createElement("button");
+        const button = makeElement("button", "build-item");
         button.type = "button";
-        button.className = "build-item";
         button.dataset.itemId = itemId;
         button.title = `${item.name}, ${formatNumber(item.cost)} souls (click to remove)`;
         button.setAttribute("aria-label", `Remove ${item.name}`);
         button.style.borderColor = SLOT_COLORS[item.slot];
-        const image = document.createElement("img");
-        image.src = `${IMAGES}/items/${itemId}.webp`;
-        image.alt = "";
-        button.append(image);
+        button.append(itemIcon(itemId));
         strip.append(button);
     });
 }
@@ -289,7 +295,7 @@ const NUMBER_FIELDS = [
     ["team_objectives_alive"], ["enemy_objectives_alive"],
 ];
 
-// Damage in the last 2 minutes (for Model 2); also required
+// Damage in the last 2 minutes, which Model 2 reads
 const RECENT_FIELDS = ["recent_gun_taken", "recent_spirit_taken", "recent_melee_taken",
     "recent_damage_dealt"];
 
@@ -329,7 +335,7 @@ function renderChecks() {
 
     const ready = checklistComplete();
     recommendButton.disabled = !ready || buttonMode === "reranked";
-    recommendButton.title = ready ? "" : "Fill in the whole Model 1 inputs checklist first";
+    recommendButton.title = ready ? "" : "Fill in the whole inputs checklist first";
     if (!recsList.children.length) recsHint.textContent = recommendationHint();
 }
 
@@ -361,7 +367,7 @@ const recsToggle = document.getElementById("recs-toggle");
 const recsThreats = document.getElementById("recs-threats");
 const SHORT_LIST = 5;
 let showAllRecs = false;
-let model1Recs = [];  // Model 1's last answer, re-ranked by the button
+let model1Recs = [];  // Model 1's last answer
 
 // The one button: "recommend" (Model 1), then "rerank" (Model 2), then
 // "reranked" (done). Any change to the game goes back to "recommend".
@@ -398,17 +404,18 @@ recsToggle.addEventListener("click", () => {
 function recommendationHint() {
     return checklistComplete()
         ? "Press Recommend for your next buy."
-        : "Fill in every row of the Model 1 inputs checklist to get a recommendation.";
+        : "Fill in every row of the inputs checklist to get a recommendation.";
 }
 
-function clearRecommendations() {
+// Empty the list and show a message instead
+function clearRecommendations(message = recommendationHint()) {
     model1Recs = [];
     showThreats([]);
     setButtonMode("recommend");
     recsList.replaceChildren();
     updateRecsToggle();
     recsHint.hidden = false;
-    recsHint.textContent = recommendationHint();
+    recsHint.textContent = message;
 }
 
 // What is unusual about this game, once above the list
@@ -417,88 +424,66 @@ function showThreats(threats) {
     recsThreats.hidden = !threats.length;
 }
 
-// Model 1's list, or Model 2's re-ranked one (rows with model1_rank, which
-// get a rank-change arrow and, if they moved, an explanation)
+// Model 1's list, or Model 2's re-ranked one
 function showRecommendations(recommendations) {
     const before = rowPositions();
-    recsList.replaceChildren();
-    if (!recommendations.some((rec) => rec.model1_rank)) showAllRecs = false;
-    const top = Math.max(...recommendations.map((rec) => rec.score), 0) || 1;
-    recommendations.forEach((rec, index) => {
-        // The API sends names; look the item up for its icon and cost
-        const item = (rec.item_id && itemsById.get(rec.item_id)) || itemsByName.get(rec.name);
-        const color = SLOT_COLORS[rec.slot || item?.slot] || "var(--brass)";
-
-        const row = document.createElement("li");
-        row.className = "rec";
-        row.dataset.itemId = rec.item_id;
-        row.style.setProperty("--rec-color", color);
-        if (item) {
-            const image = document.createElement("img");
-            image.src = `${IMAGES}/items/${item.item_id}.webp`;
-            image.alt = "";
-            row.append(image);
-        }
-        const body = document.createElement("div");
-        body.className = "rec-body";
-        const head = document.createElement("div");
-        head.className = "rec-head";
-        const name = document.createElement("strong");
-        name.className = "rec-name";
-        name.textContent = rec.name;
-        // Flag the item the player really bought, when a real scenario is loaded
-        if (state.scenario && rec.item_id === state.scenario.bought) {
-            row.classList.add("is-real-pick");
-            const badge = document.createElement("span");
-            badge.className = "real-pick";
-            badge.textContent = "Real pick";
-            name.append(badge);
-        }
-        const cost = document.createElement("span");
-        cost.className = "rec-cost";
-        const souls = rec.cost ?? item?.cost;
-        cost.textContent = [souls ? `${formatNumber(souls)} souls` : "", `${Math.round(rec.score * 100)}%`]
-            .filter(Boolean).join(", ");
-        if (rec.model1_rank) name.prepend(rankChange(rec.model1_rank - (index + 1)));
-        head.append(name, cost);
-        const bar = document.createElement("div");
-        bar.className = "rec-bar";
-        const fill = document.createElement("span");
-        fill.style.width = `${Math.round((rec.score / top) * 100)}%`;
-        bar.append(fill);
-        body.append(head, bar);
-        if (rec.explanation) {
-            const why = document.createElement("p");
-            why.className = "rec-why";
-            why.textContent = rec.explanation;
-            if (rec.lead) why.title = `Model 2 scores it ${rec.lead} higher than the items it passed`;
-            body.append(why);
-        }
-        // A game-knowledge rule, not Model 2's reasoning
-        if (rec.tip) {
-            const tip = document.createElement("p");
-            tip.className = "rec-why rec-tip";
-            const label = document.createElement("strong");
-            label.textContent = "Good here: ";
-            tip.append(label, rec.tip);
-            body.append(tip);
-        }
-        row.append(body);
-        recsList.append(row);
-    });
+    const topScore = Math.max(...recommendations.map((rec) => rec.score));
+    recsList.replaceChildren(...recommendations.map((rec, i) => recommendationRow(rec, i + 1, topScore)));
     updateRecsToggle();
     slideFrom(before);
-    recsHint.hidden = recommendations.length > 0;
-    recsHint.textContent = "No recommendations came back.";
+    recsHint.hidden = true;
+}
+
+function recommendationRow(rec, rank, topScore) {
+    const row = makeElement("li", "rec");
+    row.dataset.itemId = rec.item_id;
+    row.style.setProperty("--rec-color", SLOT_COLORS[rec.slot]);
+
+    const name = makeElement("strong", "rec-name", rec.name);
+    if (rec.model1_rank) name.prepend(rankChange(rec.model1_rank - rank));
+    // Mark the item the player really bought
+    if (rec.item_id === state.scenario?.bought) {
+        row.classList.add("is-real-pick");
+        name.append(makeElement("span", "real-pick", "Real pick"));
+    }
+
+    const head = makeElement("div", "rec-head");
+    head.append(name, makeElement("span", "rec-cost",
+        `${formatNumber(rec.cost)} souls, ${Math.round(rec.score * 100)}%`));
+    const bar = makeElement("div", "rec-bar");
+    const fill = document.createElement("span");
+    fill.style.width = `${Math.round((rec.score / topScore) * 100)}%`;
+    bar.append(fill);
+
+    const body = makeElement("div", "rec-body");
+    body.append(head, bar);
+    if (rec.explanation) {
+        const why = makeElement("p", "rec-why", rec.explanation);
+        why.title = `Model 2 scores it ${rec.lead} higher than the items it passed`;
+        body.append(why);
+    }
+    if (rec.tip) {
+        const tip = makeElement("p", "rec-why rec-tip");
+        const label = document.createElement("strong");
+        label.textContent = "Good here: ";
+        tip.append(label, rec.tip);
+        body.append(tip);
+    }
+    row.append(itemIcon(rec.item_id), body);
+    return row;
 }
 
 // "▲ 3" in green (rose 3 ranks), "▼ 2" in red, "–" if it stayed
 function rankChange(change) {
-    const badge = document.createElement("span");
-    badge.className = "rank-change" + (change > 0 ? " is-up" : change < 0 ? " is-down" : "");
-    badge.textContent = change > 0 ? `▲ ${change}` : change < 0 ? `▼ ${-change}` : "–";
-    badge.title = change === 0 ? "Same rank as Model 1"
-        : `${Math.abs(change)} rank${Math.abs(change) === 1 ? "" : "s"} ${change > 0 ? "higher" : "lower"} than Model 1`;
+    const ranks = Math.abs(change);
+    if (change === 0) {
+        const badge = makeElement("span", "rank-change", "–");
+        badge.title = "Same rank as Model 1";
+        return badge;
+    }
+    const up = change > 0;
+    const badge = makeElement("span", `rank-change ${up ? "is-up" : "is-down"}`, `${up ? "▲" : "▼"} ${ranks}`);
+    badge.title = `${ranks} rank${ranks === 1 ? "" : "s"} ${up ? "higher" : "lower"} than Model 1`;
     return badge;
 }
 
@@ -526,112 +511,68 @@ function slideFrom(before) {
     });
 }
 
-function showRecommendationError(message) {
-    model1Recs = [];
-    showThreats([]);
-    setButtonMode("recommend");
-    recsList.replaceChildren();
-    updateRecsToggle();
-    recsHint.hidden = false;
-    recsHint.textContent = message;
-}
+// ---------- Asking the server ----------
 
-// ---------- Request for /api/recommend ----------
-
-// Same columns as a purchases row, so features.encode can read it
+// The whole game situation. Form fields are named like the models' columns.
 function buildRequest() {
-    const team = state.slots.slice(0, TEAM_SIZE);
+    const [you, ...allies] = state.slots.slice(0, TEAM_SIZE);
     const enemies = state.slots.slice(TEAM_SIZE);
-    const allies = team.slice(1);
-    const value = (name) => Number(fieldValue(name) || 0);
-    return {
-        hero_id: team[0].heroId,
-        items: team[0].items,
-        ally_hero_ids: allies.map((slot) => slot.heroId).filter(Boolean),
-        enemy_hero_ids: enemies.map((slot) => slot.heroId).filter(Boolean),
+    const request = {
+        hero_id: you.heroId,
+        items: you.items,
+        ally_hero_ids: allies.map((slot) => slot.heroId),
+        enemy_hero_ids: enemies.map((slot) => slot.heroId),
         ally_items: allies.flatMap((slot) => slot.items),
         enemy_items: enemies.flatMap((slot) => slot.items),
-        game_time: value("game_minutes") * 60,
-        souls: value("souls"),
-        net_worth: value("net_worth"),
-        level: value("level"),
-        kills: value("kills"),
-        deaths: value("deaths"),
-        assists: value("assists"),
-        last_hits: value("last_hits"),
-        denies: value("denies"),
-        health: value("health"),          // health share = health / max_health
-        max_health: 100,
-        alive: value("alive"),
-        ability_1: value("ability_1"),
-        ability_2: value("ability_2"),
-        ability_3: value("ability_3"),
-        ability_4: value("ability_4"),
-        team_net_worth: value("team_net_worth"),
-        enemy_net_worth: value("enemy_net_worth"),
-        team_kills: value("team_kills"),
-        enemy_kills: value("enemy_kills"),
-        team_objectives_alive: value("team_objectives_alive"),
-        enemy_objectives_alive: value("enemy_objectives_alive"),
-        recent_gun_taken: value("recent_gun_taken"),
-        recent_spirit_taken: value("recent_spirit_taken"),
-        recent_melee_taken: value("recent_melee_taken"),
-        recent_damage_dealt: value("recent_damage_dealt"),
     };
+    [...NUMBER_FIELDS.flat(), ...RECENT_FIELDS].forEach((name) => {
+        request[name] = Number(fieldValue(name));
+    });
+    request.game_time = request.game_minutes * 60;
+    request.max_health = 100;  // the form's health is a percentage
+    return request;
+}
+
+// The server's answer, or null after showing what went wrong
+async function askServer(url, request) {
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(request),
+        });
+        const result = await response.json();
+        if (response.ok) return result;
+        clearRecommendations(result.error);
+    } catch {
+        clearRecommendations("Couldn't reach the server.");
+    }
+    return null;
 }
 
 async function recommend() {
-    if (!checklistComplete()) {
-        showRecommendationError(recommendationHint());
-        return;
-    }
-    try {
-        const response = await fetch("/api/recommend", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(buildRequest()),
-        });
-        const result = await response.json();
-        if (!response.ok) {
-            showRecommendationError(result.error || "Something went wrong.");
-            return;
-        }
-        showThreats([]);
-        showRecommendations(result.recommendations || []);
-        model1Recs = result.recommendations || [];
-        if (model1Recs.length) setButtonMode("rerank");
-    } catch {
-        showRecommendationError("Couldn't reach the server.");
-    }
+    const result = await askServer("/api/recommend", buildRequest());
+    if (!result) return;
+    model1Recs = result.recommendations;
+    showAllRecs = false;
+    showRecommendations(model1Recs);
+    setButtonMode("rerank");
 }
 
-// Model 2 re-ranks Model 1's items (the server re-ranks the first 10; any
-// after those keep their place at the end)
-async function rerankRecommendations() {
-    try {
-        const response = await fetch("/api/rerank", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...buildRequest(), candidates: model1Recs.map((rec) => rec.item_id) }),
-        });
-        const result = await response.json();
-        if (!response.ok) {
-            showRecommendationError(result.error || "Something went wrong.");
-            return;
-        }
-        const model1ById = new Map(model1Recs.map((rec) => [rec.item_id, rec]));
-        const reranked = result.recommendations.map((rec) => ({ ...model1ById.get(rec.item_id), ...rec }));
-        const rest = model1Recs.slice(reranked.length)
-            .map((rec, i) => ({ ...rec, model1_rank: reranked.length + i + 1 }));
-        showRecommendations([...reranked, ...rest]);
-        showThreats(result.threats);
-        setButtonMode("reranked");
-        // Model 2 only moves items on a strong signal, so often nothing changes
-        if (reranked.every((rec) => rec.rank === rec.model1_rank)) {
-            recommendButton.textContent = "No strong reason to rerank";
-        }
-    } catch {
-        showRecommendationError("Couldn't reach the server.");
+async function rerank() {
+    const candidates = model1Recs.map((rec) => rec.item_id);
+    const result = await askServer("/api/rerank", { ...buildRequest(), candidates });
+    if (!result) return;
+
+    // Model 2 only re-ranks the first 10, the rest keep their place
+    const reranked = result.recommendations.map((rec) => ({ ...model1Recs[rec.model1_rank - 1], ...rec }));
+    const rest = model1Recs.slice(reranked.length)
+        .map((rec, i) => ({ ...rec, model1_rank: reranked.length + i + 1 }));
+    showRecommendations([...reranked, ...rest]);
+    showThreats(result.threats);
+    setButtonMode("reranked");
+    if (reranked.every((rec) => rec.rank === rec.model1_rank)) {
+        recommendButton.textContent = "No strong reason to rerank";
     }
 }
 
@@ -643,9 +584,7 @@ form.noValidate = true;
 
 // "No matches" messages for the search box
 function makeEmptyMessage(text, panel) {
-    const message = document.createElement("p");
-    message.className = "hint";
-    message.textContent = text;
+    const message = makeElement("p", "hint", text);
     message.hidden = true;
     panel.append(message);
     return message;
@@ -655,9 +594,7 @@ const noItems = makeEmptyMessage("No items match that search.", document.querySe
 
 // A lead line under each Team vs enemy label
 document.querySelectorAll(".duel:not(.duel-head) > span").forEach((label) => {
-    const lead = document.createElement("small");
-    lead.className = "lead";
-    label.append(lead);
+    label.append(makeElement("small", "lead"));
 });
 
 document.querySelectorAll(".tab").forEach((button) => button.addEventListener("click", () => {
@@ -716,7 +653,7 @@ form.addEventListener("change", () => {
 
 form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (buttonMode === "rerank") rerankRecommendations();
+    if (buttonMode === "rerank") rerank();
     else recommend();
 });
 
