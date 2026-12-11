@@ -25,6 +25,29 @@ npm ci       # installs the replay parser from package-lock.json
 
 After pulling changes that touch the lock files, rerun `uv sync` / `npm ci`.
 
+## Running the website
+The site is built in python using flask, after completing setup requirements, start it from the  project root:
+
+```bash
+uv run flask --app web.app run --debug
+```
+## Using the Models
+
+The site uses two different AI models:
+- **Model 1** (neural network) suggests items based on what players usually buy in this situation.
+- **Model 2** (LightGBM) re-ranks Model 1's top 10 by how much each item should help in this game.
+
+1. **Set up the game**: pick heroes for you, your allies and the enemies, add everyone's items,
+   and fill in the Match state form. Or choose a game from the scenario menu to fill it all in.
+   The Inputs checklist on the left shows what is still missing.
+2. **Recommend next item** (Model 1): shows the top 5 items. Show More lists every other item
+   above 1%.
+3. **Rerank by expected impact** (Model 2): the same button, pressed again. Arrows show how far each
+   item moved, with the reason it moved, and a note under the list warns about anything unusual
+   about the enemies (e.g. a lot of healing). An item only moves up for a clear reason, so most
+   lists stay the same, and the button then reads "No strong reason to rerank".
+
+Changing anything about the game sets the button back to Recommend.
 ## Collecting data
 
 0. **Pre-Setup**:
