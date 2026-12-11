@@ -1,0 +1,36 @@
+% CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+% Fig. 3: how Model 2 learns, and how it reranks a real list
+\begin{tikzpicture}[
+		font=\scriptsize, >={Stealth[length=1.5mm]},
+		box/.style={draw, align=center, minimum width=1.7cm, minimum height=0.75cm, inner sep=2pt},
+		trees/.style={box, fill=black!10},
+		listed/.style={draw, anchor=west, minimum width=2.4cm, minimum height=0.45cm, inner sep=2pt}]
+
+	% (a) Training
+	\node[anchor=west] at (-0.85,0.75) {\textbf{(a) Training: was the purchase better than expected?}};
+	\node[box] (situation) at (0,0) {Situation,\\without item};
+	\node[trees] (usual) at (2.25,0) {Expected-\\score model};
+	\node[box] (expected) at (4.5,0) {Expected\\score $\hat{f}$};
+	\node[box] (fights) at (0,-1.05) {Next two\\minutes};
+	\node[box] (real) at (4.5,-1.05) {Real\\score $f$};
+	\node[trees] (label) at (6.9,-0.525) {Model 2 learns\\$y = f - \hat{f}$};
+	\draw[->] (situation) -- (usual);
+	\draw[->] (usual) -- (expected);
+	\draw[->] (fights) -- (real);
+	\draw[->] (expected.east) -- (label.west |- 0,-0.35);
+	\draw[->] (real.east) -- (label.west |- 0,-0.7);
+
+	% (b) Reranking
+	\node[anchor=west] at (-0.85,-1.95) {\textbf{(b) Reranking: a real example}};
+	\node at (0.35,-2.4) {Model 1's order};
+	\node at (2.5,-2.4) {Score};
+	\node at (6.55,-2.4) {New order};
+	\foreach \y/\name/\points/\id in {-2.85/1. Lifestrike/$-0.26$/a, -3.4/2. Spirit Snatch/$+0.04$/b,
+			-3.95/3. Rapid Recharge/$+0.05$/c} {
+			\node[listed] (old\id) at (-0.85,\y) {\name};
+			\node (score\id) at (2.5,\y) {\points};
+		}
+	\foreach \y/\name/\id/\shade in {-2.85/1. Spirit Snatch/b/10, -3.4/2. Lifestrike/a/0, -3.95/3. Rapid Recharge/c/0}
+	\node[listed, fill=black!\shade] (new\id) at (5.35,\y) {\name};
+	\foreach \id in {a, b, c} \draw[->] (score\id.east) -- (new\id.west);
+\end{tikzpicture}

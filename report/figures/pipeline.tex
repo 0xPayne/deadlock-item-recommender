@@ -1,0 +1,26 @@
+% CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+% Fig. 1: the four stages, with the data passed between them on the arrows
+\begin{tikzpicture}[
+		font=\footnotesize, >={Stealth[length=2mm]},
+		title/.style={draw, fill=black!75, text=white, font=\footnotesize\bfseries,
+				minimum width=3.2cm, minimum height=0.55cm,
+				text height=1.5ex, text depth=0.25ex},
+		body/.style={draw, align=center, anchor=north,
+				minimum width=3.2cm, minimum height=1.65cm},
+		data/.style={font=\footnotesize\itshape, align=center}]
+
+	\foreach \x/\name/\heading/\text in {
+			0/collect/1. Collect/{Find match IDs\\Download replays\\Parse each replay},
+			4.75/prepare/2. Prepare/{Clean purchases\\Split by match\\Build model inputs},
+			9.5/first/3. Model 1/{MLP scores every item\\by how likely a skilled\\player is to buy it},
+			14.25/second/4. Model 2/{Boosted trees rerank\\the items and SHAP\\explains each move}} {
+			\node[title] (\name-title) at (\x,0) {\heading};
+			\node[body] (\name) at (\name-title.south) {\text};
+		}
+
+	\draw[->, thick] (collect) -- node[data, above] {four\\tables} (prepare);
+	\draw[->, thick] (prepare) -- node[data, above] {619\\inputs} (first);
+	\draw[->, thick] (first) -- node[data, above] {up to 10\\items} (second);
+	\draw[->, thick] (prepare.south) -- ++(0,-0.4) -|
+	node[data, below, pos=0.25] {Model 2's inputs and the fight results after each purchase} (second.south);
+\end{tikzpicture}

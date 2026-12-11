@@ -1,0 +1,53 @@
+% CPSC 371 Deadlock Item Recommendation Project - Team Clanker Spankers
+% Fig. 2: Model 1's network, from the 619 inputs to the item probabilities
+\begin{tikzpicture}[
+		font=\scriptsize, >={Stealth[length=1.5mm]},
+		block/.style={draw, fill=black!8, minimum width=1.6cm, minimum height=0.42cm, inner sep=1pt},
+		neuron/.style={draw, circle, fill=white, minimum size=2.6mm, inner sep=0pt},
+		value/.style={minimum width=0.5cm, inner sep=1pt},
+		link/.style={draw=black!25, very thin}]
+
+	% Inputs, in the order the network reads them
+	\foreach \y/\inputs/\what [count=\i] in {
+			1.8/{$x_0$ to $x_{43}$}/Own hero,
+			1.2/{$x_{44}$ to $x_{199}$}/Own items,
+			0.6/{$x_{200}$ to $x_{243}$}/Ally heroes,
+			0/{$x_{244}$ to $x_{287}$}/Enemy heroes,
+			-0.6/{$x_{288}$ to $x_{443}$}/Ally items,
+			-1.2/{$x_{444}$ to $x_{599}$}/Enemy items,
+			-1.8/{$x_{600}$ to $x_{618}$}/Numbers} {
+			\node[block] (x\i) at (0,\y) {\inputs};
+			\node[anchor=east] at (-0.78,\y) {\what};
+		}
+
+	% Hidden layers and item scores
+	\foreach \x/\layer in {1.5/a, 2.25/b, 3/c, 3.8/z} {
+			\foreach \y [count=\i] in {1.5, 0.75, -0.75, -1.5}
+			\node[neuron] (\layer\i) at (\x,\y) {};
+			\node at (\x,0.08) {$\vdots$};
+		}
+	\foreach \i in {1,...,7} \foreach \j in {1,...,4} \draw[link] (x\i.east) -- (a\j);
+	\foreach \start/\finish in {a/b, b/c, c/z}
+	\foreach \i in {1,...,4} \foreach \j in {1,...,4} \draw[link] (\start\i) -- (\finish\j);
+
+	% Mask, then softmax
+	\foreach \i/\y/\masked/\chance in {
+			1/1.5/$z_0$/$p_0$, 2/0.75/$-\infty$/$0$, 3/-0.75/$z_{154}$/$p_{154}$, 4/-1.5/$z_{155}$/$p_{155}$} {
+			\node[value] (m\i) at (4.55,\y) {\masked};
+			\node[value] (p\i) at (5.8,\y) {\chance};
+			\draw[->] (z\i) -- (m\i);
+			\draw[->] (m\i) -- (5,\y);
+			\draw[->] (5.35,\y) -- (p\i);
+		}
+	\node at (4.55,0.08) {$\vdots$};
+	\node at (5.8,0.08) {$\vdots$};
+	\node[draw, fill=black!8, minimum width=3.6cm, minimum height=0.35cm, rotate=90] at (5.175,0) {softmax};
+
+	% Names and sizes
+	\foreach \x/\name/\size in {0/Inputs/619, 1.5//1024, 2.25/Hidden layers/1024, 3//512,
+			3.75/Scores/156, 4.55/Mask/, 5.75/Output/156} {
+			\node at (\x,2.3) {\textbf{\name}};
+			\node at (\x,-2.25) {\size};
+		}
+	\node at (2.25,-2.6) {ReLU, 20\% dropout};
+\end{tikzpicture}
