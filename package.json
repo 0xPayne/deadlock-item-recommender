@@ -5,7 +5,7 @@
     "type": "git",
     "url": "git+https://github.com/0xPayne/deadlock-item-recommender.git"
   },
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "bugs": {
     "url": "https://github.com/0xPayne/deadlock-item-recommender/issues"
