@@ -3,7 +3,7 @@
 /proposal/build/*.fls
 /proposal/build/*.log
 /proposal/build/*.synctex.gz
-/proposal/build*.out
+/proposal/build/*.out
 /report/build/*.aux
 /report/build/*.fdb_latexmk
 /report/build/*.fls
